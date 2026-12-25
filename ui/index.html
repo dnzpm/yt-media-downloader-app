@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YT-DOWNLOADER</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #dde3ea;
+      --text: #1c242c;
+      --muted: #667382;
+      --accent: #1677ff;
+      --green: #2ea44f;
+      --blue: #1677ff;
+      --red: #e5484d;
+      --amber: #b26a00;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      color: var(--text);
+      user-select: none;
+    }
+    .app {
+      height: 100%;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .input {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      user-select: text;
+    }
+    .input:focus { border-color: var(--accent); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .pill-auto {
+      background: #eef2f6;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-auto.on {
+      background: #e3f5e8;
+      color: #1a7f37;
+      border-color: #b7e4c4;
+    }
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: auto;
+    }
+    .headers, .row {
+      display: grid;
+      grid-template-columns: minmax(210px, 2.3fr) minmax(125px, 1.1fr) minmax(92px, .85fr) minmax(88px, .8fr) minmax(74px, .7fr) minmax(165px, 1.45fr);
+      align-items: center;
+      gap: 8px;
+      min-width: 720px;
+    }
+    .headers {
+      padding: 0 14px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .rows {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 12px;
+    }
+    .row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .row.selected {
+      border-color: #9ec5fe;
+      background: #f4f8ff;
+    }
+    .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    .status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .dot.blue { background: var(--blue); }
+    .dot.green { background: var(--green); }
+    .dot.red { background: var(--red); }
+    .dot.amber { background: var(--amber); }
+    .dot.gray { background: #8c959f; }
+    .center { text-align: center; color: var(--muted); white-space: nowrap; }
+    .quality-btn {
+      background: #f5f7fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
+    .bar { flex: 1; min-width: 48px; height: 6px; border-radius: 999px; background: #e6ebf1; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--accent); transition: width .2s ease; }
+    .bar.ok > i { width: 100%; background: var(--green); }
+    .bar.err { background: transparent; border: 1px dashed #f2a2a5; }
+    .link-done { color: #1a7f37; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+
+    .popover {
+      position: fixed;
+      width: 230px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.18);
+      z-index: 30;
+      display: none;
+    }
+    .popover.open { display: block; }
+    .popover button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .popover button:hover { background: #f3f6fa; }
+    .popover button.active { background: #e8f1ff; color: var(--accent); font-weight: 600; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer-left, .footer-right { display: flex; gap: 8px; align-items: center; }
+    .folder-label { color: var(--muted); font-size: 12px; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .context-menu {
+      position: fixed; min-width: 210px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px; box-shadow: 0 14px 34px rgba(0,0,0,.22); z-index: 40; display: none;
+    }
+    .context-menu.open { display: block; }
+    .context-menu button {
+      width: 100%; text-align: left; background: transparent; border: 0; padding: 8px 10px;
+      border-radius: 8px; font-size: 13px; color: var(--text); cursor: pointer;
+    }
+    .context-menu button:hover { background: #f3f6fa; }
+    .context-menu button.danger { color: var(--red); }
+    .context-menu .sep { height: 1px; background: var(--border); margin: 4px 6px; }
+
+
+</style>
+  <style id="skin">
+    :root{--text:#0f172a;--muted:#475569;--accent:#2563eb;--green:#16a34a;--blue:#2563eb;--red:#dc2626;--amber:#d97706;--line:rgba(15,23,42,.18)}
+    html,body{background:radial-gradient(60% 70% at 10% 0%,#d9d4fb,transparent 60%),radial-gradient(50% 60% at 100% 10%,#c5ecea,transparent 60%),#eef1f8}
+    .input{height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.65);padding:0 20px;font-size:14px}
+    .btn{height:44px;padding:0 22px;border-radius:22px;font-size:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.4);color:#1e3a8a;border:1.5px solid rgba(37,99,235,.6)}
+    .btn.primary{background:var(--accent);color:#fff;border:1px solid #1d4ed8;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(37,99,235,.3)}
+    .btn.primary.auto::before{content:"";border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+    .pill-auto{height:40px;padding:0 16px 0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+    .pill-auto i{position:relative;width:28px;height:16px;border-radius:8px;background:#94a3b8;transition:background .2s}
+    .pill-auto i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+    .pill-auto.on{background:transparent;color:var(--text);border-color:var(--line)}
+    .pill-auto.on i{background:var(--green)}.pill-auto.on i::after{left:14px}
+    .row{border:1.5px solid rgba(255,255,255,.85);background:rgba(255,255,255,.6);border-radius:14px}
+    .row.selected{border-color:var(--accent);background:rgba(37,99,235,.1)}
+    .bar{height:14px;border-radius:7px;background:rgba(37,99,235,.16);border:1px solid rgba(37,99,235,.35)}
+    .bar>i{border-radius:7px;background:linear-gradient(90deg,#60a5fa,#2563eb);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+    .bar.ok{background:rgba(22,163,74,.16);border-color:rgba(22,163,74,.45)}
+    .bar.ok>i{background:linear-gradient(90deg,#4ade80,#16a34a)}
+    .bar.err{background:transparent;border:1px dashed rgba(220,38,38,.5)}
+    .link-done{color:#166534;font-weight:600;text-decoration:none}
+    .quality-btn{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.5);font-size:12px;font-weight:600;color:var(--text)}
+    .popover,.context-menu{background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-radius:16px;border:1px solid rgba(15,23,42,.12)}
+    .popover{width:250px}.popover button{display:flex;justify-content:space-between;gap:12px}
+    .mini{height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid rgba(37,99,235,.6);background:rgba(255,255,255,.4);color:#1e3a8a}
+    .mini.ghost{border:1px solid var(--line);color:var(--text)}
+    .actionbar{display:none;align-items:center;gap:2px;padding:6px 8px 6px 18px;border-radius:16px;background:rgba(15,23,42,.9);color:#fff;box-shadow:0 10px 24px rgba(2,6,23,.3)}
+    .actionbar.show{display:flex}.actionbar b{font-size:13px;margin-right:10px}
+    .actionbar button{height:34px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:13px;font-weight:500;cursor:pointer}
+    .actionbar button:hover{background:rgba(255,255,255,.14)}.actionbar .danger{color:#fca5a5}
+    .actionbar .sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 6px}
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <div class="top">
+      <input class="input" id="urlInput" type="text" placeholder="Pega un enlace, o deja vacío y pulsa Agregar…" />
+      <button class="btn primary" id="btnAdd">Agregar</button>
+      <button class="pill-auto" id="btnAuto" title="Descarga automática"><i></i>Auto</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="headers">
+        <div>Título</div><div>Estado</div><div class="center">Calidad</div><div class="center">Tamaño</div><div class="center">Duración</div><div>Avance</div>
+      </div>
+      <div class="rows" id="rows">
+        <div class="empty" id="emptyMsg">No hay enlaces en la cola. Pega una URL arriba y pulsa Agregar.</div>
+      </div>
+    </div>
+
+    <div class="actionbar" id="actionBar">
+      <b id="actionCount">0 seleccionados</b>
+      <button data-act="download">Descargar</button><button data-act="cancel">Pausar</button><button data-act="finder">Mostrar en Finder</button><button data-act="copy">Copiar enlace</button><button data-act="remove">Quitar de la lista</button>
+      <span class="sep"></span><button class="danger" data-act="delete">Eliminar archivo</button>
+    </div>
+    <div class="footer">
+      <div class="footer-left">
+        <button class="btn" id="btnFolder">📁 Carpeta</button>
+        <span class="folder-label" id="folderLabel">Guardar en: ~/Downloads</span>
+</div>
+      <div class="footer-right">
+        <span id="queueCount" style="color:var(--muted);font-size:12px;margin-right:6px;">0 en cola</span>
+        <button class="btn primary" id="btnDownload" style="height:40px">Descargar todo</button>
+      </div>
+    </div>  </div>
+
+  <div class="popover" id="popover"></div>
+  <div class="context-menu" id="contextMenu">
+    <button data-act="download">Descargar selección</button>
+    <button data-act="cancel">Cancelar descarga</button>
+    <button data-act="retry">Reintentar consulta</button>
+    <div class="sep"></div>
+    <button data-act="copy">Copiar enlace</button>
+    <button data-act="finder">Mostrar en Finder</button>
+    <div class="sep"></div>
+    <button data-act="remove">Quitar de la cola</button>
+    <button class="danger" data-act="delete">Eliminar archivo…</button>
+  </div>
+
+
+  <script>
+    const state = {
+      items: [],
+      selected: new Set(),
+      auto: false,
+      busy: false,
+      folder: "~/Downloads",
+      activePopoverId: null,
+    };
+
+    const rowsEl = document.getElementById("rows");
+    const popover = document.getElementById("popover");
+    const urlInput = document.getElementById("urlInput");
+    const btnAuto = document.getElementById("btnAuto");
+    const btnDownload = document.getElementById("btnDownload");
+    const folderLabel = document.getElementById("folderLabel");
+    const queueCount = document.getElementById("queueCount");
+    const actionBar = document.getElementById("actionBar"), actionCount = document.getElementById("actionCount");
+    let lastIds = "";
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function fmtBytes(n) {
+      if (!n) return "";
+      const u = ["B","KB","MB","GB"]; let v = Number(n), i = 0;
+      while (v >= 1024 && i < 3) { v /= 1024; i++; }
+      return (i < 2 ? v.toFixed(0) : v.toFixed(1)) + " " + u[i];
+    }
+
+    function formatEta(eta) {
+      if (eta === null || eta === undefined || Number.isNaN(Number(eta))) return "";
+      const s = Math.max(0, Math.floor(Number(eta)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const mm = String(m).padStart(2, "0");
+      const ss = String(sec).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+    }
+
+    function statusMeta(item) {
+      if (item.status === "error") return { label: item.error || "Error", dot: "red" };
+      const map = {
+        consultando: { label: "Consultando…", dot: "gray" },
+        listo: { label: "Listo para descargar", dot: "green" },
+        descargando: { label: "Descargando", dot: "blue" },
+        descargado: { label: "Completo", dot: "green" },
+        duplicado: { label: "Duplicado", dot: "amber" },
+        cancelado: { label: "Cancelado", dot: "gray" },
+      };
+      return map[item.status] || { label: item.status, dot: "gray" };
+    }
+
+    function render() {
+      folderLabel.textContent = `Guardar en: ${state.folder}`;
+      folderLabel.title = state.folder;
+
+      const inQueue = state.items.filter(it => it.status === "consultando" || it.status === "listo").length;
+      queueCount.textContent = `${inQueue} en cola`;
+
+      btnAuto.classList.toggle("on", state.auto);
+      document.getElementById("btnAdd").classList.toggle("auto", state.auto);
+      const nSel = state.selected.size;
+      actionBar.classList.toggle("show", nSel > 0);
+      actionCount.textContent = nSel === 1 ? "1 seleccionado" : nSel + " seleccionados";
+      btnDownload.disabled = state.busy;
+
+      if (!state.items.length) {
+        rowsEl.innerHTML = `<div class="empty">No hay enlaces en la cola. Pega una URL arriba y pulsa Agregar.</div>`;
+        return;
+      }
+
+      const htmls = state.items.map(it => {
+        const sm = statusMeta(it);
+        const sel = state.selected.has(it.id) ? "selected" : "";
+        const qShort = (it.active_option && (it.active_option.short || it.active_option.label)) || "MP4";
+        const qBtn = it.options && it.options.length
+          ? `<button class="quality-btn" data-qid="${it.id}">${escapeHtml(qShort)} ▾</button>`
+          : `<span style="color:var(--muted)">—</span>`;
+
+        let progressHtml = `<div class="progress-wrap"><div class="bar err"></div><span>—</span></div>`;
+        if (it.status === "descargando") {
+          const pct = Math.max(0, Math.min(99, Math.round((it.frac || 0) * 100)));
+          const etaTxt = formatEta(it.eta);
+          progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%${etaTxt ? " · " + etaTxt : ""}</span></div>`;
+        } else if (it.status === "listo") {
+          progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
+        } else if (it.status === "descargado") {
+          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">Descargado ↗</span></div>`;
+        }
+
+        if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">Descargar copia</button><button class="mini ghost" data-rm="${it.id}">Quitar</button></div>`;
+        return `
+          <div class="row ${sel}" data-id="${it.id}">
+            <div class="title" title="${escapeHtml(it.title || it.url)}">${escapeHtml(it.title || it.url)}</div>
+            <div class="status"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
+            <div class="center">${qBtn}</div>
+            <div class="center">${escapeHtml(it.size || "…")}</div>
+            <div class="center">${escapeHtml(it.duration || "…")}</div>
+            ${progressHtml}
+          </div>
+        `;
+      }).map(s => s.trim());
+
+      // Solo se redibujan las filas que cambiaron (si no, un clic puede perderse mientras avanza una descarga)
+      const ids = state.items.map(x => x.id).join();
+      if (ids !== lastIds || !rowsEl.querySelector(".row")) {
+        rowsEl.innerHTML = htmls.join("");
+        rowsEl.querySelectorAll(".row").forEach((n, i) => { n.dataset.sig = htmls[i]; });
+        lastIds = ids;
+      } else {
+        const nodes = rowsEl.querySelectorAll(".row");
+        htmls.forEach((html, i) => {
+          if (nodes[i].dataset.sig === html) return;
+          const t = document.createElement("template");
+          t.innerHTML = html;
+          const nuevo = t.content.firstElementChild;
+          nuevo.dataset.sig = html;
+          nodes[i].replaceWith(nuevo);
+        });
+      }
+    }
+
+    function openQualityPopover(itemId, anchorEl) {
+      const it = state.items.find(x => x.id === itemId);
+      if (!it || !it.options || !it.options.length) return;
+      const activeLabel = it.active_option && it.active_option.label;
+      popover.innerHTML = it.options.map((op, idx) => {
+        const cls = op.label === activeLabel ? "active" : "";
+        return `<button class="${cls}" data-idx="${idx}"><span>${op.label === activeLabel ? "✓ " : ""}${escapeHtml(op.label)}</span><span style="color:var(--muted);font-weight:400">${fmtBytes(op.bytes)}</span></button>`;
+      }).join("");
+      const r = anchorEl.getBoundingClientRect();
+      popover.style.left = Math.max(8, Math.min(window.innerWidth - 242, r.left - 120)) + "px";
+      popover.style.top = Math.min(window.innerHeight - 220, r.bottom + 6) + "px";
+      popover.classList.add("open");
+      state.activePopoverId = itemId;
+    }
+
+    function closePopover() {
+      popover.classList.remove("open");
+      state.activePopoverId = null;
+    }
+
+    async function callApi(fnName, ...args) {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api[fnName] === "function") {
+        return await window.pywebview.api[fnName](...args);
+      }
+      return null;
+    }
+
+    async function handleAdd() {
+      const text = urlInput.value.trim();
+      const res = await callApi("add_url", text);
+      if (res && res.ok) {
+        urlInput.value = "";
+      } else if (res && res.message) {
+        alert(res.message);
+      }
+    }
+
+    document.getElementById("btnAdd").addEventListener("click", handleAdd);
+    urlInput.addEventListener("keydown", e => { if (e.key === "Enter") handleAdd(); });
+
+    btnAuto.addEventListener("click", async () => {
+      const res = await callApi("toggle_auto");
+      if (res && typeof res.auto === "boolean") {
+        state.auto = res.auto;
+        render();
+      }
+    });
+
+    btnDownload.addEventListener("click", async () => {
+      await callApi("start_queue");
+    });
+
+    document.getElementById("btnFolder").addEventListener("click", async () => {
+      const res = await callApi("choose_folder");
+      if (res && res.folder) {
+        state.folder = res.folder;
+        render();
+      }
+    });
+
+    rowsEl.addEventListener("click", async e => {
+      const openEl = e.target.closest("[data-open]");
+      if (openEl) {
+        e.stopPropagation();
+        await callApi("open_in_finder", openEl.dataset.open);
+        return;
+      }
+      const dl = e.target.closest("[data-dl]");
+      if (dl) { e.stopPropagation(); await callApi("download_selected", [dl.dataset.dl]); return; }
+      const rm = e.target.closest("[data-rm]");
+      if (rm) { e.stopPropagation(); await callApi("remove_items", [rm.dataset.rm]); state.selected.delete(rm.dataset.rm); return; }
+      const qBtn = e.target.closest(".quality-btn");
+      if (qBtn) {
+        e.stopPropagation();
+        const qid = qBtn.dataset.qid;
+        if (state.activePopoverId === qid) closePopover();
+        else openQualityPopover(qid, qBtn);
+        return;
+      }
+      const row = e.target.closest(".row");
+      if (!row) {
+        state.selected.clear();
+        render();
+        return;
+      }
+      const id = row.dataset.id;
+      if (e.metaKey || e.ctrlKey) {
+        if (state.selected.has(id)) state.selected.delete(id);
+        else state.selected.add(id);
+      } else {
+        state.selected = new Set([id]);
+      }
+      render();
+    });
+
+    popover.addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-idx]");
+      if (!btn || !state.activePopoverId) return;
+      const idx = Number(btn.dataset.idx);
+      const id = state.activePopoverId;
+      closePopover();
+      await callApi("set_quality", id, idx);
+    });
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#popover") && !e.target.closest(".quality-btn")) closePopover();
+    });
+
+    window.addEventListener("keydown", async e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a") {
+        if (document.activeElement === urlInput) return;
+        e.preventDefault();
+        if (e.shiftKey) state.selected.clear();
+        else state.selected = new Set(state.items.map(x => x.id));
+        render();
+      } else if ((e.key === "Backspace" || e.key === "Delete") && document.activeElement !== urlInput) {
+        if (state.selected.size) {
+          const ids = [...state.selected];
+          await callApi("remove_items", ids);
+          state.selected.clear();
+        }
+      }
+    });
+
+    // Hooks llamados desde Python (app.py)
+    window.__YT_APP__ = {
+      setState(payload) {
+        if (Array.isArray(payload.items)) {
+          state.items = payload.items;
+          state.selected = new Set([...state.selected].filter(id => payload.items.some(x => x.id === id)));
+        }
+        if (typeof payload.auto === "boolean") state.auto = payload.auto;
+        if (typeof payload.busy === "boolean") state.busy = payload.busy;
+        if (typeof payload.folder === "string") state.folder = payload.folder;
+        render();
+      },
+      upsertItem(item) {
+        const idx = state.items.findIndex(x => x.id === item.id);
+        if (idx >= 0) state.items[idx] = { ...state.items[idx], ...item };
+        else state.items.push(item);
+        render();
+      },
+      removeItems(ids) {
+        const s = new Set(ids);
+        state.items = state.items.filter(x => !s.has(x.id));
+        ids.forEach(id => state.selected.delete(id));
+        render();
+      }
+    };
+
+    render();
+    const contextMenu = document.getElementById("contextMenu");
+    let contextTargetId = null;
+    function closeContextMenu() { contextMenu.classList.remove("open"); contextTargetId = null; }
+    rowsEl.addEventListener("contextmenu", e => {
+      const row = e.target.closest(".row");
+      if (!row) return;
+      e.preventDefault();
+      closePopover();
+      const id = row.dataset.id;
+      if (!state.selected.has(id)) state.selected = new Set([id]);
+      contextTargetId = id;
+      render();
+      const x = Math.max(8, Math.min(window.innerWidth - 226, e.clientX));
+      const y = Math.max(8, Math.min(window.innerHeight - 290, e.clientY));
+      contextMenu.style.left = x + "px";
+      contextMenu.style.top = y + "px";
+      contextMenu.classList.add("open");
+    });
+    contextMenu.addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const ids = state.selected.size ? [...state.selected] : (contextTargetId ? [contextTargetId] : []);
+      closeContextMenu();
+      if (!ids.length) return;
+      if (act === "download") await callApi("download_selected", ids);
+      else if (act === "cancel") await callApi("cancel_items", ids);
+      else if (act === "retry") await callApi("retry_items", ids);
+      else if (act === "copy") await callApi("copy_urls", ids);
+      else if (act === "finder") await callApi("open_in_finder", ids[0]);
+      else if (act === "remove") { await callApi("remove_items", ids); state.selected.clear(); }
+      else if (act === "delete") {
+        const res = await callApi("delete_files", ids);
+        if (res && res.ok) state.selected.clear();
+        else if (res && res.message) alert(res.message);
+      }
+    });
+    document.addEventListener("click", e => { if (!e.target.closest("#contextMenu")) closeContextMenu(); });
+    window.addEventListener("keydown", e => { if (e.key === "Escape") { closeContextMenu(); closePopover(); } });
+    // La barra oscura reutiliza las mismas acciones del menú de clic derecho
+    actionBar.addEventListener("click", e => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      contextTargetId = null;
+      contextMenu.querySelector(`[data-act="${b.dataset.act}"]`).click();
+    });
+    // Al abrir la ventana, pedir a Python el estado inicial (carpeta, auto, cola)
+    window.addEventListener("pywebviewready", async () => {
+      const s = await callApi("get_state");
+      if (s) window.__YT_APP__.setState(s);
+    });
+  </script>
+</body>
+</html>

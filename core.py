@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""
+Motor de cola y descargas para yt-dlp (sin dependencias de UI).
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+from typing import Callable, Optional
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
+
+YTDLP_DEFAULT = "/Library/Frameworks/Python.framework/Versions/3.15/bin/yt-dlp"
+
+import os
+import shutil
+import sys
+
+def resolver_binario(nombre: str, fallback_actual: str | None = None) -> str | None:
+    candidatas: list[Path] = []
+
+    soporte_bin = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "bin" / nombre
+    candidatas.append(soporte_bin)
+
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        base_bundle = Path(meipass)
+        candidatas.extend([
+            base_bundle / "bin" / nombre,
+            base_bundle.parent / "Resources" / "bin" / nombre,
+        ])
+
+    en_path = shutil.which(nombre)
+    if en_path:
+        candidatas.append(Path(en_path))
+
+    candidatas.extend([
+        Path("/opt/homebrew/bin") / nombre,
+        Path("/usr/local/bin") / nombre,
+    ])
+
+    if fallback_actual:
+        candidatas.append(Path(fallback_actual))
+
+    for ruta in candidatas:
+        try:
+            if ruta.is_file() and os.access(ruta, os.X_OK):
+                return str(ruta)
+        except OSError:
+            continue
+    return None
+
+FORMATO_DEFECTO = "bv*[vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]"
+ENTORNO = {
+    **os.environ,
+    "PATH": "/opt/homebrew/bin:/usr/local/bin:" + os.environ.get("PATH", ""),
+}
+
+
+def programa_ytdlp(custom_path: Optional[str] = None) -> str:
+    if custom_path and Path(custom_path).exists():
+        return custom_path
+    if YTDLP_BIN and Path(YTDLP_BIN).exists():
+        return YTDLP_BIN
+    if Path(YTDLP_DEFAULT).exists():
+        return YTDLP_DEFAULT
+    return shutil.which("yt-dlp") or "yt-dlp"
+
+
+def tiene_ytdlp(custom_path: Optional[str] = None) -> bool:
+    prog = programa_ytdlp(custom_path)
+    return Path(prog).exists() or shutil.which(prog) is not None
+
+
+def normalizar_url(url: str) -> str:
+    try:
+        p = urlparse(url.strip())
+        host = p.netloc.lower().removeprefix("www.")
+        qs = parse_qs(p.query, keep_blank_values=False)
+        if "youtube.com" in host or "youtu.be" in host:
+            if "youtu.be" in host:
+                vid = p.path.strip("/")
+                return f"https://youtu.be/{vid}" if vid else url.strip()
+            query = urlencode({k: v for k, v in qs.items() if k == "v"}, doseq=True)
+            return urlunparse(("https", "www.youtube.com", p.path, "", query, ""))
+        return urlunparse((p.scheme.lower() or "https", host, p.path.rstrip("/"), "", p.query, ""))
+    except Exception:
+        return url.strip()
+
+
+def extraer_url(texto: str) -> Optional[str]:
+    limpio = texto.strip()
+    if not limpio:
+        return None
+    m = re.search(r"https?://\S+", limpio)
+    if m:
+        return m.group(0).strip("'\")>]")
+    primero = limpio.split()[0]
+    if "." not in primero:
+        return None
+    return "https://" + primero
+
+
+def peso_legible(n: Optional[float]) -> str:
+    if not n:
+        return "—"
+    valor = float(n)
+    for unidad in ("B", "KB", "MB", "GB"):
+        if valor < 1024 or unidad == "GB":
+            return f"{valor:.0f} {unidad}" if unidad in ("B", "KB") else f"{valor:.1f} {unidad}"
+        valor /= 1024
+
+
+def tiempo_legible(segundos: Optional[float]) -> str:
+    if segundos is None:
+        return "—"
+    s = int(segundos)
+    h, resto = divmod(s, 3600)
+    m, s = divmod(resto, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def clasificar_error(texto: str, por_defecto: str) -> str:
+    t = texto.lower()
+    reglas = [
+        (("private video",), "Video privado"),
+        (("members-only", "members only", "join this channel"), "Solo para miembros"),
+        (("confirm your age", "age-restricted", "age restricted"), "Restringido por edad"),
+        (("not a bot", "sign in to confirm"), "YouTube pide verificación"),
+        (("not available in your country", "blocked it in your country", "geo restricted", "geo-restricted"), "Bloqueado en tu país"),
+        (("will begin in", "premieres in", "live event will begin"), "Aún no se emite"),
+        (("video unavailable", "has been removed", "no longer available", "this video is not available"), "Video no disponible"),
+        (("unsupported url",), "Enlace no compatible"),
+        (("is not a valid url", "invalid url", "unable to extract video id"), "Enlace roto"),
+        (("404", "not found", "does not exist"), "El enlace no existe"),
+        (("requested format is not available", "no video formats found"), "Formato no disponible"),
+        (("getaddrinfo", "name resolution", "network is unreachable", "timed out", "urlopen error"), "Sin conexión"),
+    ]
+    for palabras, etiqueta in reglas:
+        if any(p in t for p in palabras):
+            return etiqueta
+    return por_defecto
+
+
+def _mejor_audio_tamano(formats: list[dict]) -> int:
+    candidatos = [
+        f.get("filesize") or f.get("filesize_approx") or 0
+        for f in formats
+        if f.get("vcodec") == "none" and f.get("acodec") != "none"
+    ]
+    return max(candidatos, default=0)
+
+
+def construir_opciones_calidad(info: dict) -> list[dict]:
+    formats = info.get("formats") or []
+    audio_bytes = _mejor_audio_tamano(formats)
+
+    alturas = sorted(
+        {int(f["height"]) for f in formats if f.get("vcodec") != "none" and f.get("height")},
+        reverse=True,
+    )
+
+    partes_def = info.get("requested_formats") or [info]
+    bytes_def = sum((p.get("filesize") or p.get("filesize_approx") or 0) for p in partes_def)
+    alto_def = info.get("height")
+
+    opciones = [{
+        "label": f"Por defecto ({alto_def}p)" if alto_def else "Por defecto (MP4)",
+        "fmt_spec": FORMATO_DEFECTO,
+        "merge_ext": "mp4",
+        "solo_audio": False,
+        "bytes": bytes_def,
+        "short": f"{alto_def}p" if alto_def else "MP4",
+    }]
+
+    for h in alturas:
+        if h < 360:
+            continue
+        nombre_h = "4K" if h >= 2160 else ("2K" if h >= 1440 else f"{h}p")
+        vid_candidatos = [f for f in formats if f.get("vcodec") != "none" and int(f.get("height") or 0) == h]
+        bytes_vid = max(((f.get("filesize") or f.get("filesize_approx") or 0) for f in vid_candidatos), default=0)
+        tiene_audio = any(f.get("acodec") not in (None, "none") for f in vid_candidatos)
+        total_est = bytes_vid if tiene_audio else (bytes_vid + audio_bytes if bytes_vid else 0)
+        opciones.append({
+            "label": f"{nombre_h} · MP4",
+            "fmt_spec": f"bv*[height<={h}]+ba/b[height<={h}]",
+            "merge_ext": "mp4",
+            "solo_audio": False,
+            "bytes": total_est,
+            "short": nombre_h,
+        })
+
+    if any(f.get("acodec") != "none" for f in formats):
+        opciones.extend([
+            {
+                "label": "Solo audio · M4A",
+                "fmt_spec": "ba[ext=m4a]/ba",
+                "merge_ext": None,
+                "solo_audio": True,
+                "bytes": audio_bytes,
+                "short": "M4A",
+            },
+            {
+                "label": "Solo audio · MP3",
+                "fmt_spec": "ba/b",
+                "merge_ext": "mp3",
+                "solo_audio": True,
+                "bytes": audio_bytes,
+                "short": "MP3",
+            },
+        ])
+
+    vistas = set()
+    return [op for op in opciones if not (op["label"] in vistas or vistas.add(op["label"]))]
+
+
+def consultar_info_completa(url: str, ytdlp_path: Optional[str] = None) -> tuple[Optional[dict], Optional[str]]:
+    try:
+        # Se consulta con el mismo formato que se va a descargar, para que peso y calidad coincidan.
+        # Si ese formato no existe para el video, se reintenta sin forzarlo.
+        for extra in (["-f", FORMATO_DEFECTO], []):
+            r = subprocess.run(
+                [programa_ytdlp(ytdlp_path), "-J", "--no-playlist", *extra, url],
+                capture_output=True, text=True, timeout=90, env=ENTORNO,
+            )
+            if r.returncode == 0 or "format" not in r.stderr.lower():
+                break
+    except subprocess.TimeoutExpired:
+        return None, "Sin respuesta"
+    except FileNotFoundError:
+        return None, "yt-dlp no encontrado"
+    except Exception:
+        return None, "Error inesperado"
+
+    if r.returncode != 0:
+        return None, clasificar_error(r.stderr, "Enlace con problemas")
+    try:
+        info = json.loads(r.stdout)
+        opciones = construir_opciones_calidad(info)
+        base = opciones[0]
+        return {
+            "titulo": info.get("title") or "(sin título)",
+            "duracion": tiempo_legible(info.get("duration")),
+            "opciones": opciones,
+            "opcion_activa": base,
+            "bytes": base["bytes"],
+            "peso": peso_legible(base["bytes"]),
+        }, None
+    except Exception:
+        return None, "Respuesta ilegible"
+
+
+def _a_numero(texto: str) -> Optional[float]:
+    try:
+        return float(texto)
+    except (TypeError, ValueError):
+        return None
+
+
+def leer_progreso(linea: str) -> Optional[tuple[float, Optional[float], Optional[float]]]:
+    if not linea.startswith("[PROG]"):
+        return None
+    p = linea.split()[1:]
+    p += ["NA"] * (4 - len(p))
+    bajado = _a_numero(p[0])
+    if bajado is None:
+        return None
+    return bajado, _a_numero(p[1]) or _a_numero(p[2]), _a_numero(p[3])
+
+
+def siguiente_ruta_sin_colision(carpeta: Path, base_nombre: str, ext: str) -> Path:
+    candidata = carpeta / f"{base_nombre}{ext}"
+    if not candidata.exists():
+        return candidata
+    i = 1
+    while True:
+        otra = carpeta / f"{base_nombre}_{i}{ext}"
+        if not otra.exists():
+            return otra
+        i += 1
+
+
+def ejecutar_descarga(
+    url: str,
+    carpeta: Path,
+    opcion: dict,
+    total_bytes: int,
+    forzar_sufijo: bool,
+    al_progreso: Callable[[float, Optional[float]], None],
+    al_proceso: Optional[Callable[[subprocess.Popen], None]] = None,
+    ytdlp_path: Optional[str] = None,
+) -> tuple[bool, Optional[str], Optional[str], bool]:
+    fmt_spec = opcion.get("fmt_spec", FORMATO_DEFECTO)
+    merge_ext = opcion.get("merge_ext", "mp4")
+    solo_audio = opcion.get("solo_audio", False)
+    inicio = time.time()
+
+    comando = [
+        programa_ytdlp(ytdlp_path),
+        "-f", fmt_spec,
+        "-P", str(carpeta),
+        "--no-playlist",
+        "--newline",
+        "--progress-template",
+        "download:[PROG] %(progress.downloaded_bytes)s %(progress.total_bytes)s "
+        "%(progress.total_bytes_estimate)s %(progress.eta)s",
+    ]
+    if solo_audio:
+        comando.append("-x")
+        if merge_ext:
+            comando.extend(["--audio-format", merge_ext])
+    elif merge_ext:
+        comando.extend(["--merge-output-format", merge_ext])
+    if forzar_sufijo:
+        comando.extend(["-o", "%(title)s_dup_%(id)s.%(ext)s"])
+    if FFMPEG_BIN and Path(FFMPEG_BIN).exists():
+        comando.extend(["--ffmpeg-location", str(Path(FFMPEG_BIN).parent)])
+    comando.append(url)
+
+    try:
+        proc = subprocess.Popen(
+            comando, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENTORNO,
+        )
+    except Exception:
+        return False, None, "yt-dlp no encontrado", False
+
+    if al_proceso:
+        al_proceso(proc)
+
+    ruta = destino = None
+    base = ultimo = t_ultimo = 0.0
+    lineas = []
+
+    for linea in proc.stdout:
+        linea = linea.strip()
+        prog = leer_progreso(linea)
+        if prog:
+            bajado, total, eta = prog
+            if bajado < ultimo:
+                base += ultimo
+            ultimo = bajado
+            fraccion = ((base + bajado) / total_bytes) if total_bytes else ((bajado / total) if total else None)
+            if fraccion is None:
+                continue
+            ahora = time.time()
+            if ahora - t_ultimo >= 0.25:
+                t_ultimo = ahora
+                al_progreso(max(0.0, min(fraccion, 0.99)), eta)
+            continue
+
+        lineas.append(linea)
+        m = re.search(r'Merging formats into "(.+)"', linea)
+        if m:
+            ruta = m.group(1)
+            continue
+        m = (
+            re.match(r"\[download\] Destination: (.+)", linea)
+            or re.match(r"\[download\] (.+) has already been downloaded", linea)
+            or re.match(r"\[ExtractAudio\] Destination: (.+)", linea)
+        )
+        if m:
+            destino = m.group(1)
+
+    proc.wait()
+    if proc.returncode in (-15, -9):
+        return False, None, "Cancelado", True
+
+    ruta = ruta or destino
+    if proc.returncode == 0:
+        if ruta and Path(ruta).exists() and forzar_sufijo:
+            p = Path(ruta)
+            limpio = re.sub(r"_dup_[^.]+$", "_1", p.stem)
+            final = siguiente_ruta_sin_colision(p.parent, limpio, p.suffix)
+            try:
+                p.rename(final)
+                ruta = str(final)
+            except OSError:
+                pass
+        if not ruta or not Path(ruta).exists():
+            candidatos = [
+                p for p in Path(carpeta).glob("*")
+                if p.is_file() and not p.name.startswith(".") and p.stat().st_mtime >= inicio - 2
+            ]
+            if candidatos:
+                ruta = str(max(candidatos, key=lambda x: x.stat().st_mtime))
+        return True, ruta, None, False
+
+    return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
+YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT if "YTDLP_DEFAULT" in globals() else None)
+FFMPEG_BIN = resolver_binario("ffmpeg")
