@@ -391,3 +391,30 @@ def ejecutar_descarga(
     return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
 YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT if "YTDLP_DEFAULT" in globals() else None)
 FFMPEG_BIN = resolver_binario("ffmpeg")
+
+
+# --- YT-DOWNLOADER duplicate & suffix helpers ---
+from pathlib import Path as _Path
+
+def next_available_path(target_path: str) -> str:
+    path = _Path(target_path)
+    if not path.exists():
+        return str(path)
+    stem, suffix = path.stem, path.suffix
+    idx = 1
+    while True:
+        candidate = path.with_name(f"{stem}_{idx}{suffix}")
+        if not candidate.exists():
+            return str(candidate)
+        idx += 1
+
+def mark_duplicates_in_queue(items, seen_urls):
+    for item in items:
+        url = (item.get("url") or "").strip()
+        if url and url in seen_urls and item.get("status") not in ("Completado", "Descargando"):
+            item["status"] = "Duplicado"
+            item["duplicate_warning"] = True
+            item["skip_on_batch"] = True
+        elif url:
+            seen_urls.add(url)
+    return items

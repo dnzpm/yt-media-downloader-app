@@ -31,14 +31,14 @@ UI_FILE = BASE_DIR / "ui" / "index.html"
 CONFIG_DIR = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
-GITHUB_USER_URL = "https://github.com/garsiasai"
-GITHUB_USER_URL = "https://github.com/garsiasai"
+GITHUB_USER_URL = "https://github.com/donzepam"
+GITHUB_USER_URL = "https://github.com/donzepam"
 REPO_URL = "https://github.com/garsiasai/yt-downloader-app"
 APP_VERSION = "1.0.0-beta"
 
 ABOUT_TEXT = (
     f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
-    "Hecho con 🖤 para facilitar tus tareas.\n\n"
+    "Hecho con 🤖🖤 para ayudar en tus tareas"
     "Interfaz gráfica gratuita y de código abierto creada sobre herramientas "
     "mantenidas por la comunidad de GitHub:\n"
     "• yt-dlp: https://github.com/yt-dlp/yt-dlp\n"
@@ -551,19 +551,46 @@ def _abrir_ventana_about_macos() -> None:
                 bold=True,
             )
             made_lbl = _make_label(
-                "Hecho con 🖤 para facilitar tus tareas.",
+                "Hecho con 🤖🖤 para ayudar en tus tareas",
                 NSMakeRect(24, h_compact - 86, w - 48, 22),
                 12,
                 color=NSColor.secondaryLabelColor(),
             )
 
-            more_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 86) / 2, h_compact - 122, 86, 24))
+            row_w = 82 + 8 + 116
+            row_x = (w - row_w) / 2
+            btn_y = h_compact - 122
+
+            more_btn = NSButton.alloc().initWithFrame_(NSMakeRect(row_x, btn_y, 82, 24))
             more_btn.setTitle_("Más…")
             more_btn.setBezelStyle_(NSBezelStyleRounded)
             more_btn.setFont_(NSFont.systemFontOfSize_(11))
+            if hasattr(more_btn, "cell") and more_btn.cell():
+                more_btn.cell().setControlSize_(1)
+            more_btn.setWantsLayer_(True)
+            if more_btn.layer():
+                more_btn.layer().setCornerRadius_(12.0)
+                more_btn.layer().setMasksToBounds_(True)
 
-            close_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 92) / 2, 16, 92, 26))
+            ytdlp_btn = NSButton.alloc().initWithFrame_(NSMakeRect(row_x + 90, btn_y, 116, 24))
+            ytdlp_btn.setTitle_("Basado en yt-dlp")
+            ytdlp_btn.setBezelStyle_(NSBezelStyleRounded)
+            ytdlp_btn.setFont_(NSFont.systemFontOfSize_(11))
+            if hasattr(ytdlp_btn, "cell") and ytdlp_btn.cell():
+                ytdlp_btn.cell().setControlSize_(1)
+            ytdlp_btn.setWantsLayer_(True)
+            if ytdlp_btn.layer():
+                ytdlp_btn.layer().setCornerRadius_(12.0)
+                ytdlp_btn.layer().setMasksToBounds_(True)
+
+            close_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 88) / 2, 16, 88, 24))
             close_btn.setTitle_("Cerrar")
+            if hasattr(close_btn, "cell") and close_btn.cell():
+                close_btn.cell().setControlSize_(1)
+            close_btn.setWantsLayer_(True)
+            if close_btn.layer():
+                close_btn.layer().setCornerRadius_(12.0)
+                close_btn.layer().setMasksToBounds_(True)
             close_btn.setBezelStyle_(NSBezelStyleRounded)
             close_btn.setKeyEquivalent_("\r")
 
@@ -598,16 +625,20 @@ def _abrir_ventana_about_macos() -> None:
                 lx += bw + 6
 
             # Autor al final, texto sobrio y no destacado
-            author_lbl = _make_label(
-                f"Autor: {GITHUB_USER_URL}",
-                NSMakeRect(24, 46, w - 48, 16),
-                10,
-                align=NSTextAlignmentCenter,
-                color=NSColor.secondaryLabelColor(),
-            )
+            author_lbl = NSButton.alloc().initWithFrame_(NSMakeRect(24, 46, w - 48, 18))
+            author_lbl.setTitle_("Autor: DNZ — https://github.com/donzepam")
+            author_lbl.setBordered_(False)
+            author_lbl.setFont_(NSFont.systemFontOfSize_(10))
+            author_lbl.setContentTintColor_(NSColor.secondaryLabelColor())
             author_lbl.setHidden_(True)
 
             class _AboutController(objc.lookUpClass("NSObject")):
+                def openAuthor_(self, sender) -> None:
+                    _abrir_url("https://github.com/donzepam")
+
+                def openYtdlp_(self, sender) -> None:
+                    _abrir_url("https://github.com/yt-dlp/yt-dlp")
+
                 def toggleMore_(self, sender) -> None:
                     expanded = not scroll.isHidden()
                     next_expanded = not expanded
@@ -621,7 +652,12 @@ def _abrir_ventana_about_macos() -> None:
 
                     title_lbl.setFrame_(NSMakeRect(24, target_h - 58, w - 48, 28))
                     made_lbl.setFrame_(NSMakeRect(24, target_h - 86, w - 48, 22))
-                    more_btn.setFrame_(NSMakeRect((w - 86) / 2, target_h - 122, 86, 24))
+                    row_w = 82 + 8 + 116
+                    row_x = (w - row_w) / 2
+                    btn_y = target_h - 122
+                    more_btn.setFrame_(NSMakeRect(row_x, btn_y, 82, 24))
+                    if "ytdlp_btn" in locals() or "ytdlp_btn" in globals():
+                        ytdlp_btn.setFrame_(NSMakeRect(row_x + 90, btn_y, 116, 24))
 
                     scroll.setHidden_(not next_expanded)
                     for b, _ in link_buttons:
@@ -632,7 +668,6 @@ def _abrir_ventana_about_macos() -> None:
 
                 def closePanel_(self, sender) -> None:
                     panel.orderOut_(sender)
-
                 def openLink_(self, sender) -> None:
                     tag = sender.tag()
                     if 0 <= tag < len(LINKS_CREDITOS):
@@ -645,8 +680,14 @@ def _abrir_ventana_about_macos() -> None:
             more_btn.setTarget_(ctrl)
             more_btn.setAction_("toggleMore:")
 
+            ytdlp_btn.setTarget_(ctrl)
+            ytdlp_btn.setAction_("openYtdlp:")
+
             close_btn.setTarget_(ctrl)
             close_btn.setAction_("closePanel:")
+
+            author_lbl.setTarget_(ctrl)
+            author_lbl.setAction_("openAuthor:")
 
             for idx, (btn, _) in enumerate(link_buttons):
                 btn.setTag_(idx)
@@ -656,6 +697,7 @@ def _abrir_ventana_about_macos() -> None:
             content.addSubview_(title_lbl)
             content.addSubview_(made_lbl)
             content.addSubview_(more_btn)
+            content.addSubview_(ytdlp_btn)
             content.addSubview_(scroll)
             content.addSubview_(author_lbl)
             content.addSubview_(close_btn)
@@ -700,12 +742,46 @@ def main() -> None:
         resizable=True,
     )
     api._window = window
-    if hasattr(window, 'events') and hasattr(window.events, 'shown'):
-        window.events.shown += lambda: threading.Timer(0.25, _abrir_ventana_about_macos).start()
-    else:
-        threading.Timer(0.6, _abrir_ventana_about_macos).start()
     webview.start(debug=False)
 
 
 if __name__ == "__main__":
     main()
+
+
+def _open_ytdlp_repo(_sender=None):
+    from AppKit import NSWorkspace
+    from Foundation import NSURL
+    NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_("https://github.com/yt-dlp/yt-dlp"))
+
+def _style_pill_button(btn, title, width=96):
+    btn.setTitle_(title)
+    btn.setBezelStyle_(1)  # NSRoundedBezelStyle
+    btn.setFrameSize_((width, 24))
+    if hasattr(btn, "cell") and btn.cell():
+        btn.cell().setControlSize_(1)  # NSSmallControlSize
+
+
+def _configure_about_buttons(more_btn, close_btn, ytdlp_btn=None):
+    from AppKit import NSBezierPath, NSColor
+    for btn, title, w in (
+        (more_btn, "Más...", 86),
+        (close_btn, "Cerrar", 92),
+    ):
+        if btn is None:
+            continue
+        btn.setTitle_(title)
+        btn.setFrameSize_((w, 26))
+        btn.setWantsLayer_(True)
+        if btn.layer():
+            btn.layer().setCornerRadius_(13.0)
+            btn.layer().setMasksToBounds_(True)
+        if hasattr(btn, "cell") and btn.cell():
+            btn.cell().setControlSize_(1)  # NSSmallControlSize
+    if ytdlp_btn is not None:
+        ytdlp_btn.setTitle_("Basado en yt-dlp")
+        ytdlp_btn.setFrameSize_((126, 26))
+        ytdlp_btn.setWantsLayer_(True)
+        if ytdlp_btn.layer():
+            ytdlp_btn.layer().setCornerRadius_(13.0)
+            ytdlp_btn.layer().setMasksToBounds_(True)

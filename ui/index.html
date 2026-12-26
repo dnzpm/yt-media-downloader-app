@@ -236,6 +236,51 @@
     .actionbar button:hover{background:rgba(255,255,255,.14)}.actionbar .danger{color:#fca5a5}
     .actionbar .sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 6px}
   </style>
+
+<style id="ytd-table-resize-css">
+  .queue-table, table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+  th, td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
+  th .col-resizer {
+    position: absolute; right: 0; top: 0; width: 7px; height: 100%;
+    cursor: col-resize; user-select: none;
+  }
+  th .col-resizer:hover { background: rgba(59, 130, 246, 0.35); }
+  .batch-retry-btn { border-radius: 999px; padding: 6px 14px; font-size: 12px; }
+</style>
+
+
+
+
+
+
+<style id="ytd-auto-arrow-css">
+  .ytd-auto-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    margin-left: 5px;
+    margin-right: 0;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    opacity: 0.98;
+  }
+  .ytd-auto-arrow img, .ytd-auto-arrow svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    object-fit: contain;
+  }
+  /* Si el pill de Auto usa flex con gap/space-between, mantenemos el bloque Auto+flecha compacto */
+  .ytd-auto-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+</style>
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -330,7 +375,7 @@
       if (item.status === "error") return { label: item.error || "Error", dot: "red" };
       const map = {
         consultando: { label: "Consultando…", dot: "gray" },
-        listo: { label: "Listo para descargar", dot: "green" },
+        listo: { label: "Preparado", dot: "green" },
         descargando: { label: "Descargando", dot: "blue" },
         descargado: { label: "Completo", dot: "green" },
         duplicado: { label: "Duplicado", dot: "amber" },
@@ -612,5 +657,172 @@
       if (s) window.__YT_APP__.setState(s);
     });
   </script>
+
+<script id="ytd-enhancements-js">
+(function() {
+  function attachResizers() {
+    const table = document.querySelector("table");
+    if (!table) return;
+    const ths = Array.from(table.querySelectorAll("thead th"));
+    const mins = [140, 110, 80, 80, 80, 90];
+    ths.forEach((th, i) => {
+      if (!th.style.width) th.style.width = (mins[i] || 100) + "px";
+      if (th.querySelector(".col-resizer")) return;
+      const handle = document.createElement("span");
+      handle.className = "col-resizer";
+      handle.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        const startX = e.clientX;
+        const startW = th.getBoundingClientRect().width;
+        const minW = mins[i] || 70;
+        const onMove = (ev) => {
+          const nextW = Math.min(700, Math.max(minW, startW + (ev.clientX - startX)));
+          th.style.width = nextW + "px";
+        };
+        const onUp = () => {
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseup", onUp);
+        };
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+      });
+      th.appendChild(handle);
+    });
+  }
+
+  function applyTooltipsAndRetry() {
+    document.querySelectorAll("tbody tr").forEach((tr) => {
+      tr.querySelectorAll("td").forEach((td) => {
+        const txt = (td.textContent || "").trim();
+        if (txt && !td.getAttribute("title")) td.setAttribute("title", txt);
+      });
+    });
+
+    const selectedRows = Array.from(document.querySelectorAll("tbody tr.selected, tbody tr input[type='checkbox']:checked"))
+      .map((el) => el.tagName === "TR" ? el : el.closest("tr"))
+      .filter(Boolean);
+
+    const hasError = selectedRows.some((tr) => /error|fall/i.test(tr.textContent || ""));
+    const bottomBar = document.querySelector(".selection-bar, .batch-bar, .bottom-bar, footer");
+    let retryBtn = document.getElementById("ytd-retry-selected-btn");
+
+    if (hasError && bottomBar) {
+      if (!retryBtn) {
+        retryBtn = document.createElement("button");
+        retryBtn.id = "ytd-retry-selected-btn";
+        retryBtn.type = "button";
+        retryBtn.className = "batch-retry-btn";
+        retryBtn.textContent = "Reintentar";
+        retryBtn.addEventListener("click", () => {
+          const ids = selectedRows.map((tr) => tr.dataset.id || tr.getAttribute("data-id")).filter(Boolean);
+          if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.retry_items === "function") {
+            window.pywebview.api.retry_items(ids);
+          } else {
+            document.dispatchEvent(new CustomEvent("ytd:retry-selected", { detail: { ids } }));
+          }
+        });
+        bottomBar.prepend(retryBtn);
+      }
+      retryBtn.style.display = "";
+    } else if (retryBtn) {
+      retryBtn.style.display = "none";
+    }
+  }
+
+  const obs = new MutationObserver(() => {
+    attachResizers();
+    applyTooltipsAndRetry();
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    attachResizers();
+    applyTooltipsAndRetry();
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+})();
+</script>
+
+
+
+
+
+
+
+<script id="ytd-auto-arrow-js">
+(function() {
+  function cleanAddButton() {
+    document.querySelectorAll("button").forEach((btn) => {
+      const txt = (btn.textContent || "").trim();
+      if (txt === "Agregar" || txt.endsWith("Agregar")) {
+        btn.querySelectorAll("svg, .play-icon, [data-ytd-play]").forEach((el) => el.remove());
+        Array.from(btn.childNodes).forEach((node) => {
+          if (node.nodeType === 3 && node.textContent.includes("▶")) {
+            node.textContent = node.textContent.replace(/▶/g, "").trim();
+          }
+        });
+      }
+    });
+  }
+
+  function makeArrow() {
+    const wrap = document.createElement("span");
+    wrap.className = "ytd-auto-arrow";
+    const img = document.createElement("img");
+    img.src = "../assets/down.png?v=" + Date.now();
+    img.alt = "";
+    img.onerror = () => {
+      wrap.innerHTML = '<svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8.2M4.5 7.4L8 11l3.5-3.6M3.5 13.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    };
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  function placeAutoArrowRight() {
+    const candidates = Array.from(document.querySelectorAll("button, label, span, div"));
+    const container = candidates.find((el) => {
+      if (el.closest(".ytd-auto-arrow")) return false;
+      const t = (el.textContent || "").replace("▶", "").trim();
+      return t === "Auto" && el.querySelectorAll("button, label, span, div").length <= 3;
+    });
+    if (!container) return;
+
+    container.querySelectorAll(".ytd-auto-arrow").forEach((n) => n.remove());
+
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if ((node.nodeValue || "").trim() === "Auto") {
+        const group = document.createElement("span");
+        group.className = "ytd-auto-group";
+        group.textContent = node.nodeValue.trim();
+        group.appendChild(makeArrow());
+        node.parentNode.replaceChild(group, node);
+        return;
+      }
+    }
+
+    container.appendChild(makeArrow());
+  }
+
+  function run() {
+    cleanAddButton();
+    placeAutoArrowRight();
+  }
+
+  function start() {
+    run();
+    setTimeout(run, 150);
+    setTimeout(run, 500);
+    if (document.body) {
+      new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
 </body>
 </html>
