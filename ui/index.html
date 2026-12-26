@@ -211,7 +211,7 @@
     .input{height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.65);padding:0 20px;font-size:14px}
     .btn{height:44px;padding:0 22px;border-radius:22px;font-size:14px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.4);color:#1e3a8a;border:1.5px solid rgba(37,99,235,.6)}
     .btn.primary{background:var(--accent);color:#fff;border:1px solid #1d4ed8;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(37,99,235,.3)}
-    .btn.primary.auto::before{content:"";border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
+    .btn.primary.auto::before{content:none;display:none}
     .pill-auto{height:40px;padding:0 16px 0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
     .pill-auto i{position:relative;width:28px;height:16px;border-radius:8px;background:#94a3b8;transition:background .2s}
     .pill-auto i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
@@ -228,7 +228,7 @@
     .quality-btn{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.5);font-size:12px;font-weight:600;color:var(--text)}
     .popover,.context-menu{background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-radius:16px;border:1px solid rgba(15,23,42,.12)}
     .popover{width:250px}.popover button{display:flex;justify-content:space-between;gap:12px}
-    .mini{height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid rgba(37,99,235,.6);background:rgba(255,255,255,.4);color:#1e3a8a}
+    .mini{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid rgba(37,99,235,.6);background:rgba(255,255,255,.4);color:#1e3a8a;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;flex:none}
     .mini.ghost{border:1px solid var(--line);color:var(--text)}
     .actionbar{display:none;align-items:center;gap:2px;padding:6px 8px 6px 18px;border-radius:16px;background:rgba(15,23,42,.9);color:#fff;box-shadow:0 10px 24px rgba(2,6,23,.3)}
     .actionbar.show{display:flex}.actionbar b{font-size:13px;margin-right:10px}
@@ -258,17 +258,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
-    margin-left: 5px;
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
     margin-right: 0;
     flex: 0 0 auto;
     vertical-align: middle;
     opacity: 0.98;
   }
   .ytd-auto-arrow img, .ytd-auto-arrow svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     display: block;
     object-fit: contain;
   }
@@ -301,7 +301,7 @@
 
     <div class="actionbar" id="actionBar">
       <b id="actionCount">0 seleccionados</b>
-      <button data-act="download">Descargar</button><button data-act="cancel">Pausar</button><button data-act="finder">Mostrar en Finder</button><button data-act="copy">Copiar enlace</button><button data-act="remove">Quitar de la lista</button>
+      <button data-act="download">Descargar</button><button data-act="retry">Reintentar</button><button data-act="cancel">Pausar</button><button data-act="finder">Mostrar en Finder</button><button data-act="copy">Copiar enlace</button><button data-act="remove">Quitar de la lista</button>
       <span class="sep"></span><button class="danger" data-act="delete">Eliminar archivo</button>
     </div>
     <div class="footer">
@@ -414,8 +414,7 @@
         let progressHtml = `<div class="progress-wrap"><div class="bar err"></div><span>—</span></div>`;
         if (it.status === "descargando") {
           const pct = Math.max(0, Math.min(99, Math.round((it.frac || 0) * 100)));
-          const etaTxt = formatEta(it.eta);
-          progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%${etaTxt ? " · " + etaTxt : ""}</span></div>`;
+          progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`;
         } else if (it.status === "listo") {
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
         } else if (it.status === "descargado") {
@@ -426,7 +425,7 @@
         return `
           <div class="row ${sel}" data-id="${it.id}">
             <div class="title" title="${escapeHtml(it.title || it.url)}">${escapeHtml(it.title || it.url)}</div>
-            <div class="status"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
+            <div class="status" title="${escapeHtml(sm.label)}"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
             <div class="center">${qBtn}</div>
             <div class="center">${escapeHtml(it.size || "…")}</div>
             <div class="center">${escapeHtml(it.duration || "…")}</div>
@@ -649,7 +648,8 @@
       const b = e.target.closest("button[data-act]");
       if (!b) return;
       contextTargetId = null;
-      contextMenu.querySelector(`[data-act="${b.dataset.act}"]`).click();
+      const target = contextMenu.querySelector(`[data-act="${b.dataset.act}"]`);
+      if (target) target.click();
     });
     // Al abrir la ventana, pedir a Python el estado inicial (carpeta, auto, cola)
     window.addEventListener("pywebviewready", async () => {
@@ -729,14 +729,29 @@
     }
   }
 
+  let enhBusy = false;
+  const obsOpts = { childList: true, subtree: true, attributes: true };
   const obs = new MutationObserver(() => {
-    attachResizers();
-    applyTooltipsAndRetry();
+    if (enhBusy) return;
+    enhBusy = true;
+    obs.disconnect();
+    try {
+      attachResizers();
+      applyTooltipsAndRetry();
+    } finally {
+      if (document.body) obs.observe(document.body, obsOpts);
+      enhBusy = false;
+    }
   });
   window.addEventListener("DOMContentLoaded", () => {
-    attachResizers();
-    applyTooltipsAndRetry();
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true });
+    enhBusy = true;
+    try {
+      attachResizers();
+      applyTooltipsAndRetry();
+    } finally {
+      if (document.body) obs.observe(document.body, obsOpts);
+      enhBusy = false;
+    }
   });
 })();
 </script>
@@ -767,7 +782,7 @@
     const wrap = document.createElement("span");
     wrap.className = "ytd-auto-arrow";
     const img = document.createElement("img");
-    img.src = "../assets/down.png?v=" + Date.now();
+    img.src = "../assets/down.png";
     img.alt = "";
     img.onerror = () => {
       wrap.innerHTML = '<svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v8.2M4.5 7.4L8 11l3.5-3.6M3.5 13.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -808,12 +823,27 @@
     placeAutoArrowRight();
   }
 
+  let arrowBusy = false;
+  let arrowObs = null;
+  const arrowOpts = { childList: true, subtree: true, characterData: true };
+  function safeRun() {
+    if (arrowBusy) return;
+    arrowBusy = true;
+    if (arrowObs) arrowObs.disconnect();
+    try {
+      run();
+    } finally {
+      if (arrowObs && document.body) arrowObs.observe(document.body, arrowOpts);
+      arrowBusy = false;
+    }
+  }
   function start() {
-    run();
-    setTimeout(run, 150);
-    setTimeout(run, 500);
+    safeRun();
+    setTimeout(safeRun, 150);
+    setTimeout(safeRun, 500);
     if (document.body) {
-      new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
+      arrowObs = new MutationObserver(safeRun);
+      arrowObs.observe(document.body, arrowOpts);
     }
   }
 
@@ -824,5 +854,142 @@
   }
 })();
 </script>
+
+<style id="ytd-grid-resize-css">
+  .headers > div { position: relative; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+  .grid-resizer {
+    position: absolute; right: 0; top: 0; width: 8px; height: 100%;
+    cursor: col-resize; user-select: none;
+  }
+  .grid-resizer:hover, .grid-resizer.active { background: rgba(37, 99, 235, 0.45); }
+</style>
+<script id="ytd-grid-resize-js">
+(function() {
+  const STORAGE_KEY = "ytd_grid_cols_v5";
+  // [Título (fr), Estado (px), Calidad (px), Tamaño (px), Duración (px), Avance (px)]
+  const DEFAULTS = { titleFr: 1, fixed: [155, 102, 92, 82, 225] };
+  const FIXED_MIN = [125, 86, 76, 68, 195];
+  const FIXED_MAX = [240, 140, 125, 115, 310];
+
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const cfg = JSON.parse(raw || "null");
+      if (cfg && Array.isArray(cfg.fixed) && cfg.fixed.length === 5) {
+        return {
+          titleFr: typeof cfg.titleFr === "number" ? Math.max(1, Math.min(3, cfg.titleFr)) : 1,
+          fixed: cfg.fixed.map((v, idx) => Math.max(FIXED_MIN[idx], Math.min(FIXED_MAX[idx], Number(v) || DEFAULTS.fixed[idx]))),
+        };
+      }
+    } catch (_) {}
+    return { titleFr: DEFAULTS.titleFr, fixed: DEFAULTS.fixed.slice() };
+  }
+
+  let cfg = loadCfg();
+
+  function applyGridTemplate() {
+    const [st, qa, sz, du, pr] = cfg.fixed;
+    const tpl = `minmax(180px, ${cfg.titleFr.toFixed(2)}fr) ${st}px ${qa}px ${sz}px ${du}px ${pr}px`;
+    const minTotal = 180 + FIXED_MIN.reduce((a, b) => a + b, 0) + 40;
+    document.querySelectorAll(".headers, .row").forEach((el) => {
+      el.style.gridTemplateColumns = tpl;
+      el.style.minWidth = minTotal + "px";
+    });
+  }
+
+  function attachGridResizers() {
+    const headers = document.querySelector(".headers");
+    if (!headers) return;
+    const cols = Array.from(headers.children);
+    cols.forEach((col, idx) => {
+      if (idx === cols.length - 1) return;
+      if (col.querySelector(".grid-resizer")) return;
+      const handle = document.createElement("span");
+      handle.className = "grid-resizer";
+      handle.title = "Arrastra para ajustar (doble clic para restablecer)";
+      handle.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cfg = { titleFr: DEFAULTS.titleFr, fixed: DEFAULTS.fixed.slice() };
+        applyGridTemplate();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+      });
+      handle.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startFixed = cfg.fixed.slice();
+        const startTitleFr = cfg.titleFr;
+        handle.classList.add("active");
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          if (idx === 0) {
+            // Ajustar el divisor de Título empuja/recoge Estado de forma acotada
+            const nextSt = Math.max(FIXED_MIN[0], Math.min(FIXED_MAX[0], startFixed[0] - dx * 0.35));
+            cfg.fixed[0] = nextSt;
+            cfg.titleFr = Math.max(1, Math.min(3, startTitleFr + dx / 600));
+          } else {
+            const fIdx = idx - 1;
+            cfg.fixed[fIdx] = Math.max(FIXED_MIN[fIdx], Math.min(FIXED_MAX[fIdx], startFixed[fIdx] + dx));
+          }
+          applyGridTemplate();
+        };
+
+        const onUp = () => {
+          handle.classList.remove("active");
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseup", onUp);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+        };
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+      });
+      col.appendChild(handle);
+    });
+  }
+
+  function applyRowTooltips() {
+    document.querySelectorAll(".row").forEach((row) => {
+      const cells = row.children;
+      if (cells[0] && !cells[0].getAttribute("title")) cells[0].setAttribute("title", cells[0].textContent.trim());
+      if (cells[1] && !cells[1].getAttribute("title")) cells[1].setAttribute("title", cells[1].textContent.trim());
+      if (cells[3] && !cells[3].getAttribute("title")) cells[3].setAttribute("title", cells[3].textContent.trim());
+      if (cells[4] && !cells[4].getAttribute("title")) cells[4].setAttribute("title", cells[4].textContent.trim());
+    });
+  }
+
+  let busy = false;
+  const obs = new MutationObserver(() => {
+    if (busy) return;
+    busy = true;
+    obs.disconnect();
+    try {
+      applyGridTemplate();
+      attachGridResizers();
+      applyRowTooltips();
+    } finally {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+      busy = false;
+    }
+  });
+
+  function init() {
+    applyGridTemplate();
+    attachGridResizers();
+    applyRowTooltips();
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
 </body>
 </html>

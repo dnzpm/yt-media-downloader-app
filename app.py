@@ -91,17 +91,41 @@ def _cargar_carpeta_config() -> Path:
     return default_folder
 
 
-def _guardar_carpeta_config(folder: Path) -> None:
+def _cargar_config() -> tuple[Path, bool]:
+    default_folder = Path.home() / "Downloads"
+    default_auto = True
+    try:
+        if CONFIG_FILE.exists():
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            folder = default_folder
+            raw = data.get("folder")
+            if isinstance(raw, str) and raw.strip():
+                candidata = Path(raw).expanduser()
+                if candidata.exists() and candidata.is_dir():
+                    folder = candidata
+            auto = bool(data["auto"]) if isinstance(data.get("auto"), bool) else default_auto
+            return folder, auto
+    except Exception:
+        pass
+    return default_folder, default_auto
+
+
+def _guardar_config(folder: Path, auto: bool) -> None:
     try:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         tmp_file = CONFIG_FILE.with_suffix(".json.tmp")
         tmp_file.write_text(
-            json.dumps({"folder": str(folder)}, ensure_ascii=False, indent=2),
+            json.dumps({"folder": str(folder), "auto": bool(auto)}, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
         tmp_file.replace(CONFIG_FILE)
     except Exception:
         pass
+
+
+def _guardar_carpeta_config(folder: Path) -> None:
+    _, auto = _cargar_config()
+    _guardar_config(folder, auto)
 
 def _leer_portapapeles_macos() -> str:
     try:
@@ -157,8 +181,7 @@ class BridgeAPI:
 
     def __init__(self) -> None:
         self._window: Optional[webview.Window] = None
-        self._folder: Path = _cargar_carpeta_config()
-        self._auto: bool = False
+        self._folder, self._auto = _cargar_config()
         self._busy: bool = False
         self._items: list[dict[str, Any]] = []
         self._processes: dict[str, Any] = {}
@@ -200,7 +223,10 @@ class BridgeAPI:
 
         norm = normalizar_url(url)
         with self._lock:
-            is_dup = any(normalizar_url(x["url"]) == norm and x["status"] != "error" for x in self._items)
+            is_dup = any(
+                normalizar_url(x["url"]) == norm and x["status"] not in ("error", "cancelado")
+                for x in self._items
+            )
             item_id = uuid.uuid4().hex[:8]
             cached = self._meta_cache.get(norm)
             item: dict[str, Any] = {
@@ -228,13 +254,25 @@ class BridgeAPI:
             self._sync_state()
 
         if is_dup:
-            if self._auto:
-                item["status"] = "listo"
-                self._sync_state()
-                self.start_queue()
+            item["status"] = "duplicado"
+            item["force_suffix"] = True
+            self._sync_state()
             return {"ok": True}
 
         if cached:
+            # Si no está en la cola, no es duplicado; si ya existe archivo en disco, pedir sufijo al descargar
+            title_guess = (cached.get("titulo") or "").strip()
+            exists_on_disk = False
+            if title_guess:
+                safe_prefix = title_guess[:40]
+                try:
+                    exists_on_disk = any(
+                        p.is_file() and not p.name.startswith(".") and p.stem.startswith(safe_prefix[:20])
+                        for p in self._folder.iterdir()
+                    )
+                except Exception:
+                    exists_on_disk = False
+            item["force_suffix"] = bool(exists_on_disk)
             item["status"] = "listo"
             self._sync_state()
             if self._auto:
@@ -252,6 +290,16 @@ class BridgeAPI:
                 return
             if info:
                 self._meta_cache[norm] = info
+                title_guess = (info.get("titulo") or "").strip()
+                exists_on_disk = False
+                if title_guess:
+                    try:
+                        exists_on_disk = any(
+                            p.is_file() and not p.name.startswith(".") and p.stem.startswith(title_guess[:20])
+                            for p in self._folder.iterdir()
+                        )
+                    except Exception:
+                        exists_on_disk = False
                 it.update(
                     status="listo",
                     title=info["titulo"],
@@ -260,6 +308,7 @@ class BridgeAPI:
                     size=info["peso"],
                     duration=info["duracion"],
                     bytes=info["bytes"],
+                    force_suffix=bool(it.get("force_suffix") or exists_on_disk),
                 )
             else:
                 it.update(status="error", error=err or "Error", size="—", duration="—")
@@ -288,6 +337,7 @@ class BridgeAPI:
 
     def toggle_auto(self) -> dict[str, Any]:
         self._auto = not self._auto
+        _guardar_config(self._folder, self._auto)
         self._sync_state()
         if self._auto:
             self.start_queue()

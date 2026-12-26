@@ -315,7 +315,7 @@ def ejecutar_descarga(
     elif merge_ext:
         comando.extend(["--merge-output-format", merge_ext])
     if forzar_sufijo:
-        comando.extend(["-o", "%(title)s_dup_%(id)s.%(ext)s"])
+        comando.extend(["--force-overwrites", "-o", "%(title)s_dup_%(id)s.%(ext)s"])
     if FFMPEG_BIN and Path(FFMPEG_BIN).exists():
         comando.extend(["--ffmpeg-location", str(Path(FFMPEG_BIN).parent)])
     comando.append(url)
@@ -372,8 +372,10 @@ def ejecutar_descarga(
     if proc.returncode == 0:
         if ruta and Path(ruta).exists() and forzar_sufijo:
             p = Path(ruta)
-            limpio = re.sub(r"_dup_[^.]+$", "_1", p.stem)
+            limpio = re.sub(r"_dup_[^.]+$", "", p.stem)
             final = siguiente_ruta_sin_colision(p.parent, limpio, p.suffix)
+            if final == p:
+                final = Path(next_available_path(str(p)))
             try:
                 p.rename(final)
                 ruta = str(final)
