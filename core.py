@@ -4,20 +4,18 @@ Motor de cola y descargas para yt-dlp (sin dependencias de UI).
 """
 
 import json
+from datetime import datetime
 import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 YTDLP_DEFAULT = "/Library/Frameworks/Python.framework/Versions/3.15/bin/yt-dlp"
-
-import os
-import shutil
-import sys
 
 def resolver_binario(nombre: str, fallback_actual: str | None = None) -> str | None:
     candidatas: list[Path] = []
@@ -59,6 +57,9 @@ ENTORNO = {
     "PATH": "/opt/homebrew/bin:/usr/local/bin:" + os.environ.get("PATH", ""),
 }
 
+
+YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+FFMPEG_BIN = resolver_binario("ffmpeg")
 
 def programa_ytdlp(custom_path: Optional[str] = None) -> str:
     if custom_path and Path(custom_path).exists():
@@ -314,8 +315,13 @@ def ejecutar_descarga(
             comando.extend(["--audio-format", merge_ext])
     elif merge_ext:
         comando.extend(["--merge-output-format", merge_ext])
-    if forzar_sufijo:
-        comando.extend(["--force-overwrites", "-o", "%(title)s_dup_%(id)s.%(ext)s"])
+    stamp = opcion.get("suffix_stamp") if isinstance(opcion, dict) else None
+    if (forzar_sufijo or bool(opcion.get("auto_stamp_if_exists"))) and not stamp:
+        stamp = datetime.now().strftime("%H%M%S_%m%d%y")
+    if stamp:
+        comando.extend(["-o", f"%(title)s_{stamp}.%(ext)s"])
+    elif forzar_sufijo:
+        comando.extend(["-o", "%(title)s_dup_%(id)s.%(ext)s"])
     if FFMPEG_BIN and Path(FFMPEG_BIN).exists():
         comando.extend(["--ffmpeg-location", str(Path(FFMPEG_BIN).parent)])
     comando.append(url)
@@ -356,9 +362,13 @@ def ejecutar_descarga(
         if m:
             ruta = m.group(1)
             continue
+        m_already = re.match(r"\[download\] (.+) has already been downloaded", linea)
+        if m_already:
+            if not (stamp or forzar_sufijo):
+                destino = m_already.group(1)
+            continue
         m = (
             re.match(r"\[download\] Destination: (.+)", linea)
-            or re.match(r"\[download\] (.+) has already been downloaded", linea)
             or re.match(r"\[ExtractAudio\] Destination: (.+)", linea)
         )
         if m:
@@ -370,7 +380,26 @@ def ejecutar_descarga(
 
     ruta = ruta or destino
     if proc.returncode == 0:
-        if ruta and Path(ruta).exists() and forzar_sufijo:
+        if stamp or forzar_sufijo:
+            p_cand = Path(ruta) if ruta else None
+            es_nuevo = (
+                p_cand is not None
+                and p_cand.exists()
+                and p_cand.stat().st_mtime >= inicio - 1
+            )
+            if not es_nuevo:
+                candidatos = [
+                    c for c in Path(carpeta).glob("*")
+                    if c.is_file()
+                    and not c.name.startswith(".")
+                    and not c.name.endswith(".part")
+                    and c.stat().st_mtime >= inicio - 1
+                ]
+                if candidatos:
+                    ruta = str(max(candidatos, key=lambda x: x.stat().st_mtime))
+                else:
+                    return False, None, "yt-dlp omitió la descarga (archivo ya existente)", False
+        if ruta and Path(ruta).exists() and forzar_sufijo and not stamp:
             p = Path(ruta)
             limpio = re.sub(r"_dup_[^.]+$", "", p.stem)
             final = siguiente_ruta_sin_colision(p.parent, limpio, p.suffix)
@@ -391,8 +420,6 @@ def ejecutar_descarga(
         return True, ruta, None, False
 
     return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
-YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT if "YTDLP_DEFAULT" in globals() else None)
-FFMPEG_BIN = resolver_binario("ffmpeg")
 
 
 # --- YT-DOWNLOADER duplicate & suffix helpers ---

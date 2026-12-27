@@ -7,6 +7,8 @@ Título provisorio: YT-DOWNLOADER
 from __future__ import annotations
 
 import json
+from datetime import datetime
+import re
 import subprocess
 import threading
 import uuid
@@ -31,14 +33,13 @@ UI_FILE = BASE_DIR / "ui" / "index.html"
 CONFIG_DIR = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
-GITHUB_USER_URL = "https://github.com/donzepam"
-GITHUB_USER_URL = "https://github.com/donzepam"
-REPO_URL = "https://github.com/garsiasai/yt-downloader-app"
+GITHUB_USER_URL = "https://github.com/dnzpm"
+REPO_URL = "https://github.com/dnzpm/yt-downloader-app"
 APP_VERSION = "1.0.0-beta"
 
 ABOUT_TEXT = (
     f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
-    "Hecho con 🤖🖤 para ayudar en tus tareas"
+    "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
     "Interfaz gráfica gratuita y de código abierto creada sobre herramientas "
     "mantenidas por la comunidad de GitHub:\n"
     "• yt-dlp: https://github.com/yt-dlp/yt-dlp\n"
@@ -49,73 +50,27 @@ ABOUT_TEXT = (
     f"Autor: {GITHUB_USER_URL}\n"
 )
 
-LEGAL_TEXT = (
-    "AVISO LEGAL Y LICENCIAS DE TERCEROS\n\n"
-    "1. Exención de responsabilidad y uso\n"
-    "YT-DOWNLOADER es una interfaz gráfica independiente que actúa únicamente como "
-    "puente hacia herramientas de línea de comandos instaladas localmente o incluidas "
-    "en el paquete. El autor de esta interfaz no aloja, distribuye ni controla ningún "
-    "contenido multimedia, ni mantiene afiliación alguna con YouTube u otras "
-    "plataformas compatibles.\n\n"
-    "El software se entrega \"tal cual\" (AS IS), sin garantías de ningún tipo, "
-    "expresas o implícitas. El usuario final es el único responsable del uso que "
-    "haga de esta aplicación y debe asegurarse de respetar los derechos de autor y "
-    "los términos de servicio de cada plataforma.\n\n"
-    "2. Atribuciones y licencias de software de terceros\n"
-    "• yt-dlp (https://github.com/yt-dlp/yt-dlp): código fuente bajo Unlicense "
-    "(dominio público). Los ejecutables compilados (yt-dlp_macos) incluyen "
-    "bibliotecas de terceros (GPLv3+, MIT, BSD-3-Clause, MPLv2) detalladas en "
-    "THIRD_PARTY_LICENSES.txt del repositorio oficial.\n"
-    "• FFmpeg (https://ffmpeg.org/ | https://www.ffmpeg.org/legal.html): marca "
-    "registrada de Fabrice Bellard; licencias LGPLv2.1+ y/o GPLv3+ según la "
-    "compilación (ver también yt-dlp/FFmpeg-Builds en https://github.com).\n"
-    "• pywebview (https://github.com/r0x0r/pywebview): Copyright © 2014–present "
-    "Roman Sirokov. Licencia BSD de 3 cláusulas.\n"
-    "• Python (https://www.python.org/): licencia PSF.\n"
-    "• PyInstaller (https://github.com/pyinstaller/pyinstaller): licencia GPLv2+ "
-    "con excepción de bootloader para distribución de aplicaciones."
-)
+LEGAL_TEXT = "YT-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente o incluidas en el paquete. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally or bundled within the package. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
 
-def _cargar_carpeta_config() -> Path:
-    default_folder = Path.home() / "Downloads"
+def _leer_config() -> dict[str, Any]:
     try:
         if CONFIG_FILE.exists():
             data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-            raw = data.get("folder")
-            if isinstance(raw, str) and raw.strip():
-                candidata = Path(raw).expanduser()
-                if candidata.exists() and candidata.is_dir():
-                    return candidata
+            if isinstance(data, dict):
+                return data
     except Exception:
         pass
-    return default_folder
+    return {}
 
 
-def _cargar_config() -> tuple[Path, bool]:
-    default_folder = Path.home() / "Downloads"
-    default_auto = True
-    try:
-        if CONFIG_FILE.exists():
-            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-            folder = default_folder
-            raw = data.get("folder")
-            if isinstance(raw, str) and raw.strip():
-                candidata = Path(raw).expanduser()
-                if candidata.exists() and candidata.is_dir():
-                    folder = candidata
-            auto = bool(data["auto"]) if isinstance(data.get("auto"), bool) else default_auto
-            return folder, auto
-    except Exception:
-        pass
-    return default_folder, default_auto
-
-
-def _guardar_config(folder: Path, auto: bool) -> None:
+def _guardar_config(updates: dict[str, Any]) -> None:
     try:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        data = _leer_config()
+        data.update(updates)
         tmp_file = CONFIG_FILE.with_suffix(".json.tmp")
         tmp_file.write_text(
-            json.dumps({"folder": str(folder), "auto": bool(auto)}, ensure_ascii=False, indent=2),
+            json.dumps(data, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
         tmp_file.replace(CONFIG_FILE)
@@ -123,9 +78,124 @@ def _guardar_config(folder: Path, auto: bool) -> None:
         pass
 
 
+def _cargar_carpeta_config() -> Path:
+    default_folder = Path.home() / "Downloads"
+    data = _leer_config()
+    raw = data.get("folder")
+    if isinstance(raw, str) and raw.strip():
+        candidata = Path(raw).expanduser()
+        if candidata.exists() and candidata.is_dir():
+            return candidata
+    return default_folder
+
+
 def _guardar_carpeta_config(folder: Path) -> None:
-    _, auto = _cargar_config()
-    _guardar_config(folder, auto)
+    _guardar_config({"folder": str(folder)})
+
+
+def _cargar_auto_config() -> bool:
+    data = _leer_config()
+    if "auto" in data:
+        return bool(data["auto"])
+    return True
+
+
+def _cargar_keep_queue_config() -> bool:
+    data = _leer_config()
+    if "keep_queue" in data:
+        return bool(data["keep_queue"])
+    return False
+
+
+def _cargar_cola_config() -> list[dict[str, Any]]:
+    if not _cargar_keep_queue_config():
+        return []
+    data = _leer_config()
+    raw = data.get("queue_items")
+    if not isinstance(raw, list):
+        return []
+    limpia: list[dict[str, Any]] = []
+    for it in raw:
+        if not isinstance(it, dict) or not it.get("url"):
+            continue
+        item = dict(it)
+        if item.get("status") in ("descargando", "consultando"):
+            item["status"] = "listo"
+        item["frac"] = 1.0 if item.get("status") == "descargado" else 0.0
+        item["eta"] = None
+        limpia.append(item)
+    return limpia
+
+
+def _normalizar_titulo_disco(nombre: str) -> str:
+    limpio = re.sub(r"(_dup_[^.]+|_\d+)$", "", (nombre or "").strip())
+    limpio = re.sub(r"\s*\[[A-Za-z0-9_-]{6,}\]\s*$", "", limpio)
+    return re.sub(r"[\W_]+", " ", limpio.lower()).strip()
+
+
+def _buscar_en_disco(carpeta: Path, titulo: str, ext: str | None = None) -> str | None:
+    if not titulo or titulo.startswith("http") or not carpeta.exists():
+        return None
+    objetivo = _normalizar_titulo_disco(titulo)
+    if not objetivo:
+        return None
+    exts = {f".{ext.lstrip('.').lower()}"} if ext else {".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".opus"}
+    try:
+        for entry in carpeta.iterdir():
+            if not entry.is_file() or entry.name.startswith("."):
+                continue
+            if entry.suffix.lower() not in exts:
+                continue
+            candidato = _normalizar_titulo_disco(entry.stem)
+            if candidato == objetivo or (len(objetivo) >= 15 and candidato.startswith(objetivo)):
+                return str(entry)
+    except OSError:
+        return None
+    return None
+
+
+
+def _es_url_youtube(url: str) -> bool:
+    u = (url or "").strip().lower()
+    return any(
+        host in u
+        for host in (
+            "youtube.com/watch",
+            "youtube.com/shorts/",
+            "youtube.com/live/",
+            "music.youtube.com/watch",
+            "youtu.be/",
+        )
+    )
+
+
+def _confirmar_enlace_no_youtube(url: str) -> bool:
+    try:
+        from AppKit import NSAlert, NSAlertFirstButtonReturn, NSAlertStyleWarning, NSApp
+        alert = NSAlert.alloc().init()
+        alert.setMessageText_("El enlace no parece de YouTube")
+        alert.setInformativeText_(f"{url}\n\n¿Quieres agregarlo de todos modos?")
+        alert.setAlertStyle_(NSAlertStyleWarning)
+        cancel_btn = alert.addButtonWithTitle_("Cancelar")
+        accept_btn = alert.addButtonWithTitle_("Aceptar")
+        if hasattr(cancel_btn, "setKeyEquivalent_"):
+            cancel_btn.setKeyEquivalent_("\r")
+        if hasattr(accept_btn, "setKeyEquivalent_"):
+            accept_btn.setKeyEquivalent_("")
+        NSApp().activateIgnoringOtherApps_(True)
+        resp = alert.runModal()
+        return resp == (NSAlertFirstButtonReturn + 1)
+    except Exception:
+        limpio = (url or "").replace("\\", "\\\\").replace('"', '\\"')
+        script = (
+            f'display dialog "El enlace no parece de YouTube:\\n{limpio}\\n\\n¿Quieres agregarlo de todos modos?" '
+            'buttons {"Cancelar", "Aceptar"} default button "Cancelar" cancel button "Cancelar"'
+        )
+        try:
+            r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
+            return r.returncode == 0 and "Aceptar" in (r.stdout or "")
+        except Exception:
+            return False
 
 def _leer_portapapeles_macos() -> str:
     try:
@@ -181,9 +251,11 @@ class BridgeAPI:
 
     def __init__(self) -> None:
         self._window: Optional[webview.Window] = None
-        self._folder, self._auto = _cargar_config()
+        self._folder: Path = _cargar_carpeta_config()
+        self._auto: bool = _cargar_auto_config()
+        self._keep_queue: bool = _cargar_keep_queue_config()
         self._busy: bool = False
-        self._items: list[dict[str, Any]] = []
+        self._items: list[dict[str, Any]] = _cargar_cola_config()
         self._processes: dict[str, Any] = {}
         self._meta_cache: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
@@ -195,17 +267,47 @@ class BridgeAPI:
             except Exception:
                 pass
 
+    def _persist_queue_if_enabled(self) -> None:
+        if not self._keep_queue:
+            _guardar_config({"queue_items": []})
+            return
+        snapshot = []
+        for it in self._items:
+            cp = dict(it)
+            if cp.get("status") in ("descargando", "consultando"):
+                cp["status"] = "listo"
+            cp["frac"] = 1.0 if cp.get("status") == "descargado" else 0.0
+            cp["eta"] = None
+            snapshot.append(cp)
+        _guardar_config({"queue_items": snapshot})
+
     def _sync_state(self) -> None:
         payload = {
             "items": self._items,
             "auto": self._auto,
+            "keep_queue": self._keep_queue,
             "busy": self._busy,
             "folder": str(self._folder),
         }
+        self._persist_queue_if_enabled()
         self._eval(f"window.__YT_APP__ && window.__YT_APP__.setState({json.dumps(payload, ensure_ascii=False)});")
 
     def get_state(self) -> dict[str, Any]:
-        return {"items": self._items, "auto": self._auto, "busy": self._busy, "folder": str(self._folder)}
+        return {
+            "items": self._items,
+            "auto": self._auto,
+            "keep_queue": self._keep_queue,
+            "busy": self._busy,
+            "folder": str(self._folder),
+        }
+
+    def toggle_keep_queue(self) -> dict[str, Any]:
+        with self._lock:
+            self._keep_queue = not self._keep_queue
+            _guardar_config({"keep_queue": self._keep_queue})
+            self._persist_queue_if_enabled()
+            self._sync_state()
+        return {"keep_queue": self._keep_queue}
 
     def read_clipboard(self) -> str:
         return _leer_portapapeles_macos()
@@ -221,12 +323,13 @@ class BridgeAPI:
         if not url:
             return {"ok": False, "message": "Eso no parece un enlace válido."}
 
+        if not _es_url_youtube(url):
+            if not _confirmar_enlace_no_youtube(url):
+                return {"ok": True, "cancelled": True, "message": ""}
+
         norm = normalizar_url(url)
         with self._lock:
-            is_dup = any(
-                normalizar_url(x["url"]) == norm and x["status"] not in ("error", "cancelado")
-                for x in self._items
-            )
+            is_dup = any(normalizar_url(x["url"]) == norm and x["status"] != "error" for x in self._items)
             item_id = uuid.uuid4().hex[:8]
             cached = self._meta_cache.get(norm)
             item: dict[str, Any] = {
@@ -254,25 +357,9 @@ class BridgeAPI:
             self._sync_state()
 
         if is_dup:
-            item["status"] = "duplicado"
-            item["force_suffix"] = True
-            self._sync_state()
             return {"ok": True}
 
         if cached:
-            # Si no está en la cola, no es duplicado; si ya existe archivo en disco, pedir sufijo al descargar
-            title_guess = (cached.get("titulo") or "").strip()
-            exists_on_disk = False
-            if title_guess:
-                safe_prefix = title_guess[:40]
-                try:
-                    exists_on_disk = any(
-                        p.is_file() and not p.name.startswith(".") and p.stem.startswith(safe_prefix[:20])
-                        for p in self._folder.iterdir()
-                    )
-                except Exception:
-                    exists_on_disk = False
-            item["force_suffix"] = bool(exists_on_disk)
             item["status"] = "listo"
             self._sync_state()
             if self._auto:
@@ -284,36 +371,49 @@ class BridgeAPI:
 
     def _query_worker(self, item_id: str, url: str, norm: str) -> None:
         info, err = consultar_info_completa(url)
+        arrancar = False
         with self._lock:
             it = self._find(item_id)
             if not it:
                 return
             if info:
                 self._meta_cache[norm] = info
-                title_guess = (info.get("titulo") or "").strip()
-                exists_on_disk = False
-                if title_guess:
-                    try:
-                        exists_on_disk = any(
-                            p.is_file() and not p.name.startswith(".") and p.stem.startswith(title_guess[:20])
-                            for p in self._folder.iterdir()
-                        )
-                    except Exception:
-                        exists_on_disk = False
-                it.update(
-                    status="listo",
-                    title=info["titulo"],
-                    options=info["opciones"],
-                    active_option=info["opcion_activa"],
-                    size=info["peso"],
-                    duration=info["duracion"],
-                    bytes=info["bytes"],
-                    force_suffix=bool(it.get("force_suffix") or exists_on_disk),
-                )
+                op_act = dict(info["opcion_activa"] or {})
+                ext_act = op_act.get("merge_ext")
+                existente = _buscar_en_disco(self._folder, info["titulo"], ext_act)
+                en_cola_dup = it.get("status") == "duplicado"
+                if existente and not en_cola_dup:
+                    stamp = datetime.now().strftime("%H%M%S_%m%d%y")
+                    op_act["suffix_stamp"] = stamp
+                    it.update(
+                        status="listo",
+                        title=info["titulo"],
+                        options=info["opciones"],
+                        active_option=op_act,
+                        size=info["peso"],
+                        duration=info["duracion"],
+                        bytes=info["bytes"],
+                        route=existente,
+                        force_suffix=True,
+                        suffix_stamp=stamp,
+                    )
+                    arrancar = bool(self._auto)
+                else:
+                    it.update(
+                        status="duplicado" if en_cola_dup else "listo",
+                        title=info["titulo"],
+                        options=info["opciones"],
+                        active_option=op_act,
+                        size=info["peso"],
+                        duration=info["duracion"],
+                        bytes=info["bytes"],
+                        force_suffix=bool(it.get("force_suffix")),
+                    )
+                    arrancar = (not en_cola_dup) and bool(self._auto)
             else:
                 it.update(status="error", error=err or "Error", size="—", duration="—")
             self._sync_state()
-        if info and self._auto:
+        if arrancar:
             self.start_queue()
 
     def set_quality(self, item_id: str, option_index: int) -> dict[str, Any]:
@@ -337,7 +437,7 @@ class BridgeAPI:
 
     def toggle_auto(self) -> dict[str, Any]:
         self._auto = not self._auto
-        _guardar_config(self._folder, self._auto)
+        _guardar_config({"auto": self._auto})
         self._sync_state()
         if self._auto:
             self.start_queue()
@@ -385,7 +485,15 @@ class BridgeAPI:
         with self._lock:
             for it in self._items:
                 if it["id"] in target and it["status"] in ("duplicado", "cancelado", "error", "descargado"):
-                    it["force_suffix"] = it["status"] in ("duplicado", "descargado")
+                    re_descarga = it["status"] in ("duplicado", "descargado")
+                    it["force_suffix"] = re_descarga or bool(it.get("force_suffix"))
+                    if re_descarga:
+                        stamp = datetime.now().strftime("%H%M%S_%m%d%y")
+                        it["route"] = None
+                        it["suffix_stamp"] = stamp
+                        op_copy = dict(it.get("active_option") or {})
+                        op_copy["suffix_stamp"] = stamp
+                        it["active_option"] = op_copy
                     it["status"] = "listo"
                     it["frac"] = 0.0
                     it["eta"] = None
@@ -476,12 +584,37 @@ class BridgeAPI:
                 self._busy = False
                 self._sync_state()
                 return
+            norm_nxt = nxt.get("norm") or normalizar_url(nxt["url"])
+            ya_descargado = any(
+                x["id"] != nxt["id"]
+                and (x.get("norm") or normalizar_url(x["url"])) == norm_nxt
+                and x["status"] == "descargado"
+                for x in self._items
+            )
+            force_suffix = bool(nxt.get("force_suffix"))
+            if ya_descargado and not force_suffix:
+                nxt.update(status="duplicado", eta=None)
+                self._sync_state()
+                return
+
             item_id = nxt["id"]
             nxt.update(status="descargando", frac=0.0, eta=None, error="")
             url = nxt["url"]
-            op = nxt["active_option"]
-            total_bytes = nxt.get("bytes") or 0
             force_suffix = bool(nxt.get("force_suffix"))
+            op = dict(nxt.get("active_option") or {})
+            existente_en_disco = _buscar_en_disco(
+                self._folder,
+                nxt.get("title") or "",
+                op.get("merge_ext"),
+            )
+            if (force_suffix or existente_en_disco or ya_descargado) and not op.get("suffix_stamp"):
+                stamp = nxt.get("suffix_stamp") or datetime.now().strftime("%H%M%S_%m%d%y")
+                op["suffix_stamp"] = stamp
+                nxt["suffix_stamp"] = stamp
+                nxt["force_suffix"] = True
+                force_suffix = True
+                nxt["active_option"] = op
+            total_bytes = nxt.get("bytes") or 0
             folder = self._folder
             self._sync_state()
 
@@ -526,6 +659,60 @@ class BridgeAPI:
 
 
 
+def _conectar_menu_about_macos() -> None:
+    try:
+        from AppKit import NSApp
+        import objc
+
+        app = NSApp()
+        if app is None:
+            return
+        main_menu = app.mainMenu()
+        if not main_menu or main_menu.numberOfItems() == 0:
+            return
+
+        class _AboutMenuTarget(objc.lookUpClass("NSObject")):
+            @objc.IBAction
+            def showAbout_(self, sender) -> None:
+                _abrir_ventana_about_macos()
+
+        target = globals().get("_ABOUT_MENU_TARGET")
+        if target is None:
+            target = _AboutMenuTarget.alloc().init()
+            globals()["_ABOUT_MENU_TARGET"] = target
+
+        def _buscar_y_conectar(menu) -> bool:
+            if menu is None:
+                return False
+            for i in range(menu.numberOfItems()):
+                item = menu.itemAtIndex_(i)
+                action_name = str(item.action() or "").lower()
+                title = (item.title() or "").strip().lower()
+                if (
+                    "orderfrontstandardaboutpanel" in action_name
+                    or title in ("about", "about yt-downloader", "acerca de", "acerca de yt-downloader")
+                ):
+                    item.setTitle_("About YT-DOWNLOADER")
+                    item.setTarget_(target)
+                    item.setAction_("showAbout:")
+                    return True
+                if item.hasSubmenu() and _buscar_y_conectar(item.submenu()):
+                    return True
+            return False
+
+        if _buscar_y_conectar(main_menu):
+            return
+
+        app_menu = main_menu.itemAtIndex_(0).submenu()
+        if app_menu and app_menu.numberOfItems() > 0:
+            about_item = app_menu.itemAtIndex_(0)
+            about_item.setTitle_("About YT-DOWNLOADER")
+            about_item.setTarget_(target)
+            about_item.setAction_("showAbout:")
+    except Exception:
+        pass
+
+
 def _abrir_ventana_about_macos() -> None:
     try:
         from AppKit import (
@@ -538,7 +725,6 @@ def _abrir_ventana_about_macos() -> None:
             NSMakeRect,
             NSPanel,
             NSScrollView,
-            NSTextAlignmentCenter,
             NSTextAlignmentLeft,
             NSTextField,
             NSTextView,
@@ -564,20 +750,26 @@ def _abrir_ventana_about_macos() -> None:
             else:
                 subprocess.run(["open", url], check=False)
 
-        def _make_label(text: str, rect, size: float, bold: bool = False, align=NSTextAlignmentCenter, color=None):
+        def _make_label(text: str, rect, size: float, bold: bool = False, color=None):
             lbl = NSTextField.alloc().initWithFrame_(rect)
             lbl.setStringValue_(text)
             lbl.setBezeled_(False)
             lbl.setDrawsBackground_(False)
             lbl.setEditable_(False)
             lbl.setSelectable_(False)
-            lbl.setAlignment_(align)
+            lbl.setAlignment_(1)  # NSTextAlignmentCenter
             lbl.setFont_(NSFont.boldSystemFontOfSize_(size) if bold else NSFont.systemFontOfSize_(size))
             if color is not None:
                 lbl.setTextColor_(color)
             return lbl
 
         def _presentar_panel() -> None:
+            existing = globals().get("_ABOUT_PANEL_REF")
+            if existing is not None:
+                existing.makeKeyAndOrderFront_(None)
+                NSApp().activateIgnoringOtherApps_(True)
+                return
+
             w = 430
             h_compact = 188
             h_expanded = 430
@@ -601,17 +793,17 @@ def _abrir_ventana_about_macos() -> None:
                 bold=True,
             )
             made_lbl = _make_label(
-                "Hecho con 🤖🖤 para ayudar en tus tareas",
+                "Hecho con 🤖🍺 para ayudar en tus tareas",
                 NSMakeRect(24, h_compact - 86, w - 48, 22),
                 12,
                 color=NSColor.secondaryLabelColor(),
             )
 
-            row_w = 82 + 8 + 116
-            row_x = (w - row_w) / 2
+            more_w = 88
+            more_x = (w - more_w) / 2
             btn_y = h_compact - 122
 
-            more_btn = NSButton.alloc().initWithFrame_(NSMakeRect(row_x, btn_y, 82, 24))
+            more_btn = NSButton.alloc().initWithFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
             more_btn.setTitle_("Más…")
             more_btn.setBezelStyle_(NSBezelStyleRounded)
             more_btn.setFont_(NSFont.systemFontOfSize_(11))
@@ -622,19 +814,8 @@ def _abrir_ventana_about_macos() -> None:
                 more_btn.layer().setCornerRadius_(12.0)
                 more_btn.layer().setMasksToBounds_(True)
 
-            ytdlp_btn = NSButton.alloc().initWithFrame_(NSMakeRect(row_x + 90, btn_y, 116, 24))
-            ytdlp_btn.setTitle_("Basado en yt-dlp")
-            ytdlp_btn.setBezelStyle_(NSBezelStyleRounded)
-            ytdlp_btn.setFont_(NSFont.systemFontOfSize_(11))
-            if hasattr(ytdlp_btn, "cell") and ytdlp_btn.cell():
-                ytdlp_btn.cell().setControlSize_(1)
-            ytdlp_btn.setWantsLayer_(True)
-            if ytdlp_btn.layer():
-                ytdlp_btn.layer().setCornerRadius_(12.0)
-                ytdlp_btn.layer().setMasksToBounds_(True)
-
             close_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 88) / 2, 16, 88, 24))
-            close_btn.setTitle_("Cerrar")
+            close_btn.setTitle_("ACEPTAR")
             if hasattr(close_btn, "cell") and close_btn.cell():
                 close_btn.cell().setControlSize_(1)
             close_btn.setWantsLayer_(True)
@@ -644,7 +825,6 @@ def _abrir_ventana_about_macos() -> None:
             close_btn.setBezelStyle_(NSBezelStyleRounded)
             close_btn.setKeyEquivalent_("\r")
 
-            # Zona expandible (oculta al inicio)
             scroll = NSScrollView.alloc().initWithFrame_(NSMakeRect(24, 96, w - 48, 178))
             scroll.setHasVerticalScroller_(True)
             scroll.setBorderType_(1)
@@ -658,7 +838,6 @@ def _abrir_ventana_about_macos() -> None:
             text_view.setString_(LEGAL_TEXT)
             scroll.setDocumentView_(text_view)
 
-            # Botones pequeños de enlaces (solo al expandir)
             link_buttons = []
             lx = 24
             ly = 66
@@ -674,24 +853,25 @@ def _abrir_ventana_about_macos() -> None:
                 content.addSubview_(btn)
                 lx += bw + 6
 
-            # Autor al final, texto sobrio y no destacado
             author_lbl = NSButton.alloc().initWithFrame_(NSMakeRect(24, 46, w - 48, 18))
-            author_lbl.setTitle_("Autor: DNZ — https://github.com/donzepam")
+            author_lbl.setTitle_("DNZ — https://github.com/dnzpm")
             author_lbl.setBordered_(False)
             author_lbl.setFont_(NSFont.systemFontOfSize_(10))
             author_lbl.setContentTintColor_(NSColor.secondaryLabelColor())
             author_lbl.setHidden_(True)
 
             class _AboutController(objc.lookUpClass("NSObject")):
+                @objc.IBAction
                 def openAuthor_(self, sender) -> None:
-                    _abrir_url("https://github.com/donzepam")
+                    _abrir_url("https://github.com/dnzpm")
 
+                @objc.IBAction
                 def openYtdlp_(self, sender) -> None:
                     _abrir_url("https://github.com/yt-dlp/yt-dlp")
 
+                @objc.IBAction
                 def toggleMore_(self, sender) -> None:
-                    expanded = not scroll.isHidden()
-                    next_expanded = not expanded
+                    next_expanded = scroll.isHidden()
                     target_h = h_expanded if next_expanded else h_compact
 
                     frame = panel.frame()
@@ -702,12 +882,10 @@ def _abrir_ventana_about_macos() -> None:
 
                     title_lbl.setFrame_(NSMakeRect(24, target_h - 58, w - 48, 28))
                     made_lbl.setFrame_(NSMakeRect(24, target_h - 86, w - 48, 22))
-                    row_w = 82 + 8 + 116
-                    row_x = (w - row_w) / 2
+                    more_w = 88
+                    more_x = (w - more_w) / 2
                     btn_y = target_h - 122
-                    more_btn.setFrame_(NSMakeRect(row_x, btn_y, 82, 24))
-                    if "ytdlp_btn" in locals() or "ytdlp_btn" in globals():
-                        ytdlp_btn.setFrame_(NSMakeRect(row_x + 90, btn_y, 116, 24))
+                    more_btn.setFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
 
                     scroll.setHidden_(not next_expanded)
                     for b, _ in link_buttons:
@@ -716,8 +894,11 @@ def _abrir_ventana_about_macos() -> None:
 
                     more_btn.setTitle_("Menos" if next_expanded else "Más…")
 
+                @objc.IBAction
                 def closePanel_(self, sender) -> None:
                     panel.orderOut_(sender)
+
+                @objc.IBAction
                 def openLink_(self, sender) -> None:
                     tag = sender.tag()
                     if 0 <= tag < len(LINKS_CREDITOS):
@@ -729,9 +910,6 @@ def _abrir_ventana_about_macos() -> None:
 
             more_btn.setTarget_(ctrl)
             more_btn.setAction_("toggleMore:")
-
-            ytdlp_btn.setTarget_(ctrl)
-            ytdlp_btn.setAction_("openYtdlp:")
 
             close_btn.setTarget_(ctrl)
             close_btn.setAction_("closePanel:")
@@ -747,7 +925,6 @@ def _abrir_ventana_about_macos() -> None:
             content.addSubview_(title_lbl)
             content.addSubview_(made_lbl)
             content.addSubview_(more_btn)
-            content.addSubview_(ytdlp_btn)
             content.addSubview_(scroll)
             content.addSubview_(author_lbl)
             content.addSubview_(close_btn)
@@ -755,30 +932,10 @@ def _abrir_ventana_about_macos() -> None:
             panel.makeKeyAndOrderFront_(None)
             NSApp().activateIgnoringOtherApps_(True)
 
-        class _AboutTarget(objc.lookUpClass("NSObject")):
-            def showAbout_(self, sender) -> None:
-                _presentar_panel()
-
-        target = _AboutTarget.alloc().init()
-        globals()["_ABOUT_MENU_TARGET"] = target
-
-        main_menu = NSApp().mainMenu()
-        if main_menu and main_menu.numberOfItems() > 0:
-            app_menu = main_menu.itemAtIndex_(0).submenu()
-            if app_menu and app_menu.numberOfItems() > 0:
-                about_item = app_menu.itemAtIndex_(0)
-                about_item.setTitle_("About YT-DOWNLOADER")
-                about_item.setTarget_(target)
-                about_item.setAction_("showAbout:")
-                return
+        _presentar_panel()
     except Exception:
         pass
 
-    threading.Thread(
-        target=_mostrar_dialogo_macos,
-        args=("About YT-DOWNLOADER", f"{ABOUT_TEXT}\n\n{LEGAL_TEXT}", GITHUB_USER_URL),
-        daemon=True,
-    ).start()
 
 def main() -> None:
     api = BridgeAPI()
@@ -792,46 +949,28 @@ def main() -> None:
         resizable=True,
     )
     api._window = window
-    webview.start(debug=False)
+
+    def _on_start() -> None:
+        _conectar_menu_about_macos()
+        try:
+            from PyObjCTools import AppHelper
+            AppHelper.callAfter(_conectar_menu_about_macos)
+        except Exception:
+            pass
+
+        def _kick_auto_queue() -> None:
+            import time
+            time.sleep(0.6)
+            with api._lock:
+                has_ready = any(x.get("status") == "listo" for x in api._items)
+                auto_on = bool(api._auto)
+            if auto_on and has_ready:
+                api.start_queue()
+
+        threading.Thread(target=_kick_auto_queue, daemon=True).start()
+
+    webview.start(_on_start, debug=False)
 
 
 if __name__ == "__main__":
     main()
-
-
-def _open_ytdlp_repo(_sender=None):
-    from AppKit import NSWorkspace
-    from Foundation import NSURL
-    NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_("https://github.com/yt-dlp/yt-dlp"))
-
-def _style_pill_button(btn, title, width=96):
-    btn.setTitle_(title)
-    btn.setBezelStyle_(1)  # NSRoundedBezelStyle
-    btn.setFrameSize_((width, 24))
-    if hasattr(btn, "cell") and btn.cell():
-        btn.cell().setControlSize_(1)  # NSSmallControlSize
-
-
-def _configure_about_buttons(more_btn, close_btn, ytdlp_btn=None):
-    from AppKit import NSBezierPath, NSColor
-    for btn, title, w in (
-        (more_btn, "Más...", 86),
-        (close_btn, "Cerrar", 92),
-    ):
-        if btn is None:
-            continue
-        btn.setTitle_(title)
-        btn.setFrameSize_((w, 26))
-        btn.setWantsLayer_(True)
-        if btn.layer():
-            btn.layer().setCornerRadius_(13.0)
-            btn.layer().setMasksToBounds_(True)
-        if hasattr(btn, "cell") and btn.cell():
-            btn.cell().setControlSize_(1)  # NSSmallControlSize
-    if ytdlp_btn is not None:
-        ytdlp_btn.setTitle_("Basado en yt-dlp")
-        ytdlp_btn.setFrameSize_((126, 26))
-        ytdlp_btn.setWantsLayer_(True)
-        if ytdlp_btn.layer():
-            ytdlp_btn.layer().setCornerRadius_(13.0)
-            ytdlp_btn.layer().setMasksToBounds_(True)
