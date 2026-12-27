@@ -120,6 +120,7 @@
       padding: 28px 12px;
     }
     .row {
+      overflow: hidden;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -132,7 +133,8 @@
       background: #f4f8ff;
     }
     .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-    .status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .status { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; overflow: hidden; }
+    .status > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
     .dot.blue { background: var(--blue); }
     .dot.green { background: var(--green); }

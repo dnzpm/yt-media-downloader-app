@@ -162,6 +162,7 @@ def clasificar_error(texto: str, por_defecto: str) -> str:
         (("ffmpeg is not installed", "ffmpeg not found", "ffprobe and ffmpeg not found"), "Falta ffmpeg"),
         (("unsupported url",), "Enlace no compatible"),
         (("is not a valid url", "invalid url", "unable to extract video id"), "Enlace roto"),
+        (("403", "forbidden", "http error 403"), "Acceso bloqueado (403)"),
         (("404", "not found", "does not exist"), "El enlace no existe"),
         (("requested format is not available", "no video formats found"), "Formato no disponible"),
         (("getaddrinfo", "name resolution", "network is unreachable", "timed out", "urlopen error"), "Sin conexión"),
@@ -440,10 +441,7 @@ def ejecutar_descarga(
         _limpiar_temporal_si_vacio(temporal)
         extracto = "\n".join(lineas[-20:])
         etiqueta = clasificar_error(extracto, "Falló la descarga")
-        if etiqueta == "Falló la descarga" and lineas:
-            ultima = lineas[-1][:140]
-            etiqueta = f"Falló la descarga ({ultima})"
-        return False, None, etiqueta, False
+        etiqueta = etiqueta[:60]
 
     origen = _archivo_final(temporal, ruta or destino)
     if origen is None:

@@ -322,7 +322,7 @@ class BridgeAPI:
                     it["status"] = "listo"
                     arrancar = self._auto
             else:
-                it.update(status="error", error=err or "Error", size="—", duration="—")
+                it.update(status="error", error=(err or "Error")[:60], size="—", duration="—")
             self._sync_state()
         if arrancar:
             self.start_queue()
@@ -525,7 +525,7 @@ class BridgeAPI:
                     elif cancelled:
                         it.update(status="cancelado", frac=0.0, eta=None)
                     else:
-                        it.update(status="error", error=err or "Falló la descarga")
+                        it.update(status="error", error=(err or "Falló la descarga")[:60])
                 self._sync_state()
 
 
