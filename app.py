@@ -7,8 +7,6 @@ Título provisorio: YT-DOWNLOADER
 from __future__ import annotations
 
 import json
-from datetime import datetime
-import re
 import subprocess
 import threading
 import uuid
@@ -37,20 +35,7 @@ GITHUB_USER_URL = "https://github.com/dnzpm"
 REPO_URL = "https://github.com/dnzpm/yt-downloader-app"
 APP_VERSION = "1.0.0-beta"
 
-ABOUT_TEXT = (
-    f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
-    "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
-    "Interfaz gráfica gratuita y de código abierto creada sobre herramientas "
-    "mantenidas por la comunidad de GitHub:\n"
-    "• yt-dlp: https://github.com/yt-dlp/yt-dlp\n"
-    "• FFmpeg: https://ffmpeg.org/\n"
-    "• pywebview: https://github.com/r0x0r/pywebview\n"
-    "• Python: https://www.python.org/\n"
-    "• PyInstaller: https://github.com/pyinstaller/pyinstaller\n\n"
-    f"Autor: {GITHUB_USER_URL}\n"
-)
-
-LEGAL_TEXT = "YT-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente o incluidas en el paquete. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally or bundled within the package. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
+LEGAL_TEXT = "YT-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente en tu equipo. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally on your computer. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
 
 def _leer_config() -> dict[str, Any]:
     try:
@@ -127,34 +112,6 @@ def _cargar_cola_config() -> list[dict[str, Any]]:
     return limpia
 
 
-def _normalizar_titulo_disco(nombre: str) -> str:
-    limpio = re.sub(r"(_dup_[^.]+|_\d+)$", "", (nombre or "").strip())
-    limpio = re.sub(r"\s*\[[A-Za-z0-9_-]{6,}\]\s*$", "", limpio)
-    return re.sub(r"[\W_]+", " ", limpio.lower()).strip()
-
-
-def _buscar_en_disco(carpeta: Path, titulo: str, ext: str | None = None) -> str | None:
-    if not titulo or titulo.startswith("http") or not carpeta.exists():
-        return None
-    objetivo = _normalizar_titulo_disco(titulo)
-    if not objetivo:
-        return None
-    exts = {f".{ext.lstrip('.').lower()}"} if ext else {".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".opus"}
-    try:
-        for entry in carpeta.iterdir():
-            if not entry.is_file() or entry.name.startswith("."):
-                continue
-            if entry.suffix.lower() not in exts:
-                continue
-            candidato = _normalizar_titulo_disco(entry.stem)
-            if candidato == objetivo or (len(objetivo) >= 15 and candidato.startswith(objetivo)):
-                return str(entry)
-    except OSError:
-        return None
-    return None
-
-
-
 def _es_url_youtube(url: str) -> bool:
     u = (url or "").strip().lower()
     return any(
@@ -170,32 +127,18 @@ def _es_url_youtube(url: str) -> bool:
 
 
 def _confirmar_enlace_no_youtube(url: str) -> bool:
+    """Pregunta con osascript, que funciona desde cualquier hilo (NSAlert exige el hilo principal)."""
+    limpio = (url or "").replace("\\", "\\\\").replace('"', '\\"')
+    script = (
+        f'display dialog "El enlace no parece de YouTube:\\n{limpio}\\n\\n¿Quieres agregarlo de todos modos?" '
+        'buttons {"Cancelar", "Aceptar"} default button "Cancelar" cancel button "Cancelar"'
+    )
     try:
-        from AppKit import NSAlert, NSAlertFirstButtonReturn, NSAlertStyleWarning, NSApp
-        alert = NSAlert.alloc().init()
-        alert.setMessageText_("El enlace no parece de YouTube")
-        alert.setInformativeText_(f"{url}\n\n¿Quieres agregarlo de todos modos?")
-        alert.setAlertStyle_(NSAlertStyleWarning)
-        cancel_btn = alert.addButtonWithTitle_("Cancelar")
-        accept_btn = alert.addButtonWithTitle_("Aceptar")
-        if hasattr(cancel_btn, "setKeyEquivalent_"):
-            cancel_btn.setKeyEquivalent_("\r")
-        if hasattr(accept_btn, "setKeyEquivalent_"):
-            accept_btn.setKeyEquivalent_("")
-        NSApp().activateIgnoringOtherApps_(True)
-        resp = alert.runModal()
-        return resp == (NSAlertFirstButtonReturn + 1)
+        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
+        return r.returncode == 0 and "Aceptar" in (r.stdout or "")
     except Exception:
-        limpio = (url or "").replace("\\", "\\\\").replace('"', '\\"')
-        script = (
-            f'display dialog "El enlace no parece de YouTube:\\n{limpio}\\n\\n¿Quieres agregarlo de todos modos?" '
-            'buttons {"Cancelar", "Aceptar"} default button "Cancelar" cancel button "Cancelar"'
-        )
-        try:
-            r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
-            return r.returncode == 0 and "Aceptar" in (r.stdout or "")
-        except Exception:
-            return False
+        return False
+
 
 def _leer_portapapeles_macos() -> str:
     try:
@@ -212,6 +155,7 @@ def _mover_a_papelera(p: Path) -> None:
     ruta = str(p).replace("\\", "\\\\").replace('"', '\\"')
     script = f'tell application "Finder" to delete POSIX file "{ruta}"'
     subprocess.run(["osascript", "-e", script], check=True, capture_output=True, timeout=30)
+
 
 def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = None) -> None:
     limpio = texto.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
@@ -231,23 +175,23 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
         subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
 
 
-
 class BridgeAPI:
     def open_about(self) -> dict[str, Any]:
-        threading.Thread(
-            target=_mostrar_dialogo_macos,
-            args=("Acerca de YT-DOWNLOADER", ABOUT_TEXT, REPO_URL),
-            daemon=True,
-        ).start()
+        texto = (
+            f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
+            "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
+            f"Autor: {GITHUB_USER_URL}\n"
+            "Dependencias opcionales: brew install yt-dlp ffmpeg"
+        )
+        threading.Thread(target=_mostrar_dialogo_macos, args=("Acerca de YT-DOWNLOADER", texto, REPO_URL), daemon=True).start()
         return {"ok": True}
 
     def open_legal(self) -> dict[str, Any]:
-        threading.Thread(
-            target=_mostrar_dialogo_macos,
-            args=("Aviso legal y licencias", LEGAL_TEXT, None),
-            daemon=True,
-        ).start()
+        threading.Thread(target=_mostrar_dialogo_macos, args=("Aviso legal y licencias", LEGAL_TEXT, None), daemon=True).start()
         return {"ok": True}
+
+    def read_clipboard(self) -> str:
+        return _leer_portapapeles_macos()
 
     def __init__(self) -> None:
         self._window: Optional[webview.Window] = None
@@ -269,7 +213,6 @@ class BridgeAPI:
 
     def _persist_queue_if_enabled(self) -> None:
         if not self._keep_queue:
-            _guardar_config({"queue_items": []})
             return
         snapshot = []
         for it in self._items:
@@ -281,7 +224,7 @@ class BridgeAPI:
             snapshot.append(cp)
         _guardar_config({"queue_items": snapshot})
 
-    def _sync_state(self) -> None:
+    def _sync_state(self, persist: bool = True) -> None:
         payload = {
             "items": self._items,
             "auto": self._auto,
@@ -289,7 +232,8 @@ class BridgeAPI:
             "busy": self._busy,
             "folder": str(self._folder),
         }
-        self._persist_queue_if_enabled()
+        if persist:
+            self._persist_queue_if_enabled()
         self._eval(f"window.__YT_APP__ && window.__YT_APP__.setState({json.dumps(payload, ensure_ascii=False)});")
 
     def get_state(self) -> dict[str, Any]:
@@ -305,72 +249,64 @@ class BridgeAPI:
         with self._lock:
             self._keep_queue = not self._keep_queue
             _guardar_config({"keep_queue": self._keep_queue})
-            self._persist_queue_if_enabled()
+            if not self._keep_queue:
+                _guardar_config({"queue_items": []})
             self._sync_state()
         return {"keep_queue": self._keep_queue}
-
-    def read_clipboard(self) -> str:
-        return _leer_portapapeles_macos()
 
     def _find(self, item_id: str) -> Optional[dict[str, Any]]:
         return next((x for x in self._items if x["id"] == item_id), None)
 
     def add_url(self, raw_text: str) -> dict[str, Any]:
-        texto = (raw_text or "").strip()
-        if not texto:
-            texto = _leer_portapapeles_macos()
+        texto = (raw_text or "").strip() or _leer_portapapeles_macos()
         url = extraer_url(texto)
         if not url:
             return {"ok": False, "message": "Eso no parece un enlace válido."}
-
-        if not _es_url_youtube(url):
-            if not _confirmar_enlace_no_youtube(url):
-                return {"ok": True, "cancelled": True, "message": ""}
+        if not _es_url_youtube(url) and not _confirmar_enlace_no_youtube(url):
+            return {"ok": True, "cancelled": True, "message": ""}
 
         norm = normalizar_url(url)
         with self._lock:
-            is_dup = any(normalizar_url(x["url"]) == norm and x["status"] != "error" for x in self._items)
-            item_id = uuid.uuid4().hex[:8]
+            # Regla 1: si el enlace ya está en la cola, queda como "duplicado" y el usuario decide.
+            # Regla 2: si el archivo ya existe en la carpeta de destino, se descarga igual y el nuevo
+            #          lleva fecha y hora (eso lo resuelve core.ruta_sin_colision al terminar).
+            es_dup = any(
+                (x.get("norm") or normalizar_url(x["url"])) == norm and x["status"] != "error"
+                for x in self._items
+            )
             cached = self._meta_cache.get(norm)
+            meta = cached or {}
             item: dict[str, Any] = {
-                "id": item_id,
+                "id": uuid.uuid4().hex[:8],
                 "url": url,
                 "norm": norm,
-                "title": (cached["titulo"] if cached else url),
-                "status": "duplicado" if is_dup else "consultando",
+                "title": meta.get("titulo", url),
+                "status": "duplicado" if es_dup else ("listo" if cached else "consultando"),
                 "error": "",
-                "options": (cached["opciones"] if cached else []),
-                "active_option": (
-                    cached["opcion_activa"]
-                    if cached
-                    else {"label": "Por defecto", "short": "MP4", "fmt_spec": FORMATO_DEFECTO, "merge_ext": "mp4", "solo_audio": False, "bytes": 0}
-                ),
-                "size": (cached["peso"] if cached else "…"),
-                "duration": (cached["duracion"] if cached else "…"),
-                "bytes": (cached["bytes"] if cached else 0),
+                "options": meta.get("opciones", []),
+                "active_option": meta.get("opcion_activa") or {
+                    "label": "Por defecto", "short": "MP4", "fmt_spec": FORMATO_DEFECTO,
+                    "merge_ext": "mp4", "solo_audio": False, "bytes": 0,
+                },
+                "size": meta.get("peso", "…"),
+                "duration": meta.get("duracion", "…"),
+                "bytes": meta.get("bytes", 0),
                 "frac": 0.0,
                 "eta": None,
                 "route": None,
-                "force_suffix": is_dup,
             }
             self._items.append(item)
             self._sync_state()
 
-        if is_dup:
-            return {"ok": True}
-
         if cached:
-            item["status"] = "listo"
-            self._sync_state()
-            if self._auto:
+            if item["status"] == "listo" and self._auto:
                 self.start_queue()
-            return {"ok": True}
-
-        threading.Thread(target=self._query_worker, args=(item_id, url, norm), daemon=True).start()
+        else:
+            threading.Thread(target=self._query_worker, args=(item["id"], url, norm), daemon=True).start()
         return {"ok": True}
 
     def _query_worker(self, item_id: str, url: str, norm: str) -> None:
-        info, err = consultar_info_completa(url)
+        info, err = consultar_info_completa(url)   # reintenta solo si el error es pasajero
         arrancar = False
         with self._lock:
             it = self._find(item_id)
@@ -378,38 +314,13 @@ class BridgeAPI:
                 return
             if info:
                 self._meta_cache[norm] = info
-                op_act = dict(info["opcion_activa"] or {})
-                ext_act = op_act.get("merge_ext")
-                existente = _buscar_en_disco(self._folder, info["titulo"], ext_act)
-                en_cola_dup = it.get("status") == "duplicado"
-                if existente and not en_cola_dup:
-                    stamp = datetime.now().strftime("%H%M%S_%m%d%y")
-                    op_act["suffix_stamp"] = stamp
-                    it.update(
-                        status="listo",
-                        title=info["titulo"],
-                        options=info["opciones"],
-                        active_option=op_act,
-                        size=info["peso"],
-                        duration=info["duracion"],
-                        bytes=info["bytes"],
-                        route=existente,
-                        force_suffix=True,
-                        suffix_stamp=stamp,
-                    )
-                    arrancar = bool(self._auto)
-                else:
-                    it.update(
-                        status="duplicado" if en_cola_dup else "listo",
-                        title=info["titulo"],
-                        options=info["opciones"],
-                        active_option=op_act,
-                        size=info["peso"],
-                        duration=info["duracion"],
-                        bytes=info["bytes"],
-                        force_suffix=bool(it.get("force_suffix")),
-                    )
-                    arrancar = (not en_cola_dup) and bool(self._auto)
+                it.update(
+                    title=info["titulo"], options=info["opciones"], active_option=info["opcion_activa"],
+                    size=info["peso"], duration=info["duracion"], bytes=info["bytes"],
+                )
+                if it["status"] == "consultando":
+                    it["status"] = "listo"
+                    arrancar = self._auto
             else:
                 it.update(status="error", error=err or "Error", size="—", duration="—")
             self._sync_state()
@@ -485,18 +396,7 @@ class BridgeAPI:
         with self._lock:
             for it in self._items:
                 if it["id"] in target and it["status"] in ("duplicado", "cancelado", "error", "descargado"):
-                    re_descarga = it["status"] in ("duplicado", "descargado")
-                    it["force_suffix"] = re_descarga or bool(it.get("force_suffix"))
-                    if re_descarga:
-                        stamp = datetime.now().strftime("%H%M%S_%m%d%y")
-                        it["route"] = None
-                        it["suffix_stamp"] = stamp
-                        op_copy = dict(it.get("active_option") or {})
-                        op_copy["suffix_stamp"] = stamp
-                        it["active_option"] = op_copy
-                    it["status"] = "listo"
-                    it["frac"] = 0.0
-                    it["eta"] = None
+                    it.update(status="listo", frac=0.0, eta=None, error="")
             self._sync_state()
         return self.start_queue()
 
@@ -571,92 +471,62 @@ class BridgeAPI:
             if self._busy:
                 return {"ok": True}
             if not tiene_ytdlp():
-                return {"ok": False, "message": "No se encontró yt-dlp."}
+                return {"ok": False, "message": "No se encontró yt-dlp. Instálalo con:  brew install yt-dlp ffmpeg"}
             self._busy = True
             self._sync_state()
         threading.Thread(target=self._run_next, daemon=True).start()
         return {"ok": True}
 
     def _run_next(self) -> None:
-        with self._lock:
-            nxt = next((x for x in self._items if x["status"] == "listo"), None)
-            if not nxt:
-                self._busy = False
-                self._sync_state()
-                return
-            norm_nxt = nxt.get("norm") or normalizar_url(nxt["url"])
-            ya_descargado = any(
-                x["id"] != nxt["id"]
-                and (x.get("norm") or normalizar_url(x["url"])) == norm_nxt
-                and x["status"] == "descargado"
-                for x in self._items
-            )
-            force_suffix = bool(nxt.get("force_suffix"))
-            if ya_descargado and not force_suffix:
-                nxt.update(status="duplicado", eta=None)
-                self._sync_state()
-                return
-
-            item_id = nxt["id"]
-            nxt.update(status="descargando", frac=0.0, eta=None, error="")
-            url = nxt["url"]
-            force_suffix = bool(nxt.get("force_suffix"))
-            op = dict(nxt.get("active_option") or {})
-            existente_en_disco = _buscar_en_disco(
-                self._folder,
-                nxt.get("title") or "",
-                op.get("merge_ext"),
-            )
-            if (force_suffix or existente_en_disco or ya_descargado) and not op.get("suffix_stamp"):
-                stamp = nxt.get("suffix_stamp") or datetime.now().strftime("%H%M%S_%m%d%y")
-                op["suffix_stamp"] = stamp
-                nxt["suffix_stamp"] = stamp
-                nxt["force_suffix"] = True
-                force_suffix = True
-                nxt["active_option"] = op
-            total_bytes = nxt.get("bytes") or 0
-            folder = self._folder
-            self._sync_state()
-
-        def on_progress(frac: float, eta: Optional[float]) -> None:
+        while True:
             with self._lock:
+                nxt = next((x for x in self._items if x["status"] == "listo"), None)
+                if not nxt:
+                    self._busy = False
+                    self._sync_state()
+                    return
+                item_id = nxt["id"]
+                nxt.update(status="descargando", frac=0.0, eta=None, error="")
+                url = nxt["url"]
+                op = dict(nxt.get("active_option") or {})
+                total_bytes = nxt.get("bytes") or 0
+                folder = self._folder
+                self._sync_state()
+
+            def on_progress(frac: float, eta: Optional[float], _id: str = item_id) -> None:
+                with self._lock:
+                    it = self._find(_id)
+                    if it:
+                        it["frac"] = frac
+                        it["eta"] = eta
+                        self._sync_state(persist=False)
+
+            def on_proc(proc: Any, _id: str = item_id) -> None:
+                with self._lock:
+                    if self._find(_id):
+                        self._processes[_id] = proc
+                    else:
+                        proc.terminate()
+
+            try:
+                ok, route, err, cancelled = ejecutar_descarga(
+                    url=url, carpeta=folder, opcion=op, total_bytes=total_bytes,
+                    al_progreso=on_progress, al_proceso=on_proc,
+                )
+            except Exception:
+                ok, route, err, cancelled = False, None, "Falló la descarga", False
+
+            with self._lock:
+                self._processes.pop(item_id, None)
                 it = self._find(item_id)
                 if it:
-                    it["frac"] = frac
-                    it["eta"] = eta
-                    self._sync_state()
-
-        def on_proc(proc: Any) -> None:
-            with self._lock:
-                if self._find(item_id):
-                    self._processes[item_id] = proc
-                else:
-                    proc.terminate()
-
-        ok, route, err, cancelled = ejecutar_descarga(
-            url=url,
-            carpeta=folder,
-            opcion=op,
-            total_bytes=total_bytes,
-            forzar_sufijo=force_suffix,
-            al_progreso=on_progress,
-            al_proceso=on_proc,
-        )
-
-        with self._lock:
-            self._processes.pop(item_id, None)
-            it = self._find(item_id)
-            if it:
-                if ok:
-                    it.update(status="descargado", route=route, frac=1.0, eta=None)
-                elif cancelled:
-                    it.update(status="cancelado", frac=0.0, eta=None)
-                else:
-                    it.update(status="error", error=err or "Falló la descarga")
-            self._sync_state()
-
-        self._run_next()
-
+                    if ok:
+                        it.update(status="descargado", route=route, frac=1.0, eta=None)
+                    elif cancelled:
+                        it.update(status="cancelado", frac=0.0, eta=None)
+                    else:
+                        it.update(status="error", error=err or "Falló la descarga")
+                self._sync_state()
 
 
 def _conectar_menu_about_macos() -> None:
@@ -671,13 +541,13 @@ def _conectar_menu_about_macos() -> None:
         if not main_menu or main_menu.numberOfItems() == 0:
             return
 
-        class _AboutMenuTarget(objc.lookUpClass("NSObject")):
-            @objc.IBAction
-            def showAbout_(self, sender) -> None:
-                _abrir_ventana_about_macos()
-
         target = globals().get("_ABOUT_MENU_TARGET")
         if target is None:
+            class _AboutMenuTarget(objc.lookUpClass("NSObject")):
+                @objc.IBAction
+                def showAbout_(self, sender) -> None:
+                    _abrir_ventana_about_macos()
+
             target = _AboutMenuTarget.alloc().init()
             globals()["_ABOUT_MENU_TARGET"] = target
 
@@ -951,12 +821,11 @@ def main() -> None:
     api._window = window
 
     def _on_start() -> None:
-        _conectar_menu_about_macos()
         try:
             from PyObjCTools import AppHelper
-            AppHelper.callAfter(_conectar_menu_about_macos)
+            AppHelper.callAfter(_conectar_menu_about_macos)   # el menú se toca desde el hilo principal
         except Exception:
-            pass
+            _conectar_menu_about_macos()
 
         def _kick_auto_queue() -> None:
             import time

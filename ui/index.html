@@ -870,7 +870,6 @@
 </style>
 <script id="ytd-grid-resize-js">
 (function() {
-  const STORAGE_KEY = "ytd_grid_cols_v9";
   // [Título (fr), Estado (fr), Calidad (fr), Tamaño (fr), Duración (fr), Avance (fr)]
   const DEFAULTS = {
     titleFr: 5.0,
@@ -879,21 +878,8 @@
     maxFr: [36.0, 1.8, 1.3, 1.15, 1.35, 3.0],
   };
 
-  function loadCfg() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const cfg = JSON.parse(raw || "null");
-      if (cfg && Array.isArray(cfg.fr) && cfg.fr.length === 5) {
-        return {
-          titleFr: Math.max(1.5, Math.min(DEFAULTS.maxFr[0], Number(cfg.titleFr) || DEFAULTS.titleFr)),
-          fr: cfg.fr.map((v, i) => Math.max(0.4, Math.min(DEFAULTS.maxFr[i + 1], Number(v) || DEFAULTS.fr[i]))),
-        };
-      }
-    } catch (_) {}
-    return { titleFr: DEFAULTS.titleFr, fr: DEFAULTS.fr.slice() };
-  }
-
-  let cfg = loadCfg();
+  // Siempre parte con el formato armado; si el usuario mueve columnas vale solo mientras la app esté abierta.
+  let cfg = { titleFr: DEFAULTS.titleFr, fr: DEFAULTS.fr.slice() };
   let lastTpl = "";
 
   function applyGridTemplate() {
@@ -933,7 +919,6 @@
         e.stopPropagation();
         cfg = { titleFr: DEFAULTS.titleFr, fr: DEFAULTS.fr.slice() };
         applyGridTemplate();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
       });
       handle.addEventListener("mousedown", (e) => {
         e.preventDefault();
@@ -976,7 +961,6 @@
           handle.classList.remove("active");
           document.removeEventListener("mousemove", onMove);
           document.removeEventListener("mouseup", onUp);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
         };
         document.addEventListener("mousemove", onMove);
         document.addEventListener("mouseup", onUp);

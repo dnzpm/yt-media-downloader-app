@@ -3,6 +3,7 @@
 Motor de cola y descargas para yt-dlp (sin dependencias de UI).
 """
 
+import hashlib
 import json
 from datetime import datetime
 import os
@@ -134,6 +135,7 @@ def clasificar_error(texto: str, por_defecto: str) -> str:
         (("not available in your country", "blocked it in your country", "geo restricted", "geo-restricted"), "Bloqueado en tu país"),
         (("will begin in", "premieres in", "live event will begin"), "Aún no se emite"),
         (("video unavailable", "has been removed", "no longer available", "this video is not available"), "Video no disponible"),
+        (("ffmpeg is not installed", "ffmpeg not found", "ffprobe and ffmpeg not found"), "Falta ffmpeg"),
         (("unsupported url",), "Enlace no compatible"),
         (("is not a valid url", "invalid url", "unable to extract video id"), "Enlace roto"),
         (("404", "not found", "does not exist"), "El enlace no existe"),
@@ -218,7 +220,7 @@ def construir_opciones_calidad(info: dict) -> list[dict]:
     return [op for op in opciones if not (op["label"] in vistas or vistas.add(op["label"]))]
 
 
-def consultar_info_completa(url: str, ytdlp_path: Optional[str] = None) -> tuple[Optional[dict], Optional[str]]:
+def _consultar_una_vez(url: str, ytdlp_path: Optional[str] = None) -> tuple[Optional[dict], Optional[str]]:
     try:
         # Se consulta con el mismo formato que se va a descargar, para que peso y calidad coincidan.
         # Si ese formato no existe para el video, se reintenta sin forzarlo.
@@ -254,6 +256,24 @@ def consultar_info_completa(url: str, ytdlp_path: Optional[str] = None) -> tuple
         return None, "Respuesta ilegible"
 
 
+# Errores que pueden ser pasajeros (red caída, servidor lento). Los demás (privado, borrado, etc.) no se reintentan.
+ERRORES_TRANSITORIOS = {"Sin conexión", "Sin respuesta", "Enlace con problemas", "Error inesperado", "Respuesta ilegible"}
+
+
+def consultar_info_completa(url: str, ytdlp_path: Optional[str] = None, intentos: int = 3) -> tuple[Optional[dict], Optional[str]]:
+    """Consulta el video; si falla por algo pasajero reintenta (pausa de 1,5 s y luego 3 s)."""
+    error = None
+    for n in range(intentos):
+        info, error = _consultar_una_vez(url, ytdlp_path)
+        if info:
+            return info, None
+        if error not in ERRORES_TRANSITORIOS:
+            break
+        if n < intentos - 1:
+            time.sleep(1.5 * (n + 1))
+    return None, error
+
+
 def _a_numero(texto: str) -> Optional[float]:
     try:
         return float(texto)
@@ -272,16 +292,28 @@ def leer_progreso(linea: str) -> Optional[tuple[float, Optional[float], Optional
     return bajado, _a_numero(p[1]) or _a_numero(p[2]), _a_numero(p[3])
 
 
-def siguiente_ruta_sin_colision(carpeta: Path, base_nombre: str, ext: str) -> Path:
-    candidata = carpeta / f"{base_nombre}{ext}"
-    if not candidata.exists():
-        return candidata
-    i = 1
-    while True:
-        otra = carpeta / f"{base_nombre}_{i}{ext}"
-        if not otra.exists():
-            return otra
-        i += 1
+def ruta_sin_colision(destino: Path) -> Path:
+    """Si ya existe un archivo con ese nombre, agrega fecha y hora antes de la extensión."""
+    if not destino.exists():
+        return destino
+    sello = datetime.now().strftime("%Y%m%d_%H%M%S")
+    candidata = destino.with_name(f"{destino.stem}_{sello}{destino.suffix}")
+    n = 1
+    while candidata.exists():
+        candidata = destino.with_name(f"{destino.stem}_{sello}_{n}{destino.suffix}")
+        n += 1
+    return candidata
+
+
+def _archivo_final(temporal: Path, pista: Optional[str]) -> Optional[Path]:
+    """Encuentra el archivo terminado dentro de la carpeta temporal."""
+    if pista and Path(pista).is_file() and Path(pista).parent == temporal:
+        return Path(pista)
+    candidatos = [
+        p for p in temporal.iterdir()
+        if p.is_file() and not p.name.startswith(".") and p.suffix not in (".part", ".ytdl", ".temp")
+    ]
+    return max(candidatos, key=lambda p: p.stat().st_size, default=None)
 
 
 def ejecutar_descarga(
@@ -289,20 +321,29 @@ def ejecutar_descarga(
     carpeta: Path,
     opcion: dict,
     total_bytes: int,
-    forzar_sufijo: bool,
     al_progreso: Callable[[float, Optional[float]], None],
     al_proceso: Optional[Callable[[subprocess.Popen], None]] = None,
     ytdlp_path: Optional[str] = None,
 ) -> tuple[bool, Optional[str], Optional[str], bool]:
+    """Descarga a una carpeta temporal oculta y al final mueve el archivo a su destino.
+    Devuelve (ok, ruta_final, error, cancelado)."""
     fmt_spec = opcion.get("fmt_spec", FORMATO_DEFECTO)
     merge_ext = opcion.get("merge_ext", "mp4")
     solo_audio = opcion.get("solo_audio", False)
-    inicio = time.time()
+    carpeta = Path(carpeta)
+
+    # Una carpeta temporal por video y formato: si se pausa, yt-dlp reanuda donde quedó.
+    clave = hashlib.md5(f"{url}|{fmt_spec}".encode("utf-8")).hexdigest()[:10]
+    temporal = carpeta / f".ytd_{clave}"
+    try:
+        temporal.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return False, None, "Carpeta de destino no disponible", False
 
     comando = [
         programa_ytdlp(ytdlp_path),
         "-f", fmt_spec,
-        "-P", str(carpeta),
+        "-P", str(temporal),
         "--no-playlist",
         "--newline",
         "--progress-template",
@@ -315,13 +356,6 @@ def ejecutar_descarga(
             comando.extend(["--audio-format", merge_ext])
     elif merge_ext:
         comando.extend(["--merge-output-format", merge_ext])
-    stamp = opcion.get("suffix_stamp") if isinstance(opcion, dict) else None
-    if (forzar_sufijo or bool(opcion.get("auto_stamp_if_exists"))) and not stamp:
-        stamp = datetime.now().strftime("%H%M%S_%m%d%y")
-    if stamp:
-        comando.extend(["-o", f"%(title)s_{stamp}.%(ext)s"])
-    elif forzar_sufijo:
-        comando.extend(["-o", "%(title)s_dup_%(id)s.%(ext)s"])
     if FFMPEG_BIN and Path(FFMPEG_BIN).exists():
         comando.extend(["--ffmpeg-location", str(Path(FFMPEG_BIN).parent)])
     comando.append(url)
@@ -332,27 +366,29 @@ def ejecutar_descarga(
         )
     except Exception:
         return False, None, "yt-dlp no encontrado", False
-
     if al_proceso:
         al_proceso(proc)
 
     ruta = destino = None
     base = ultimo = t_ultimo = 0.0
-    lineas = []
+    lineas: list[str] = []
 
     for linea in proc.stdout:
         linea = linea.strip()
         prog = leer_progreso(linea)
         if prog:
             bajado, total, eta = prog
-            if bajado < ultimo:
+            if bajado < ultimo:          # empezó otra descarga (el audio, después del video)
                 base += ultimo
             ultimo = bajado
-            fraccion = ((base + bajado) / total_bytes) if total_bytes else ((bajado / total) if total else None)
-            if fraccion is None:
+            if total_bytes:
+                fraccion = (base + bajado) / total_bytes
+            elif total:
+                fraccion = bajado / total
+            else:
                 continue
             ahora = time.time()
-            if ahora - t_ultimo >= 0.25:
+            if ahora - t_ultimo >= 0.25:  # no saturar la ventana con avisos
                 t_ultimo = ahora
                 al_progreso(max(0.0, min(fraccion, 0.99)), eta)
             continue
@@ -362,13 +398,9 @@ def ejecutar_descarga(
         if m:
             ruta = m.group(1)
             continue
-        m_already = re.match(r"\[download\] (.+) has already been downloaded", linea)
-        if m_already:
-            if not (stamp or forzar_sufijo):
-                destino = m_already.group(1)
-            continue
         m = (
             re.match(r"\[download\] Destination: (.+)", linea)
+            or re.match(r"\[download\] (.+) has already been downloaded", linea)
             or re.match(r"\[ExtractAudio\] Destination: (.+)", linea)
         )
         if m:
@@ -376,74 +408,21 @@ def ejecutar_descarga(
 
     proc.wait()
     if proc.returncode in (-15, -9):
-        return False, None, "Cancelado", True
+        return False, None, "Cancelado", True   # la carpeta temporal queda para poder reanudar
+    if proc.returncode != 0:
+        try:
+            temporal.rmdir()   # si no quedó nada a medias, no dejar la carpeta oculta
+        except OSError:
+            pass               # si hay archivos parciales, se conservan para reanudar
+        return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
 
-    ruta = ruta or destino
-    if proc.returncode == 0:
-        if stamp or forzar_sufijo:
-            p_cand = Path(ruta) if ruta else None
-            es_nuevo = (
-                p_cand is not None
-                and p_cand.exists()
-                and p_cand.stat().st_mtime >= inicio - 1
-            )
-            if not es_nuevo:
-                candidatos = [
-                    c for c in Path(carpeta).glob("*")
-                    if c.is_file()
-                    and not c.name.startswith(".")
-                    and not c.name.endswith(".part")
-                    and c.stat().st_mtime >= inicio - 1
-                ]
-                if candidatos:
-                    ruta = str(max(candidatos, key=lambda x: x.stat().st_mtime))
-                else:
-                    return False, None, "yt-dlp omitió la descarga (archivo ya existente)", False
-        if ruta and Path(ruta).exists() and forzar_sufijo and not stamp:
-            p = Path(ruta)
-            limpio = re.sub(r"_dup_[^.]+$", "", p.stem)
-            final = siguiente_ruta_sin_colision(p.parent, limpio, p.suffix)
-            if final == p:
-                final = Path(next_available_path(str(p)))
-            try:
-                p.rename(final)
-                ruta = str(final)
-            except OSError:
-                pass
-        if not ruta or not Path(ruta).exists():
-            candidatos = [
-                p for p in Path(carpeta).glob("*")
-                if p.is_file() and not p.name.startswith(".") and p.stat().st_mtime >= inicio - 2
-            ]
-            if candidatos:
-                ruta = str(max(candidatos, key=lambda x: x.stat().st_mtime))
-        return True, ruta, None, False
-
-    return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
-
-
-# --- YT-DOWNLOADER duplicate & suffix helpers ---
-from pathlib import Path as _Path
-
-def next_available_path(target_path: str) -> str:
-    path = _Path(target_path)
-    if not path.exists():
-        return str(path)
-    stem, suffix = path.stem, path.suffix
-    idx = 1
-    while True:
-        candidate = path.with_name(f"{stem}_{idx}{suffix}")
-        if not candidate.exists():
-            return str(candidate)
-        idx += 1
-
-def mark_duplicates_in_queue(items, seen_urls):
-    for item in items:
-        url = (item.get("url") or "").strip()
-        if url and url in seen_urls and item.get("status") not in ("Completado", "Descargando"):
-            item["status"] = "Duplicado"
-            item["duplicate_warning"] = True
-            item["skip_on_batch"] = True
-        elif url:
-            seen_urls.add(url)
-    return items
+    origen = _archivo_final(temporal, ruta or destino)
+    if origen is None:
+        return False, None, "No se encontró el archivo descargado", False
+    final = ruta_sin_colision(carpeta / origen.name)
+    try:
+        shutil.move(str(origen), str(final))
+        shutil.rmtree(temporal, ignore_errors=True)
+    except OSError as exc:
+        return False, None, f"No se pudo guardar el archivo: {exc}", False
+    return True, str(final), None, False
