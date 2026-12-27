@@ -51,8 +51,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': 'YT-DOWNLOADER',
         'CFBundleDisplayName': 'YT-DOWNLOADER',
-        'CFBundleShortVersionString': '1.0.0',
-        'CFBundleVersion': '1.0.0',
+        'CFBundleShortVersionString': '1.0.0-beta',
+        'CFBundleVersion': '1.0.0-beta',
         'NSHumanReadableCopyright': '© DNZ — yt-dlp, FFmpeg, pywebview',
     },
 )

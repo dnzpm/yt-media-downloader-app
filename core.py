@@ -62,6 +62,30 @@ ENTORNO = {
 YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
 FFMPEG_BIN = resolver_binario("ffmpeg")
 
+
+def _entorno_para_programa(prog: str) -> dict[str, str]:
+    env = dict(ENTORNO)
+    p = Path(prog)
+    if p.is_file():
+        prog_dir = str(p.parent)
+        partes = env.get("PATH", "").split(":")
+        if prog_dir not in partes:
+            env["PATH"] = f"{prog_dir}:{env.get('PATH', '')}"
+    return env
+
+
+def _limpiar_temporal_si_vacio(temporal: Path) -> None:
+    try:
+        entradas = list(temporal.iterdir())
+    except OSError:
+        return
+    tiene_reanudable = any(
+        p.name.endswith((".part", ".ytdl", ".temp")) or p.is_dir()
+        for p in entradas
+    )
+    if not tiene_reanudable:
+        shutil.rmtree(temporal, ignore_errors=True)
+
 def programa_ytdlp(custom_path: Optional[str] = None) -> str:
     if custom_path and Path(custom_path).exists():
         return custom_path
@@ -225,9 +249,10 @@ def _consultar_una_vez(url: str, ytdlp_path: Optional[str] = None) -> tuple[Opti
         # Se consulta con el mismo formato que se va a descargar, para que peso y calidad coincidan.
         # Si ese formato no existe para el video, se reintenta sin forzarlo.
         for extra in (["-f", FORMATO_DEFECTO], []):
+            prog = programa_ytdlp(ytdlp_path)
             r = subprocess.run(
-                [programa_ytdlp(ytdlp_path), "-J", "--no-playlist", *extra, url],
-                capture_output=True, text=True, timeout=90, env=ENTORNO,
+                [prog, "-J", "--no-playlist", *extra, url],
+                capture_output=True, text=True, timeout=90, env=_entorno_para_programa(prog),
             )
             if r.returncode == 0 or "format" not in r.stderr.lower():
                 break
@@ -340,8 +365,10 @@ def ejecutar_descarga(
     except OSError:
         return False, None, "Carpeta de destino no disponible", False
 
+    prog = programa_ytdlp(ytdlp_path)
+    ffmpeg_actual = resolver_binario("ffmpeg") or FFMPEG_BIN
     comando = [
-        programa_ytdlp(ytdlp_path),
+        prog,
         "-f", fmt_spec,
         "-P", str(temporal),
         "--no-playlist",
@@ -356,13 +383,13 @@ def ejecutar_descarga(
             comando.extend(["--audio-format", merge_ext])
     elif merge_ext:
         comando.extend(["--merge-output-format", merge_ext])
-    if FFMPEG_BIN and Path(FFMPEG_BIN).exists():
-        comando.extend(["--ffmpeg-location", str(Path(FFMPEG_BIN).parent)])
+    if ffmpeg_actual and Path(ffmpeg_actual).exists():
+        comando.extend(["--ffmpeg-location", str(Path(ffmpeg_actual).parent)])
     comando.append(url)
 
     try:
         proc = subprocess.Popen(
-            comando, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENTORNO,
+            comando, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=_entorno_para_programa(prog),
         )
     except Exception:
         return False, None, "yt-dlp no encontrado", False
@@ -410,11 +437,13 @@ def ejecutar_descarga(
     if proc.returncode in (-15, -9):
         return False, None, "Cancelado", True   # la carpeta temporal queda para poder reanudar
     if proc.returncode != 0:
-        try:
-            temporal.rmdir()   # si no quedó nada a medias, no dejar la carpeta oculta
-        except OSError:
-            pass               # si hay archivos parciales, se conservan para reanudar
-        return False, None, clasificar_error("\n".join(lineas[-20:]), "Falló la descarga"), False
+        _limpiar_temporal_si_vacio(temporal)
+        extracto = "\n".join(lineas[-20:])
+        etiqueta = clasificar_error(extracto, "Falló la descarga")
+        if etiqueta == "Falló la descarga" and lineas:
+            ultima = lineas[-1][:140]
+            etiqueta = f"Falló la descarga ({ultima})"
+        return False, None, etiqueta, False
 
     origen = _archivo_final(temporal, ruta or destino)
     if origen is None:
