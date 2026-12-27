@@ -149,6 +149,34 @@ def tiempo_legible(segundos: Optional[float]) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+
+def parsear_tiempo_seg(texto: str) -> Optional[int]:
+    """Convierte MM:SS o HH:MM:SS a segundos; devuelve None si es inválido."""
+    if not texto:
+        return None
+    partes = texto.strip().split(":")
+    if len(partes) not in (2, 3) or not all(p.isdigit() for p in partes):
+        return None
+    nums = [int(p) for p in partes]
+    if len(nums) == 2:
+        m, s = nums
+        if s >= 60:
+            return None
+        return m * 60 + s
+    h, m, s = nums
+    if m >= 60 or s >= 60:
+        return None
+    return h * 3600 + m * 60 + s
+
+
+def normalizar_tiempo_str(texto: str) -> Optional[str]:
+    seg = parsear_tiempo_seg(texto)
+    if seg is None:
+        return None
+    h, resto = divmod(seg, 3600)
+    m, s = divmod(resto, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+
 def clasificar_error(texto: str, por_defecto: str) -> str:
     t = texto.lower()
     reglas = [
@@ -350,6 +378,8 @@ def ejecutar_descarga(
     al_progreso: Callable[[float, Optional[float]], None],
     al_proceso: Optional[Callable[[subprocess.Popen], None]] = None,
     ytdlp_path: Optional[str] = None,
+    clip_start: Optional[str] = None,
+    clip_end: Optional[str] = None,
 ) -> tuple[bool, Optional[str], Optional[str], bool]:
     """Descarga a una carpeta temporal oculta y al final mueve el archivo a su destino.
     Devuelve (ok, ruta_final, error, cancelado)."""
@@ -359,7 +389,8 @@ def ejecutar_descarga(
     carpeta = Path(carpeta)
 
     # Una carpeta temporal por video y formato: si se pausa, yt-dlp reanuda donde quedó.
-    clave = hashlib.md5(f"{url}|{fmt_spec}".encode("utf-8")).hexdigest()[:10]
+    rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
+    clave = hashlib.md5(f"{url}|{fmt_spec}|{rango_tag}".encode("utf-8")).hexdigest()[:10]
     temporal = carpeta / f".ytd_{clave}"
     try:
         temporal.mkdir(parents=True, exist_ok=True)
@@ -386,6 +417,10 @@ def ejecutar_descarga(
         comando.extend(["--merge-output-format", merge_ext])
     if ffmpeg_actual and Path(ffmpeg_actual).exists():
         comando.extend(["--ffmpeg-location", str(Path(ffmpeg_actual).parent)])
+    if clip_start or clip_end:
+        ini = clip_start or ""
+        fin = clip_end or ""
+        comando.extend(["--download-sections", f"*{ini}-{fin}", "--force-keyframes-at-cuts"])
     comando.append(url)
 
     try:

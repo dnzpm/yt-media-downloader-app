@@ -294,6 +294,8 @@ class BridgeAPI:
                 "frac": 0.0,
                 "eta": None,
                 "route": None,
+                "clip_start": None,
+                "clip_end": None,
             }
             self._items.append(item)
             self._sync_state()
@@ -326,6 +328,49 @@ class BridgeAPI:
             self._sync_state()
         if arrancar:
             self.start_queue()
+
+
+    def set_clip(self, item_id: str, clip_start: Optional[str], clip_end: Optional[str]) -> dict[str, Any]:
+        from core import parsear_tiempo_seg, normalizar_tiempo_str
+        ini_s = (clip_start or "").strip()
+        fin_s = (clip_end or "").strip()
+        if not ini_s and not fin_s:
+            ini_norm = fin_norm = None
+        else:
+            if not ini_s or not fin_s:
+                return {"ok": False, "message": "Completa Inicio (In) y Fin (Out) o déjalos ambos vacíos."}
+            s_ini = parsear_tiempo_seg(ini_s)
+            s_fin = parsear_tiempo_seg(fin_s)
+            if s_ini is None or s_fin is None:
+                return {"ok": False, "message": "Formato inválido. Usa MM:SS o HH:MM:SS (ej. 01:15 o 1:05:30)."}
+            if s_ini >= s_fin:
+                return {"ok": False, "message": "El inicio debe ser menor que el fin."}
+            ini_norm = normalizar_tiempo_str(ini_s)
+            fin_norm = normalizar_tiempo_str(fin_s)
+
+        detener = None
+        with self._lock:
+            it = self._find(item_id)
+            if not it:
+                return {"ok": False, "message": "Elemento no encontrado."}
+            it["clip_start"] = ini_norm
+            it["clip_end"] = fin_norm
+            it["route"] = None
+            it["frac"] = 0.0
+            it["eta"] = None
+            it["error"] = ""
+            it["status"] = "listo"
+            detener = self._processes.pop(item_id, None)
+            self._sync_state()
+
+        if detener is not None:
+            try:
+                detener.terminate()
+            except Exception:
+                pass
+        if self._auto:
+            self.start_queue()
+        return {"ok": True}
 
     def set_quality(self, item_id: str, option_index: int) -> dict[str, Any]:
         with self._lock:
@@ -490,6 +535,8 @@ class BridgeAPI:
                 url = nxt["url"]
                 op = dict(nxt.get("active_option") or {})
                 total_bytes = nxt.get("bytes") or 0
+                clip_start = nxt.get("clip_start")
+                clip_end = nxt.get("clip_end")
                 folder = self._folder
                 self._sync_state()
 
@@ -512,6 +559,7 @@ class BridgeAPI:
                 ok, route, err, cancelled = ejecutar_descarga(
                     url=url, carpeta=folder, opcion=op, total_bytes=total_bytes,
                     al_progreso=on_progress, al_proceso=on_proc,
+                    clip_start=clip_start, clip_end=clip_end,
                 )
             except Exception:
                 ok, route, err, cancelled = False, None, "Falló la descarga", False

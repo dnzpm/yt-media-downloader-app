@@ -448,7 +448,7 @@
             <div class="status" title="${escapeHtml(sm.label)}"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
             <div class="center">${qBtn}</div>
             <div class="center">${escapeHtml(it.size || "…")}</div>
-            <div class="center">${escapeHtml(it.duration || "…")}</div>
+            <div class="center"><button class="quality-btn dur-btn" data-did="${it.id}" title="Configurar recorte In/Out">${escapeHtml((it.clip_start || it.clip_end) ? `${it.clip_start || "0:00"}–${it.clip_end || "fin"} ✂` : (it.duration || "…"))}</button></div>
             ${progressHtml}
           </div>
         `;
@@ -473,7 +473,72 @@
       }
     }
 
-    function openQualityPopover(itemId, anchorEl) {
+    
+    function parseTimeToSec(v) {
+      const m = String(v || "").trim().match(/^(?:(\d+):)?([0-5]?\d):([0-5]\d)$/);
+      if (!m) return null;
+      return (Number(m[1] || 0) * 3600) + (Number(m[2]) * 60) + Number(m[3]);
+    }
+
+    function openClipPopover(itemId, anchorEl) {
+      const it = state.items.find(x => x.id === itemId);
+      if (!it) return;
+      popover.innerHTML = `
+        <div style="padding:6px 8px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text);">Recortar (${escapeHtml(it.duration || "—")})</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <label style="font-size:11px;color:var(--muted);">In (MM:SS)
+              <input id="clipIn" value="${escapeHtml(it.clip_start || "")}" placeholder="01:15" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
+            </label>
+            <label style="font-size:11px;color:var(--muted);">Out (MM:SS)
+              <input id="clipOut" value="${escapeHtml(it.clip_end || "")}" placeholder="02:30" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
+            </label>
+          </div>
+          <div id="clipErr" style="font-size:11px;color:var(--red);min-height:14px;"></div>
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            ${(it.clip_start || it.clip_end) ? '<button type="button" id="clipClear" style="width:auto;padding:6px 8px;font-size:12px;color:var(--muted);">Quitar</button>' : ''}
+            <button type="button" id="clipCancel" style="width:auto;padding:6px 8px;font-size:12px;">Cancelar</button>
+            <button type="button" id="clipSave" style="width:auto;padding:6px 10px;font-size:12px;background:var(--accent);color:#fff;font-weight:600;">Recortar</button>
+          </div>
+        </div>
+      `;
+      const r = anchorEl.getBoundingClientRect();
+      popover.style.left = Math.max(8, Math.min(window.innerWidth - 262, r.left - 130)) + "px";
+      popover.style.top = Math.min(window.innerHeight - 190, r.bottom + 6) + "px";
+      popover.classList.add("open");
+      state.activePopoverId = "clip:" + itemId;
+
+      const errEl = document.getElementById("clipErr");
+      const inEl = document.getElementById("clipIn");
+      const outEl = document.getElementById("clipOut");
+      inEl.focus();
+
+      document.getElementById("clipCancel").onclick = () => closePopover();
+      const clearBtn = document.getElementById("clipClear");
+      if (clearBtn) {
+        clearBtn.onclick = async () => {
+          closePopover();
+          await callApi("set_clip", itemId, null, null);
+        };
+      }
+      document.getElementById("clipSave").onclick = async () => {
+        const sIn = parseTimeToSec(inEl.value);
+        const sOut = parseTimeToSec(outEl.value);
+        if (sIn === null || sOut === null) {
+          errEl.textContent = "Usa MM:SS o HH:MM:SS válido.";
+          return;
+        }
+        if (sIn >= sOut) {
+          errEl.textContent = "In debe ser menor que Out.";
+          return;
+        }
+        closePopover();
+        const res = await callApi("set_clip", itemId, inEl.value.trim(), outEl.value.trim());
+        if (res && res.ok === false && res.message) alert(res.message);
+      };
+    }
+
+function openQualityPopover(itemId, anchorEl) {
       const it = state.items.find(x => x.id === itemId);
       if (!it || !it.options || !it.options.length) return;
       const activeLabel = it.active_option && it.active_option.label;
@@ -555,6 +620,14 @@
       if (dl) { e.stopPropagation(); await callApi("download_selected", [dl.dataset.dl]); return; }
       const rm = e.target.closest("[data-rm]");
       if (rm) { e.stopPropagation(); await callApi("remove_items", [rm.dataset.rm]); state.selected.delete(rm.dataset.rm); return; }
+      const dBtn = e.target.closest(".dur-btn");
+      if (dBtn) {
+        e.stopPropagation();
+        const did = dBtn.dataset.did;
+        if (state.activePopoverId === "clip:" + did) closePopover();
+        else openClipPopover(did, dBtn);
+        return;
+      }
       const qBtn = e.target.closest(".quality-btn");
       if (qBtn) {
         e.stopPropagation();
@@ -603,7 +676,7 @@
     });
 
     document.addEventListener("click", e => {
-      if (!e.target.closest("#popover") && !e.target.closest(".quality-btn")) closePopover();
+      if (!e.target.closest("#popover") && !e.target.closest(".quality-btn") && !e.target.closest(".dur-btn")) closePopover();
     });
 
     window.addEventListener("keydown", async e => {
