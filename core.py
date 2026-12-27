@@ -418,8 +418,8 @@ def ejecutar_descarga(
     if ffmpeg_actual and Path(ffmpeg_actual).exists():
         comando.extend(["--ffmpeg-location", str(Path(ffmpeg_actual).parent)])
     if clip_start or clip_end:
-        ini = clip_start or ""
-        fin = clip_end or ""
+        ini = (clip_start or "00:00").strip()
+        fin = (clip_end or "").strip()
         comando.extend(["--download-sections", f"*{ini}-{fin}", "--force-keyframes-at-cuts"])
     comando.append(url)
 
@@ -475,8 +475,8 @@ def ejecutar_descarga(
     if proc.returncode != 0:
         _limpiar_temporal_si_vacio(temporal)
         extracto = "\n".join(lineas[-20:])
-        etiqueta = clasificar_error(extracto, "Falló la descarga")
-        etiqueta = etiqueta[:60]
+        etiqueta = clasificar_error(extracto, "Falló la descarga")[:60]
+        return False, None, etiqueta, False
 
     origen = _archivo_final(temporal, ruta or destino)
     if origen is None:

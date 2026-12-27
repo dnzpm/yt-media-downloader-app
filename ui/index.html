@@ -90,7 +90,7 @@
     }
     .headers, .row {
       display: grid;
-      grid-template-columns: minmax(210px, 2.3fr) minmax(125px, 1.1fr) minmax(92px, .85fr) minmax(88px, .8fr) minmax(74px, .7fr) minmax(165px, 1.45fr);
+      grid-template-columns: minmax(210px, 2.3fr) minmax(125px, 1.1fr) 76px 68px 172px minmax(110px, 0.85fr);
       align-items: center;
       gap: 8px;
       min-width: 720px;
@@ -206,7 +206,58 @@
     .context-menu .sep { height: 1px; background: var(--border); margin: 4px 6px; }
 
 
-</style>
+
+        .dur-btn {
+      width: 100%;
+      max-width: 168px;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dur-btn .dur-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1 1 auto;
+      text-align: center;
+    }
+    .dur-btn .dur-arrow {
+      flex: 0 0 auto;
+      opacity: 0.85;
+      font-size: 10px;
+      line-height: 1;
+    }
+    .center:has(.dur-btn) {
+      min-width: 0;
+      overflow: hidden;
+      padding-right: 6px;
+    }
+    .quality-btn.dur-btn.clipped {
+      border-color: rgba(37, 99, 235, 0.48) !important;
+      background: linear-gradient(180deg, rgba(96, 165, 250, 0.10), rgba(37, 99, 235, 0.07)) !important;
+      color: var(--text) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+
+  
+    .row .mini {
+      height: 26px !important;
+      padding: 0 10px !important;
+      font-size: 11.5px !important;
+      border-radius: 13px !important;
+    }
+    .row .progress-wrap:has(.mini) {
+      gap: 5px !important;
+      flex-wrap: nowrap !important;
+    }
+  </style>
   <style id="skin">
     :root{--text:#0f172a;--muted:#475569;--accent:#2563eb;--green:#16a34a;--blue:#2563eb;--red:#dc2626;--amber:#d97706;--line:rgba(15,23,42,.18)}
     html,body{background:radial-gradient(60% 70% at 10% 0%,#d9d4fb,transparent 60%),radial-gradient(50% 60% at 100% 10%,#c5ecea,transparent 60%),#eef1f8}
@@ -438,7 +489,7 @@
         } else if (it.status === "listo") {
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
         } else if (it.status === "descargado") {
-          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">Descargado ↗</span></div>`;
+          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">Listo ↗</span></div>`;
         }
 
         if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">Descargar copia</button><button class="mini ghost" data-rm="${it.id}">Quitar</button></div>`;
@@ -448,7 +499,7 @@
             <div class="status" title="${escapeHtml(sm.label)}"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
             <div class="center">${qBtn}</div>
             <div class="center">${escapeHtml(it.size || "…")}</div>
-            <div class="center"><button class="quality-btn dur-btn" data-did="${it.id}" title="Configurar recorte In/Out">${escapeHtml((it.clip_start || it.clip_end) ? `${it.clip_start || "0:00"}–${it.clip_end || "fin"} ✂` : (it.duration || "…"))}</button></div>
+            <div class="center"><button class="quality-btn dur-btn ${(it.clip_start || it.clip_end) ? "clipped" : ""}" data-did="${it.id}" title="${escapeHtml((it.clip_start || it.clip_end) ? `Recorte ${it.clip_start || "0:00"}–${it.clip_end || "fin"}` : `Duración ${it.duration || ""}`)}"><span class="dur-label">${escapeHtml((it.clip_start || it.clip_end) ? `✂ ${it.clip_start || "0:00"}–${it.clip_end || "fin"}` : (it.duration || "…"))}</span><span class="dur-arrow">▾</span></button></div>
             ${progressHtml}
           </div>
         `;
@@ -474,24 +525,99 @@
     }
 
     
+    function hasHoursDuration(durText) {
+      const parts = String(durText || "").trim().split(":");
+      return parts.length >= 3;
+    }
+
+    function formatSecondsToClock(totalSec, preferHours) {
+      const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (preferHours || h > 0) {
+        return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function autoFormatTimeInput(raw, preferHours) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (s.includes(":")) {
+        const p = s.split(":").map(x => x.replace(/\D/g, ""));
+        if (p.length === 2) {
+          const m = Number(p[0] || "0");
+          const sec = Number((p[1] || "0").slice(0, 2));
+          return formatSecondsToClock(m * 60 + sec, preferHours);
+        }
+        if (p.length >= 3) {
+          const h = Number(p[0] || "0");
+          const m = Number((p[1] || "0").slice(0, 2));
+          const sec = Number((p[2] || "0").slice(0, 2));
+          return formatSecondsToClock(h * 3600 + m * 60 + sec, preferHours);
+        }
+      }
+      const digits = s.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length <= 2) {
+        return formatSecondsToClock(Number(digits), preferHours);
+      }
+      if (digits.length <= 4) {
+        const d = digits.padStart(4, "0");
+        const m = Number(d.slice(0, 2));
+        const sec = Number(d.slice(2, 4));
+        return formatSecondsToClock(m * 60 + sec, preferHours);
+      }
+      const d = digits.padStart(6, "0");
+      const h = Number(d.slice(0, -4));
+      const m = Number(d.slice(-4, -2));
+      const sec = Number(d.slice(-2));
+      return formatSecondsToClock(h * 3600 + m * 60 + sec, preferHours);
+    }
+
     function parseTimeToSec(v) {
-      const m = String(v || "").trim().match(/^(?:(\d+):)?([0-5]?\d):([0-5]\d)$/);
+      const norm = autoFormatTimeInput(v, false);
+      const m = String(norm || "").trim().match(/^(?:(\d+):)?([0-5]?\d):([0-5]\d)$/);
       if (!m) return null;
       return (Number(m[1] || 0) * 3600) + (Number(m[2]) * 60) + Number(m[3]);
+    }
+
+    function parseDurationTextToSec(durText) {
+      const clean = String(durText || "").trim();
+      if (!clean || clean === "—" || clean === "…") return null;
+      const parts = clean.split(":").map(x => Number(x.trim()));
+      if (parts.some(n => !Number.isFinite(n) || n < 0)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return null;
+    }
+
+    function formatClipSpan(sec) {
+      const total = Math.max(0, Math.floor(sec));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     function openClipPopover(itemId, anchorEl) {
       const it = state.items.find(x => x.id === itemId);
       if (!it) return;
+      const preferHours = hasHoursDuration(it.duration);
+      const fmtLabel = preferHours ? "HH:MM:SS" : "MM:SS";
+      const phIn = preferHours ? "0:20:30" : "01:15";
+      const phOut = preferHours ? "0:21:30" : "02:30";
       popover.innerHTML = `
         <div style="padding:6px 8px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:12px;font-weight:700;color:var(--text);">Recortar (${escapeHtml(it.duration || "—")})</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <label style="font-size:11px;color:var(--muted);">In (MM:SS)
-              <input id="clipIn" value="${escapeHtml(it.clip_start || "")}" placeholder="01:15" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
+            <label style="font-size:11px;color:var(--muted);">In (${fmtLabel})
+              <input id="clipIn" value="${escapeHtml(it.clip_start || "")}" placeholder="${phIn}" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
             </label>
-            <label style="font-size:11px;color:var(--muted);">Out (MM:SS)
-              <input id="clipOut" value="${escapeHtml(it.clip_end || "")}" placeholder="02:30" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
+            <label style="font-size:11px;color:var(--muted);">Out (${fmtLabel})
+              <input id="clipOut" value="${escapeHtml(it.clip_end || "")}" placeholder="${phOut}" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
             </label>
           </div>
           <div id="clipErr" style="font-size:11px;color:var(--red);min-height:14px;"></div>
@@ -503,8 +629,8 @@
         </div>
       `;
       const r = anchorEl.getBoundingClientRect();
-      popover.style.left = Math.max(8, Math.min(window.innerWidth - 262, r.left - 130)) + "px";
-      popover.style.top = Math.min(window.innerHeight - 190, r.bottom + 6) + "px";
+      popover.style.left = Math.max(8, Math.min(window.innerWidth - 270, r.left - 135)) + "px";
+      popover.style.top = Math.min(window.innerHeight - 195, r.bottom + 6) + "px";
       popover.classList.add("open");
       state.activePopoverId = "clip:" + itemId;
 
@@ -512,6 +638,15 @@
       const inEl = document.getElementById("clipIn");
       const outEl = document.getElementById("clipOut");
       inEl.focus();
+
+      const bindFormat = (el) => {
+        el.addEventListener("blur", () => {
+          const formatted = autoFormatTimeInput(el.value, preferHours);
+          if (formatted) el.value = formatted;
+        });
+      };
+      bindFormat(inEl);
+      bindFormat(outEl);
 
       document.getElementById("clipCancel").onclick = () => closePopover();
       const clearBtn = document.getElementById("clipClear");
@@ -521,19 +656,68 @@
           await callApi("set_clip", itemId, null, null);
         };
       }
-      document.getElementById("clipSave").onclick = async () => {
-        const sIn = parseTimeToSec(inEl.value);
-        const sOut = parseTimeToSec(outEl.value);
-        if (sIn === null || sOut === null) {
-          errEl.textContent = "Usa MM:SS o HH:MM:SS válido.";
-          return;
+      const maxSec = parseDurationTextToSec(it.duration);
+      const saveBtn = document.getElementById("clipSave");
+
+      function validateClipInputs(formatInputs) {
+        const rawIn = inEl.value.trim();
+        const rawOut = outEl.value.trim();
+        if (!rawIn && !rawOut) {
+          errEl.style.color = "var(--muted)";
+          errEl.textContent = "Ingresa In y Out para calcular el recorte.";
+          saveBtn.disabled = true;
+          return null;
+        }
+        const valIn = formatInputs ? autoFormatTimeInput(rawIn, preferHours) : rawIn;
+        const valOut = formatInputs ? autoFormatTimeInput(rawOut, preferHours) : rawOut;
+        if (formatInputs) {
+          if (valIn) inEl.value = valIn;
+          if (valOut) outEl.value = valOut;
+        }
+        const sIn = rawIn ? parseTimeToSec(valIn || rawIn) : 0;
+        const sOut = rawOut ? parseTimeToSec(valOut || rawOut) : null;
+        if (rawIn && sIn === null) {
+          errEl.style.color = "var(--red)";
+          errEl.textContent = `Formato inválido en In (usa ${fmtLabel} o segundos).`;
+          saveBtn.disabled = true;
+          return null;
+        }
+        if (!rawOut || sOut === null) {
+          errEl.style.color = "var(--red)";
+          errEl.textContent = `Formato inválido en Out (usa ${fmtLabel} o segundos).`;
+          saveBtn.disabled = true;
+          return null;
         }
         if (sIn >= sOut) {
+          errEl.style.color = "var(--red)";
           errEl.textContent = "In debe ser menor que Out.";
-          return;
+          saveBtn.disabled = true;
+          return null;
         }
+        if (maxSec !== null && sOut > maxSec) {
+          errEl.style.color = "var(--red)";
+          errEl.textContent = `Out excede la duración (${it.duration}).`;
+          saveBtn.disabled = true;
+          return null;
+        }
+        errEl.style.color = "var(--muted)";
+        errEl.textContent = `Duración del recorte: ${formatClipSpan(sOut - sIn)}`;
+        saveBtn.disabled = false;
+        return { valIn: formatClipSpan(sIn), valOut: formatClipSpan(sOut) };
+      }
+
+      inEl.addEventListener("input", () => validateClipInputs(false));
+      outEl.addEventListener("input", () => validateClipInputs(false));
+      const prevBlurIn = inEl.onblur;
+      inEl.addEventListener("blur", () => validateClipInputs(true));
+      outEl.addEventListener("blur", () => validateClipInputs(true));
+      validateClipInputs(false);
+
+      document.getElementById("clipSave").onclick = async () => {
+        const valid = validateClipInputs(true);
+        if (!valid) return;
         closePopover();
-        const res = await callApi("set_clip", itemId, inEl.value.trim(), outEl.value.trim());
+        const res = await callApi("set_clip", itemId, valid.valIn, valid.valOut);
         if (res && res.ok === false && res.message) alert(res.message);
       };
     }
@@ -947,9 +1131,9 @@ function openQualityPopover(itemId, anchorEl) {
 (function() {
   // [Título (fr), Estado (fr), Calidad (fr), Tamaño (fr), Duración (fr), Avance (fr)]
   const DEFAULTS = {
-    titleFr: 5.0,
-    fr: [0.72, 0.62, 0.56, 0.72, 1.45],
-    minPx: [240, 108, 86, 78, 98, 175],
+    titleFr: 2.9,
+    fr: [0.68, 0.56, 0.48, 0.96, 1.35],
+    minPx: [165, 102, 80, 70, 158, 215],
     maxFr: [36.0, 1.8, 1.3, 1.15, 1.35, 3.0],
   };
 

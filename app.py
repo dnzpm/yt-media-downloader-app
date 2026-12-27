@@ -201,6 +201,9 @@ class BridgeAPI:
         self._busy: bool = False
         self._items: list[dict[str, Any]] = _cargar_cola_config()
         self._processes: dict[str, Any] = {}
+        self._clip_canceling: set[str] = set()
+        self._clip_requeue: set[str] = set()
+        self._cancelled: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
 
@@ -321,14 +324,16 @@ class BridgeAPI:
                     size=info["peso"], duration=info["duracion"], bytes=info["bytes"],
                 )
                 if it["status"] == "consultando":
+                    self._cancelled.discard(item_id)
+                    self._clip_canceling.discard(item_id)
                     it["status"] = "listo"
+                    it["error"] = ""
                     arrancar = self._auto
             else:
                 it.update(status="error", error=(err or "Error")[:60], size="—", duration="—")
             self._sync_state()
         if arrancar:
             self.start_queue()
-
 
     def set_clip(self, item_id: str, clip_start: Optional[str], clip_end: Optional[str]) -> dict[str, Any]:
         from core import parsear_tiempo_seg, normalizar_tiempo_str
@@ -347,6 +352,8 @@ class BridgeAPI:
                 return {"ok": False, "message": "El inicio debe ser menor que el fin."}
             ini_norm = normalizar_tiempo_str(ini_s)
             fin_norm = normalizar_tiempo_str(fin_s)
+            if not ini_norm or not fin_norm:
+                return {"ok": False, "message": "No se pudo normalizar el rango In/Out."}
 
         detener = None
         with self._lock:
@@ -361,6 +368,10 @@ class BridgeAPI:
             it["error"] = ""
             it["status"] = "listo"
             detener = self._processes.pop(item_id, None)
+            if detener is not None:
+                self._clip_canceling.add(item_id)
+                if self._auto:
+                    self._clip_requeue.add(item_id)
             self._sync_state()
 
         if detener is not None:
@@ -368,7 +379,7 @@ class BridgeAPI:
                 detener.terminate()
             except Exception:
                 pass
-        if self._auto:
+        if self._auto and detener is None:
             self.start_queue()
         return {"ok": True}
 
@@ -396,6 +407,7 @@ class BridgeAPI:
         _guardar_config({"auto": self._auto})
         self._sync_state()
         if self._auto:
+            self._busy = False
             self.start_queue()
         return {"auto": self._auto}
 
@@ -564,17 +576,29 @@ class BridgeAPI:
             except Exception:
                 ok, route, err, cancelled = False, None, "Falló la descarga", False
 
+            requeue_clip = False
             with self._lock:
                 self._processes.pop(item_id, None)
+                clip_cancel = item_id in self._clip_canceling
+                self._clip_canceling.discard(item_id)
+                requeue_clip = item_id in self._clip_requeue
+                self._clip_requeue.discard(item_id)
                 it = self._find(item_id)
                 if it:
-                    if ok:
+                    if requeue_clip and self._auto:
+                        it.update(status="listo", frac=0.0, eta=None, error="", route=None)
+                    elif ok:
                         it.update(status="descargado", route=route, frac=1.0, eta=None)
-                    elif cancelled:
-                        it.update(status="cancelado", frac=0.0, eta=None)
+                    elif cancelled or clip_cancel:
+                        if it.get("status") != "listo":
+                            it.update(status="cancelado", frac=0.0, eta=None)
                     else:
                         it.update(status="error", error=(err or "Falló la descarga")[:60])
                 self._sync_state()
+            if requeue_clip and self._auto:
+                with self._lock:
+                    self._busy = False
+                self.start_queue()
 
 
 def _conectar_menu_about_macos() -> None:
@@ -861,8 +885,7 @@ def main() -> None:
         title="YT-DOWNLOADER",
         url=UI_FILE.as_uri(),
         js_api=api,
-        width=980,
-        height=560,
+        width=1060, height=540,
         min_size=(760, 420),
         resizable=True,
     )
