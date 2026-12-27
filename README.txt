@@ -31,7 +31,7 @@ El software se suministra **"TAL CUAL" ("AS IS")** y **"SEGÚN DISPONIBILIDAD"**
 El código fuente de esta interfaz gráfica se distribuye bajo la **Licencia MIT** (ver archivo `LICENSE`). Cualquier persona es libre de usar, copiar, modificar, fusionar, publicar o redistribuir el código bajo las siguientes condiciones:
 
 1. **Atribución obligatoria:** Toda copia, derivado o redistribución del software debe conservar el archivo `LICENSE` original y mantener el crédito visible al autor original.
-2. **Exención sobre versiones modificadas:** Si un tercero crea un *fork*, modifica el código, empaqueta ejecutables propios o redistribuye una versión alterada de esta aplicación, el autor original no tiene vínculo, control ni responsabilidad alguna** sobre dichas modificaciones, ni sobre posibles fallos, código malicioso o usos indebidos introducidos en versiones de terceros.
+2. **Exención sobre versiones modificadas:** Si un tercero crea un *fork*, modifica el código, empaqueta ejecutables propios o redistribuye una versión alterada de esta aplicación, el autor original no tiene vínculo, control ni responsabilidad alguna sobre dichas modificaciones, ni sobre posibles fallos, código malicioso o usos indebidos introducidos en versiones de terceros.
 3. **Uso de nombre y respaldo:** Las versiones modificadas o redistribuidas por terceros deben indicar claramente que han sido alteradas respecto al proyecto original y no cuentan con el respaldo ni afiliación del autor original.
 
 ## 6. Agradecimientos y componentes de terceros
@@ -85,7 +85,7 @@ The software is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties 
 The source code of this graphical user interface is distributed under the **MIT License** (see the `LICENSE` file). Anyone is free to use, copy, modify, merge, publish, or redistribute the code under the following conditions:
 
 1. **Mandatory Attribution:** Any copy, derivative work, or redistribution of the software must retain the original `LICENSE` file and maintain visible credit to the original author.
-2. **Disclaimer on Modified Versions:** If a third party forks, modifies the code, packages custom executables, or redistributes an altered version of this application, the original author has no affiliation, control, or liability whatsoever** for such modifications, nor for any bugs, malicious code, or misuse introduced in third-party versions.
+2. **Disclaimer on Modified Versions:** If a third party forks, modifies the code, packages custom executables, or redistributes an altered version of this application, the original author has no affiliation, control, or liability whatsoever for such modifications, nor for any bugs, malicious code, or misuse introduced in third-party versions.
 3. **Naming and Endorsement:** Versions modified or redistributed by third parties must clearly state that they have been altered from the original project and are neither endorsed by nor affiliated with the original author.
 
 ## 6. Third-Party Credits and Licenses

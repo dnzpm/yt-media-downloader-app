@@ -175,6 +175,69 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
         subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
 
 
+QUEUE_WARN_AT = 10
+MAX_QUEUE_ITEMS = 20
+
+
+def _alerta_cola_simple(titulo: str, mensaje: str, botones: list[str]) -> str:
+    try:
+        import threading
+        from AppKit import (
+            NSAlert, NSApp, NSTextField,
+            NSMakeRect, NSTextAlignmentCenter, NSFont
+        )
+        from PyObjCTools import AppHelper
+
+        done = threading.Event()
+        chosen = {"btn": botones[0]}
+
+        def _show() -> None:
+            try:
+                alert = NSAlert.alloc().init()
+                alert.setMessageText_(titulo or "¡ATENCIÓN!")
+
+                field = NSTextField.alloc().initWithFrame_(NSMakeRect(0, 0, 420, 56))
+                field.setStringValue_(mensaje or "")
+                field.setEditable_(False)
+                field.setBezeled_(False)
+                field.setDrawsBackground_(False)
+                field.setSelectable_(False)
+                field.setAlignment_(NSTextAlignmentCenter)
+                field.setFont_(NSFont.systemFontOfSize_(14.0))
+                alert.setAccessoryView_(field)
+
+                for b in botones:
+                    alert.addButtonWithTitle_(b)
+
+                NSApp().activateIgnoringOtherApps_(True)
+                resp = int(alert.runModal())
+                idx = resp - 1000
+                if 0 <= idx < len(botones):
+                    chosen["btn"] = botones[idx]
+            finally:
+                done.set()
+
+        AppHelper.callAfter(_show)
+        if done.wait(timeout=60):
+            return chosen["btn"]
+    except Exception:
+        pass
+
+    msg = (mensaje or "").replace("\\", "\\\\").replace('"', '\\"')
+    t = (titulo or "¡ATENCIÓN!").replace('"', '\\"')
+    btns = ", ".join(f'"{b}"' for b in botones)
+    try:
+        r = subprocess.run(
+            ["osascript", "-e", f'display dialog "{msg}" buttons {{{btns}}} default button "{botones[0]}" with title "{t}"'],
+            capture_output=True, text=True, timeout=60,
+        )
+        for b in botones:
+            if b in (r.stdout or ""):
+                return b
+    except Exception:
+        pass
+    return botones[0]
+
 class BridgeAPI:
     def open_about(self) -> dict[str, Any]:
         texto = (
@@ -270,6 +333,30 @@ class BridgeAPI:
 
         norm = normalizar_url(url)
         with self._lock:
+            actual_len = len(self._items)
+            if actual_len >= MAX_QUEUE_ITEMS:
+                elegido = _alerta_cola_simple(
+                    "¡ATENCIÓN!",
+                    f"🔴 Tienes {MAX_QUEUE_ITEMS} elementos en cola 👀\nBorra algunos para continuar ✂️",
+                    ["Aceptar", "Limpiar fila"],
+                )
+                if elegido == "Limpiar fila":
+                    self._items = [
+                        x for x in self._items
+                        if x.get("status") not in ("descargado", "completo", "completado")
+                    ]
+                    self._queue_warned = len(self._items) >= QUEUE_WARN_AT
+                    self._sync_state()
+                return {"ok": False, "silent": True}
+            if actual_len < QUEUE_WARN_AT:
+                self._queue_warned = False
+            elif (actual_len + 1) >= QUEUE_WARN_AT and not getattr(self, "_queue_warned", False):
+                self._queue_warned = True
+                _alerta_cola_simple(
+                    "¡ATENCIÓN!",
+                    f"🤔 Llevas {actual_len + 1} elementos en la cola 👀\n¿Continuamos?",
+                    ["Aceptar"],
+                )
             # Regla 1: si el enlace ya está en la cola, queda como "duplicado" y el usuario decide.
             # Regla 2: si el archivo ya existe en la carpeta de destino, se descarga igual y el nuevo
             #          lleva fecha y hora (eso lo resuelve core.ruta_sin_colision al terminar).
@@ -403,11 +490,15 @@ class BridgeAPI:
         return {"ok": True}
 
     def toggle_auto(self) -> dict[str, Any]:
-        self._auto = not self._auto
-        _guardar_config({"auto": self._auto})
-        self._sync_state()
-        if self._auto:
-            self._busy = False
+        should_start = False
+        with self._lock:
+            self._auto = not self._auto
+            _guardar_config({"auto": self._auto})
+            self._sync_state()
+            if self._auto and not getattr(self, "_dl_active", False):
+                self._busy = False
+                should_start = True
+        if should_start:
             self.start_queue()
         return {"auto": self._auto}
 
@@ -535,6 +626,19 @@ class BridgeAPI:
         return {"ok": True}
 
     def _run_next(self) -> None:
+        with self._lock:
+            if getattr(self, "_dl_active", False):
+                return
+            self._dl_active = True
+        try:
+            self._run_next_loop()
+        finally:
+            with self._lock:
+                self._dl_active = False
+                self._busy = False
+                self._sync_state()
+
+    def _run_next_loop(self) -> None:
         while True:
             with self._lock:
                 nxt = next((x for x in self._items if x["status"] == "listo"), None)
@@ -599,7 +703,6 @@ class BridgeAPI:
                 with self._lock:
                     self._busy = False
                 self.start_queue()
-
 
 def _conectar_menu_about_macos() -> None:
     try:
