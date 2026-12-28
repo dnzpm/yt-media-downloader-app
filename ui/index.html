@@ -298,6 +298,11 @@
     .actionbar button{height:34px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:13px;font-weight:500;cursor:pointer}
     .actionbar button:hover{background:rgba(255,255,255,.14)}.actionbar .danger{color:#fca5a5}
     .actionbar .sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 6px}
+    .input-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+    .input-wrap .input{padding-right:38px;flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.65);font-size:14px;outline:none;user-select:text;color:var(--text);box-sizing:border-box}
+    .btn-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:12px;border:0;background:rgba(15,23,42,.08);color:var(--muted);font-size:13px;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;line-height:1}
+    .btn-clear:hover{background:rgba(15,23,42,.16);color:var(--text)}
+    .btn-clear.visible{display:inline-flex}
   </style>
 
 <style id="ytd-table-resize-css">
@@ -348,7 +353,10 @@
 <body>
   <div class="app" id="appRoot">
     <div class="top">
-      <input class="input" id="urlInput" type="text" placeholder="Pega un enlace, o deja vacío y pulsa Agregar…" />
+      <div class="input-wrap">
+        <input class="input" id="urlInput" type="text" placeholder="Pega un enlace, o deja vacío y pulsa Agregar…" />
+        <button class="btn-clear" id="btnClear" title="Limpiar" aria-label="Limpiar">✕</button>
+      </div>
       <button class="btn primary" id="btnAdd">Agregar</button>
       <button class="pill-auto" id="btnAuto" title="Descarga automática"><i></i>Auto</button>
     </div>
@@ -759,10 +767,23 @@ function openQualityPopover(itemId, anchorEl) {
       return null;
     }
 
-    async function handleAdd() {
-      const text = urlInput.value.trim();
-      const res = await callApi("add_url", text);
-      if (res && res.ok) {
+        async function handleAdd() {
+      const rawText = urlInput.value.trim();
+
+      // Si el input esta vacio: comportamiento original -> backend lee portapapeles
+      if (!rawText) {
+        const res = await callApi("add_url", "");
+        if (res && res.ok && !res.cancelled) {
+          urlInput.value = "";
+        } else if (res && res.message) {
+          alert(res.message);
+        }
+        return;
+      }
+
+      // Una sola URL en el input (comportamiento original)
+      const res = await callApi("add_url", rawText);
+      if (res && res.ok && !res.cancelled) {
         urlInput.value = "";
       } else if (res && res.message) {
         alert(res.message);
@@ -771,6 +792,20 @@ function openQualityPopover(itemId, anchorEl) {
 
     document.getElementById("btnAdd").addEventListener("click", handleAdd);
     urlInput.addEventListener("keydown", e => { if (e.key === "Enter") handleAdd(); });
+
+    // X button: mostrar/ocultar segun contenido del input
+    function updateClearBtn() {
+      const btn = document.getElementById("btnClear");
+      if (!btn) return;
+      btn.classList.toggle("visible", urlInput.value.length > 0);
+    }
+    urlInput.addEventListener("input", updateClearBtn);
+    updateClearBtn();
+    document.getElementById("btnClear").addEventListener("click", () => {
+      urlInput.value = "";
+      updateClearBtn();
+      urlInput.focus();
+    });
 
     btnAuto.addEventListener("click", async () => {
       const res = await callApi("toggle_auto");
