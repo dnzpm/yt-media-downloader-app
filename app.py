@@ -119,16 +119,25 @@ def _cargar_cola_config() -> list[dict[str, Any]]:
 
 
 def _es_url_youtube(url: str) -> bool:
-    u = (url or "").strip().lower()
-    return any(
-        host in u
-        for host in (
-            "youtube.com/watch",
-            "youtube.com/shorts/",
-            "youtube.com/live/",
-            "music.youtube.com/watch",
-            "youtu.be/",
-        )
+    # Match exacto de dominio (la versión anterior usaba substring y daba
+    # falsos positivos con dominios tipo "notyoutube.com"). También se
+    # prepende scheme si falta para que urlparse() devuelva netloc.
+    from urllib.parse import urlparse
+    u = (url or "").strip()
+    if u and "://" not in u:
+        u = "https://" + u
+    try:
+        host = urlparse(u).netloc.lower()
+    except Exception:
+        return False
+    if not host:
+        return False
+    host = host.removeprefix("www.")
+    return (
+        host == "youtu.be"
+        or host.endswith(".youtu.be")
+        or host == "youtube.com"
+        or host.endswith(".youtube.com")
     )
 
 
@@ -273,7 +282,7 @@ class BridgeAPI:
         self._clip_canceling: set[str] = set()
         self._clip_requeue: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._queue_warned: bool = False
         self._dl_active: bool = False
 
@@ -300,17 +309,27 @@ class BridgeAPI:
             snapshot.append(cp)
         _guardar_config({"queue_items": snapshot})
 
-    def _sync_state(self, persist: bool = True) -> None:
-        payload = {
+    def _state_payload(self) -> dict[str, Any]:
+        """Extraído para no duplicar con get_state()."""
+        return {
             "items": self._items,
             "auto": self._auto,
             "keep_queue": self._keep_queue,
             "busy": self._busy,
             "folder": str(self._folder),
         }
-        if persist:
-            self._persist_queue_if_enabled()
-        self._eval(f"window.__YT_APP__ && window.__YT_APP__.setState({json.dumps(payload, ensure_ascii=False)});")
+
+    def _sync_state(self, persist: bool = True) -> None:
+        # evaluate_js FUERA del lock (libera para otros hilos mientras el JS corre).
+        # Requiere RLock porque varios callers ya tienen el lock tomado.
+        with self._lock:
+            if persist:
+                self._persist_queue_if_enabled()
+            payload = self._state_payload()
+        self._eval(
+            f"window.__YT_APP__ && window.__YT_APP__.setState("
+            f"{json.dumps(payload, ensure_ascii=False)});"
+        )
 
     def check_deps_async(self, check_updates: bool = True) -> dict[str, Any]:
         from deps_hook import check_and_prompt_deps
@@ -329,13 +348,7 @@ class BridgeAPI:
         return {"ok": True}
 
     def get_state(self) -> dict[str, Any]:
-        return {
-            "items": self._items,
-            "auto": self._auto,
-            "keep_queue": self._keep_queue,
-            "busy": self._busy,
-            "folder": str(self._folder),
-        }
+        return self._state_payload()
 
     def toggle_keep_queue(self) -> dict[str, Any]:
         with self._lock:
@@ -1079,21 +1092,22 @@ def main() -> None:
         except Exception:
             _conectar_menu_about_macos()
 
-        def _kick_auto_queue() -> None:
+        def _kick_deps_and_queue() -> None:
             import time
-            time.sleep(0.6)
+            time.sleep(0.4)   # deja que el frontend cargue
             with api._lock:
                 has_ready = any(x.get("status") == "listo" for x in api._items)
                 auto_on = bool(api._auto)
             if auto_on and has_ready:
                 api.start_queue()
-            time.sleep(1.2)
+            # check_deps_async en thread (no bloquea main thread durante
+            # los diálogos modales de NSAlert ni durante la descarga de deps).
             try:
                 api.check_deps_async(check_updates=True)
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[deps] {exc}", file=sys.stderr)
 
-        threading.Thread(target=_kick_auto_queue, daemon=True).start()
+        threading.Thread(target=_kick_deps_and_queue, daemon=True).start()
 
     webview.start(_on_start, debug=False)
 
