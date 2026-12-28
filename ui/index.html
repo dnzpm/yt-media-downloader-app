@@ -90,7 +90,7 @@
     }
     .headers, .row {
       display: grid;
-      grid-template-columns: minmax(210px, 2.3fr) minmax(125px, 1.1fr) 76px 68px 172px minmax(110px, 0.85fr);
+      grid-template-columns: var(--cols-tpl, minmax(210px, 2.3fr) minmax(125px, 1.1fr) 76px 68px 172px minmax(110px, 0.85fr));
       align-items: center;
       gap: 8px;
       min-width: 720px;
@@ -1164,6 +1164,7 @@ function openQualityPopover(itemId, anchorEl) {
     ].join(" ");
     const minTotal = 720;
     document.querySelectorAll(".headers, .row").forEach((el) => {
+      if (document.documentElement.style.getPropertyValue('--cols-tpl') !== tpl) document.documentElement.style.setProperty('--cols-tpl', tpl);
       if (el.style.gridTemplateColumns !== tpl) el.style.gridTemplateColumns = tpl;
       el.style.minWidth = minTotal + "px";
       Array.from(el.children).forEach((cell) => {
@@ -1284,7 +1285,8 @@ function openQualityPopover(itemId, anchorEl) {
 <style id="fix-queue-layout">
   .table-wrap { flex: 1 1 auto !important; min-height: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; }
   .rows { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; display: flex !important; flex-direction: column !important; gap: 8px !important; padding-bottom: 12px !important; }
-  .rows > .row { flex: 0 0 auto !important; display: grid !important; grid-template-columns: minmax(210px, 2.3fr) minmax(125px, 1.1fr) 76px 68px 172px minmax(110px, 0.85fr) !important; align-items: center !important; min-height: 54px !important; height: auto !important; overflow: visible !important; }
+  .rows > .row { flex: 0 0 auto !important; display: grid !important; grid-template-columns: var(--cols-tpl, minmax(210px, 2.3fr) minmax(125px, 1.1fr) 76px 68px 172px minmax(110px, 0.85fr)); gap: 8px !important; align-items: center !important; min-height: 54px !important; height: auto !important; overflow: hidden !important; }
+.rows > .row > * { min-width: 0; }
 </style>
 
 </body>

@@ -1,12 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
+_CODESIGN_IDENTITY = os.environ.get('YTD_CODESIGN_IDENTITY') or None
+_ENTITLEMENTS_FILE = os.environ.get('YTD_ENTITLEMENTS_FILE') or None
+
 
 a = Analysis(
     ['app.py'],
-    pathex=[],
+    pathex=['.'],
     binaries=[],
     datas=[('ui', 'ui'), ('assets', 'assets')],
-    hiddenimports=[],
+    hiddenimports=['deps_manager', 'deps_hook'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -30,8 +35,8 @@ exe = EXE(
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
+    codesign_identity=_CODESIGN_IDENTITY,
+    entitlements_file=_ENTITLEMENTS_FILE,
     icon=['assets/YT-DOWNLOADER.icns'],
 )
 coll = COLLECT(
@@ -51,8 +56,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': 'YT-DOWNLOADER',
         'CFBundleDisplayName': 'YT-DOWNLOADER',
-        'CFBundleShortVersionString': '1.0.0-beta',
-        'CFBundleVersion': '1.0.0-beta',
+        'CFBundleShortVersionString': '1.0.1',
+        'CFBundleVersion': '1.0.1',
         'NSHumanReadableCopyright': '© DNZ — yt-dlp, FFmpeg, pywebview',
     },
 )

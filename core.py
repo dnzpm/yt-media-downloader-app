@@ -63,6 +63,13 @@ YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
 FFMPEG_BIN = resolver_binario("ffmpeg")
 
 
+def refrescar_binarios():
+    global YTDLP_BIN, FFMPEG_BIN
+    YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+    FFMPEG_BIN = resolver_binario("ffmpeg")
+    return YTDLP_BIN, FFMPEG_BIN
+
+
 def _entorno_para_programa(prog: str) -> dict[str, str]:
     env = dict(ENTORNO)
     p = Path(prog)
@@ -89,8 +96,9 @@ def _limpiar_temporal_si_vacio(temporal: Path) -> None:
 def programa_ytdlp(custom_path: Optional[str] = None) -> str:
     if custom_path and Path(custom_path).exists():
         return custom_path
-    if YTDLP_BIN and Path(YTDLP_BIN).exists():
-        return YTDLP_BIN
+    actual = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+    if actual:
+        return actual
     if Path(YTDLP_DEFAULT).exists():
         return YTDLP_DEFAULT
     return shutil.which("yt-dlp") or "yt-dlp"
@@ -390,7 +398,7 @@ def ejecutar_descarga(
 
     # Una carpeta temporal por video y formato: si se pausa, yt-dlp reanuda donde quedó.
     rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
-    clave = hashlib.md5(f"{url}|{fmt_spec}|{rango_tag}".encode("utf-8")).hexdigest()[:10]
+    clave = hashlib.sha256(f"{url}|{fmt_spec}|{rango_tag}".encode("utf-8")).hexdigest()[:12]
     temporal = carpeta / f".ytd_{clave}"
     try:
         temporal.mkdir(parents=True, exist_ok=True)
@@ -425,7 +433,7 @@ def ejecutar_descarga(
 
     try:
         proc = subprocess.Popen(
-            comando, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=_entorno_para_programa(prog),
+            comando, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=_entorno_para_programa(prog),
         )
     except Exception:
         return False, None, "yt-dlp no encontrado", False
@@ -438,9 +446,9 @@ def ejecutar_descarga(
 
     for linea in proc.stdout:
         linea = linea.strip()
-        prog = leer_progreso(linea)
-        if prog:
-            bajado, total, eta = prog
+        datos_prog = leer_progreso(linea)
+        if datos_prog:
+            bajado, total, eta = datos_prog
             if bajado < ultimo:          # empezó otra descarga (el audio, después del video)
                 base += ultimo
             ultimo = bajado

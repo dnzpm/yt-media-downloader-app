@@ -1,12 +1,8 @@
 __pycache__/
 *.py[cod]
-*$py.class
-*.bak*
 .venv/
-venv/
 build/
 dist/
+.backups/
 *.dmg
-*.egg-info/
 .DS_Store
-config.json

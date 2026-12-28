@@ -33,7 +33,7 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 
 GITHUB_USER_URL = "https://github.com/dnzpm"
 REPO_URL = "https://github.com/dnzpm/yt-downloader-app"
-APP_VERSION = "1.0.0-beta"
+APP_VERSION = "1.0.1"
 
 LEGAL_TEXT = "YT-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente en tu equipo. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally on your computer. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
 
@@ -244,7 +244,7 @@ class BridgeAPI:
             f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
             "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
             f"Autor: {GITHUB_USER_URL}\n"
-            "Dependencias opcionales: brew install yt-dlp ffmpeg"
+            "Complementos gestionados en ~/Library/Application Support/YT-DOWNLOADER/bin/"
         )
         threading.Thread(target=_mostrar_dialogo_macos, args=("Acerca de YT-DOWNLOADER", texto, REPO_URL), daemon=True).start()
         return {"ok": True}
@@ -266,7 +266,6 @@ class BridgeAPI:
         self._processes: dict[str, Any] = {}
         self._clip_canceling: set[str] = set()
         self._clip_requeue: set[str] = set()
-        self._cancelled: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
 
@@ -302,6 +301,33 @@ class BridgeAPI:
             self._persist_queue_if_enabled()
         self._eval(f"window.__YT_APP__ && window.__YT_APP__.setState({json.dumps(payload, ensure_ascii=False)});")
 
+    def check_deps_async(self, check_updates: bool = True) -> dict[str, Any]:
+        from deps_hook import check_and_prompt_deps
+
+        def _notify(titulo: str, msg: str) -> None:
+            _alerta_cola_simple(titulo, msg, ["Aceptar"])
+
+        check_and_prompt_deps(self, _alerta_cola_simple, _notify, check_updates=check_updates)
+        return {"ok": True}
+
+    def install_ffmpeg_async(self) -> dict[str, Any]:
+        from deps_hook import install_ffmpeg_on_demand
+
+        def _notify(titulo: str, msg: str) -> None:
+            _alerta_cola_simple(titulo, msg, ["Aceptar"])
+
+        install_ffmpeg_on_demand(self, _alerta_cola_simple, _notify)
+        return {"ok": True}
+
+    def rollback_ytdlp_async(self) -> dict[str, Any]:
+        from deps_hook import rollback_ytdlp
+
+        def _notify(titulo: str, msg: str) -> None:
+            _alerta_cola_simple(titulo, msg, ["Aceptar"])
+
+        rollback_ytdlp(self, _notify)
+        return {"ok": True}
+
     def get_state(self) -> dict[str, Any]:
         return {
             "items": self._items,
@@ -332,14 +358,17 @@ class BridgeAPI:
             return {"ok": True, "cancelled": True, "message": ""}
 
         norm = normalizar_url(url)
+        # 1) Evaluar límite máximo sin retener el lock durante el diálogo modal.
         with self._lock:
-            actual_len = len(self._items)
-            if actual_len >= MAX_QUEUE_ITEMS:
-                elegido = _alerta_cola_simple(
-                    "¡ATENCIÓN!",
-                    f"🔴 Tienes {MAX_QUEUE_ITEMS} elementos en cola 👀\nBorra algunos para continuar ✂️",
-                    ["Aceptar", "Limpiar fila"],
-                )
+            al_limite = len(self._items) >= MAX_QUEUE_ITEMS
+
+        if al_limite:
+            elegido = _alerta_cola_simple(
+                "¡ATENCIÓN!",
+                f"🔴 Tienes {MAX_QUEUE_ITEMS} elementos en cola 👀\nBorra algunos para continuar ✂️",
+                ["Aceptar", "Limpiar fila"],
+            )
+            with self._lock:
                 if elegido == "Limpiar fila":
                     self._items = [
                         x for x in self._items
@@ -347,16 +376,31 @@ class BridgeAPI:
                     ]
                     self._queue_warned = len(self._items) >= QUEUE_WARN_AT
                     self._sync_state()
-                return {"ok": False, "silent": True}
+                if len(self._items) >= MAX_QUEUE_ITEMS:
+                    return {"ok": False, "silent": True}
+
+        # 2) Evaluar advertencia de cola fuera del lock y revalidar al reentrar.
+        mostrar_aviso = False
+        conteo_aviso = 0
+        with self._lock:
+            actual_len = len(self._items)
             if actual_len < QUEUE_WARN_AT:
                 self._queue_warned = False
             elif (actual_len + 1) >= QUEUE_WARN_AT and not getattr(self, "_queue_warned", False):
                 self._queue_warned = True
-                _alerta_cola_simple(
-                    "¡ATENCIÓN!",
-                    f"🤔 Llevas {actual_len + 1} elementos en la cola 👀\n¿Continuamos?",
-                    ["Aceptar"],
-                )
+                mostrar_aviso = True
+                conteo_aviso = actual_len + 1
+
+        if mostrar_aviso:
+            _alerta_cola_simple(
+                "¡ATENCIÓN!",
+                f"🤔 Llevas {conteo_aviso} elementos en la cola 👀\n¿Continuamos?",
+                ["Aceptar"],
+            )
+
+        with self._lock:
+            if len(self._items) >= MAX_QUEUE_ITEMS:
+                return {"ok": False, "silent": True}
             # Regla 1: si el enlace ya está en la cola, queda como "duplicado" y el usuario decide.
             # Regla 2: si el archivo ya existe en la carpeta de destino, se descarga igual y el nuevo
             #          lleva fecha y hora (eso lo resuelve core.ruta_sin_colision al terminar).
@@ -411,13 +455,19 @@ class BridgeAPI:
                     size=info["peso"], duration=info["duracion"], bytes=info["bytes"],
                 )
                 if it["status"] == "consultando":
-                    self._cancelled.discard(item_id)
                     self._clip_canceling.discard(item_id)
                     it["status"] = "listo"
                     it["error"] = ""
                     arrancar = self._auto
             else:
-                it.update(status="error", error=(err or "Error")[:60], size="—", duration="—")
+                etiqueta_err = (err or "Error")[:60]
+                it.update(status="error", error=etiqueta_err, size="—", duration="—")
+                try:
+                    from deps_manager import SINTOMAS_CORE_YT_DLP, registrar_sintoma_fallo
+                    if etiqueta_err in SINTOMAS_CORE_YT_DLP:
+                        registrar_sintoma_fallo(etiqueta_err, url)
+                except Exception:
+                    pass
             self._sync_state()
         if arrancar:
             self.start_queue()
@@ -619,7 +669,7 @@ class BridgeAPI:
             if self._busy:
                 return {"ok": True}
             if not tiene_ytdlp():
-                return {"ok": False, "message": "No se encontró yt-dlp. Instálalo con:  brew install yt-dlp ffmpeg"}
+                return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
             self._busy = True
             self._sync_state()
         threading.Thread(target=self._run_next, daemon=True).start()
@@ -681,6 +731,14 @@ class BridgeAPI:
                 ok, route, err, cancelled = False, None, "Falló la descarga", False
 
             requeue_clip = False
+            retry_auto = False
+            retry_wait = 0.0
+            errores_reintentables = {
+                "Acceso bloqueado (403)",
+                "Sin conexión",
+                "Sin respuesta",
+                "Enlace con problemas",
+            }
             with self._lock:
                 self._processes.pop(item_id, None)
                 clip_cancel = item_id in self._clip_canceling
@@ -689,16 +747,41 @@ class BridgeAPI:
                 self._clip_requeue.discard(item_id)
                 it = self._find(item_id)
                 if it:
+                    etiqueta_err = (err or "Falló la descarga")[:60]
+                    intentos_prev = int(it.get("_auto_retries") or 0)
                     if requeue_clip and self._auto:
+                        it["_auto_retries"] = 0
                         it.update(status="listo", frac=0.0, eta=None, error="", route=None)
                     elif ok:
+                        it["_auto_retries"] = 0
                         it.update(status="descargado", route=route, frac=1.0, eta=None)
+                        try:
+                            from deps_manager import limpiar_sintomas_fallo
+                            limpiar_sintomas_fallo()
+                        except Exception:
+                            pass
                     elif cancelled or clip_cancel:
+                        it["_auto_retries"] = 0
                         if it.get("status") != "listo":
                             it.update(status="cancelado", frac=0.0, eta=None)
+                    elif etiqueta_err in errores_reintentables and intentos_prev < 2:
+                        it["_auto_retries"] = intentos_prev + 1
+                        retry_auto = True
+                        retry_wait = 2.0 * (intentos_prev + 1)
+                        it.update(status="listo", frac=0.0, eta=None, error=f"Reintentando ({intentos_prev + 1}/2)…")
                     else:
-                        it.update(status="error", error=(err or "Falló la descarga")[:60])
+                        it["_auto_retries"] = 0
+                        it.update(status="error", error=etiqueta_err)
+                        try:
+                            from deps_manager import registrar_sintoma_fallo
+                            registrar_sintoma_fallo(etiqueta_err, url)
+                        except Exception:
+                            pass
                 self._sync_state()
+            if retry_auto:
+                import time
+                time.sleep(retry_wait)
+                continue
             if requeue_clip and self._auto:
                 with self._lock:
                     self._busy = False
@@ -911,10 +994,6 @@ def _abrir_ventana_about_macos() -> None:
                     _abrir_url("https://github.com/dnzpm")
 
                 @objc.IBAction
-                def openYtdlp_(self, sender) -> None:
-                    _abrir_url("https://github.com/yt-dlp/yt-dlp")
-
-                @objc.IBAction
                 def toggleMore_(self, sender) -> None:
                     next_expanded = scroll.isHidden()
                     target_h = h_expanded if next_expanded else h_compact
@@ -1009,6 +1088,11 @@ def main() -> None:
                 auto_on = bool(api._auto)
             if auto_on and has_ready:
                 api.start_queue()
+            time.sleep(1.2)
+            try:
+                api.check_deps_async(check_updates=True)
+            except Exception:
+                pass
 
         threading.Thread(target=_kick_auto_queue, daemon=True).start()
 
