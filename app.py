@@ -307,63 +307,16 @@ def _alerta_nativa(
 
 
 def _alerta_cola_simple(titulo: str, mensaje: str, botones: list[str]) -> str:
-    try:
-        import threading
-        from AppKit import (
-            NSAlert, NSApp, NSTextField,
-            NSMakeRect, NSTextAlignmentCenter, NSFont
-        )
-        from PyObjCTools import AppHelper
+    """Wrapper por compatibilidad con deps_hook y app.py.
+    Internamente delega en _alerta_nativa (estética B2 unificada)."""
+    return _alerta_nativa(
+        titulo=titulo or "¡ATENCIÓN!",
+        mensaje=mensaje,
+        botones=botones,
+        icono=True,
+        default_idx=0,
+    )
 
-        done = threading.Event()
-        chosen = {"btn": botones[0]}
-
-        def _show() -> None:
-            try:
-                alert = NSAlert.alloc().init()
-                alert.setMessageText_(titulo or "¡ATENCIÓN!")
-
-                field = NSTextField.alloc().initWithFrame_(NSMakeRect(0, 0, 420, 56))
-                field.setStringValue_(mensaje or "")
-                field.setEditable_(False)
-                field.setBezeled_(False)
-                field.setDrawsBackground_(False)
-                field.setSelectable_(False)
-                field.setAlignment_(NSTextAlignmentCenter)
-                field.setFont_(NSFont.systemFontOfSize_(14.0))
-                alert.setAccessoryView_(field)
-
-                for b in botones:
-                    alert.addButtonWithTitle_(b)
-
-                NSApp().activateIgnoringOtherApps_(True)
-                resp = int(alert.runModal())
-                idx = resp - 1000
-                if 0 <= idx < len(botones):
-                    chosen["btn"] = botones[idx]
-            finally:
-                done.set()
-
-        AppHelper.callAfter(_show)
-        if done.wait(timeout=60):
-            return chosen["btn"]
-    except Exception:
-        pass
-
-    msg = (mensaje or "").replace("\\", "\\\\").replace('"', '\\"')
-    t = (titulo or "¡ATENCIÓN!").replace('"', '\\"')
-    btns = ", ".join(f'"{b}"' for b in botones)
-    try:
-        r = subprocess.run(
-            ["osascript", "-e", f'display dialog "{msg}" buttons {{{btns}}} default button "{botones[0]}" with title "{t}"'],
-            capture_output=True, text=True, timeout=60,
-        )
-        for b in botones:
-            if b in (r.stdout or ""):
-                return b
-    except Exception:
-        pass
-    return botones[0]
 
 class BridgeAPI:
     def open_about(self) -> dict[str, Any]:
