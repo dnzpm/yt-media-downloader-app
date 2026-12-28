@@ -14,6 +14,7 @@ import os
 import platform
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -27,6 +28,8 @@ from typing import Callable, Optional
 APP_SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER"
 BIN_DIR = APP_SUPPORT_DIR / "bin"
 DEPS_STATE_FILE = APP_SUPPORT_DIR / "deps_state.json"
+
+UA = "YT-DOWNLOADER/1.1"
 
 YTDLP_RELEASE_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 YTDLP_REPO_HEAD_API = "https://api.github.com/repos/yt-dlp/yt-dlp/commits?per_page=1"
@@ -117,7 +120,7 @@ def _respaldar_binario(destino: Path) -> None:
 
 def _http_get_json(url: str, etag: Optional[str] = None, timeout: int = 20) -> tuple[int, Optional[dict], Optional[str]]:
     headers = {
-        "User-Agent": "YT-DOWNLOADER/1.0",
+        "User-Agent": UA,
         "Accept": "application/vnd.github+json",
     }
     if etag:
@@ -136,7 +139,7 @@ def _http_get_json(url: str, etag: Optional[str] = None, timeout: int = 20) -> t
 
 def _descargar_archivo(url: str, destino: Path, on_progress: ProgressCB = None, timeout: int = 180) -> None:
     destino.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "YT-DOWNLOADER/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
     tmp = destino.with_suffix(destino.suffix + ".part")
 
     with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out:
@@ -181,7 +184,7 @@ def obtener_release_ytdlp(use_cache: bool = True) -> dict:
     expected_sha = None
     if asset_url and sums_url:
         try:
-            sreq = urllib.request.Request(sums_url, headers={"User-Agent": "YT-DOWNLOADER/1.0"})
+            sreq = urllib.request.Request(sums_url, headers={"User-Agent": UA})
             sums_txt = urllib.request.urlopen(sreq, timeout=20).read().decode("utf-8", errors="replace")
             for line in sums_txt.splitlines():
                 parts = line.strip().split()
@@ -275,6 +278,13 @@ def instalar_o_actualizar_ytdlp(on_progress: ProgressCB = None, force: bool = Fa
         if not asset_url:
             return False, "No se encontró el binario yt-dlp_macos en el release."
 
+        if not expected_sha:
+            return False, (
+                "No se pudo obtener el SHA-256 oficial (SHA2-256SUMS). "
+                "Se cancela la instalación por seguridad. "
+                "Reintentá en unos minutos."
+            )
+
         estado = leer_estado_deps()
         destino = BIN_DIR / "yt-dlp"
         if not force and destino.is_file() and estado.get("ytdlp_version") == tag:
@@ -335,12 +345,18 @@ def restaurar_respaldo_ytdlp() -> tuple[bool, str]:
 def instalar_ffmpeg(on_progress: ProgressCB = None) -> tuple[bool, str]:
     try:
         url = FFMPEG_ARM64_URL if _arch_is_arm64() else FFMPEG_X64_URL
+        arch_key = "arm64" if _arch_is_arm64() else "x86_64"
+        expected_ff_sha = (FFMPEG_SHA256_BY_ARCH.get(arch_key) or "").strip().lower()
+        if not expected_ff_sha:
+            print(
+                "[deps_manager] AVISO: FFMPEG_SHA256_BY_ARCH sin hash pineado. "
+                "Se instalará sin verificar integridad.",
+                file=sys.stderr,
+            )
         with tempfile.TemporaryDirectory(prefix="ytd_ffmpeg_") as td:
             td_path = Path(td)
             archivo = td_path / ("ffmpeg.zip" if url.endswith(".zip") else "ffmpeg.tar.xz")
             _descargar_archivo(url, archivo, on_progress=on_progress, timeout=240)
-            arch_key = "arm64" if _arch_is_arm64() else "x86_64"
-            expected_ff_sha = (FFMPEG_SHA256_BY_ARCH.get(arch_key) or "").strip().lower()
             if expected_ff_sha and _sha256_file(archivo) != expected_ff_sha:
                 return False, "La verificación SHA-256 de ffmpeg falló."
 
@@ -397,6 +413,17 @@ def leer_version_ytdlp_local(ytdlp_path: Optional[str]) -> Optional[str]:
     except Exception:
         pass
     return None
+
+
+
+def _ytdlp_funciona(ytdlp_path: Optional[str]) -> bool:
+    if not ytdlp_path:
+        return False
+    try:
+        r = subprocess.run([ytdlp_path, "--version"], capture_output=True, timeout=8)
+        return r.returncode == 0 and bool((r.stdout or b"").strip())
+    except Exception:
+        return False
 
 
 def _parsear_version_tag(ver: Optional[str]) -> tuple[int, ...]:
@@ -463,14 +490,16 @@ def debe_forzar_revision_por_fallos(min_cooldown_seg: int = 3600) -> bool:
 
 def obtener_estado_dependencias(ytdlp_path: Optional[str], ffmpeg_path: Optional[str]) -> DepStatus:
     estado = leer_estado_deps()
-    current_ver = leer_version_ytdlp_local(ytdlp_path) or estado.get("ytdlp_version")
+    ver_local = leer_version_ytdlp_local(ytdlp_path)
+    current_ver = ver_local or estado.get("ytdlp_version")
     latest_ver = estado.get("latest_ytdlp_version")
+    ytdlp_ok = bool(ver_local) if ytdlp_path else False
     return DepStatus(
         ytdlp_path=ytdlp_path,
         ffmpeg_path=ffmpeg_path,
         ytdlp_version=current_ver,
         latest_ytdlp_version=latest_ver,
-        needs_ytdlp=not bool(ytdlp_path),
+        needs_ytdlp=not ytdlp_ok,
         needs_ffmpeg=not bool(ffmpeg_path),
         update_available=_es_version_mas_nueva(latest_ver, current_ver),
         last_checked=float(estado.get("last_checked") or 0.0),
