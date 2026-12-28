@@ -180,6 +180,18 @@ def parsear_tiempo_seg(texto: str) -> Optional[int]:
     return h * 3600 + m * 60 + s
 
 
+def _tiempo_a_seg(texto: str) -> int:
+    """Convierte 'HH:MM:SS' o 'MM:SS' (o 'SS') a segundos. Para uso interno del recorte."""
+    partes = (texto or "").strip().split(":")
+    if len(partes) == 3:
+        return int(partes[0]) * 3600 + int(partes[1]) * 60 + int(partes[2])
+    if len(partes) == 2:
+        return int(partes[0]) * 60 + int(partes[1])
+    if len(partes) == 1 and partes[0]:
+        return int(partes[0])
+    return 0
+
+
 def normalizar_tiempo_str(texto: str) -> Optional[str]:
     seg = parsear_tiempo_seg(texto)
     if seg is None:
@@ -428,10 +440,9 @@ def ejecutar_descarga(
         comando.extend(["--merge-output-format", merge_ext])
     if ffmpeg_actual and Path(ffmpeg_actual).exists():
         comando.extend(["--ffmpeg-location", str(Path(ffmpeg_actual).parent)])
-    if clip_start or clip_end:
-        ini = (clip_start or "00:00").strip()
-        fin = (clip_end or "").strip()
-        comando.extend(["--download-sections", f"*{ini}-{fin}", "--force-keyframes-at-cuts"])
+    # [FIX clip] Ya no usamos el flag de recorte de yt-dlp: causaba
+    # SSL cert verify failed con ffmpeg compilado con OpenSSL (sin CA bundle,
+    # osxexperts.net). El recorte se hace local despues de descargar.
     comando.append(url)
 
     try:
@@ -498,4 +509,44 @@ def ejecutar_descarga(
         shutil.rmtree(temporal, ignore_errors=True)
     except OSError as exc:
         return False, None, f"No se pudo guardar el archivo: {exc}", False
+
+    # [FIX clip] Si hay In/Out, recortar local con ffmpeg (sin HTTPS, sin SSL).
+    # Antes usabamos el flag de yt-dlp que causaba SSL cert verify failed
+    # con ffmpeg compilado con OpenSSL (osxexperts.net). Recorte local con
+    # -c copy es rapido y no requiere TLS.
+    if clip_start or clip_end:
+        ffmpeg_bin = resolver_binario("ffmpeg") or FFMPEG_BIN
+        if not (ffmpeg_bin and Path(ffmpeg_bin).exists()):
+            final.unlink(missing_ok=True)
+            return False, None, "Falta ffmpeg para recortar", False
+        recortado = final.with_suffix(final.suffix + ".clip.mp4")
+        # [FIX clip] -ss ANTES de -i (fast seek al keyframe anterior) + -c copy:
+        #   - Evita el bug de "video vacio al inicio" (frames P/B dependientes
+        #     del keyframe anterior que no se pueden copiar directo).
+        #   - El corte cae en el keyframe mas cercano (~1-2s de aproximacion).
+        #   - -t (duracion de salida) en vez de -to (absoluto): predecible con -ss before -i.
+        cmd_clip = [ffmpeg_bin, "-y"]
+        if clip_start:
+            cmd_clip.extend(["-ss", clip_start])
+        cmd_clip.extend(["-i", str(final)])
+        if clip_end:
+            ini_seg = _tiempo_a_seg(clip_start) if clip_start else 0
+            fin_seg = _tiempo_a_seg(clip_end)
+            dur_seg = max(0, fin_seg - ini_seg)
+            if dur_seg > 0:
+                cmd_clip.extend(["-t", str(dur_seg)])
+        cmd_clip.extend(["-c", "copy", str(recortado)])
+        try:
+            rc = subprocess.run(cmd_clip, capture_output=True, timeout=300)
+            if rc.returncode != 0:
+                recortado.unlink(missing_ok=True)
+                final.unlink(missing_ok=True)
+                return False, None, "No se pudo recortar (ffmpeg fallo)", False
+            final.unlink(missing_ok=True)
+            recortado.rename(final)
+        except Exception:
+            recortado.unlink(missing_ok=True)
+            final.unlink(missing_ok=True)
+            return False, None, "No se pudo recortar", False
+
     return True, str(final), None, False
