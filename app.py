@@ -175,21 +175,26 @@ def _mover_a_papelera(p: Path) -> None:
 
 
 def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = None) -> None:
-    limpio = texto.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    """Diálogo informativo con estética unificada (NSAlert nativo).
+    Auto-scroll si el texto es muy largo (por ejemplo, Aviso Legal)."""
     if url_opcional:
-        script = (
-            f'display dialog "{limpio}" buttons {{"Abrir enlace", "Cerrar"}} '
-            f'default button "Cerrar" with title "{titulo}"'
-        )
-        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
-        if r.returncode == 0 and "Abrir enlace" in (r.stdout or ""):
-            subprocess.run(["open", url_opcional], check=False)
+        botones = ["Abrir enlace", "Cerrar"]
+        default_idx = 1   # Cerrar por defecto
     else:
-        script = (
-            f'display dialog "{limpio}" buttons {{"Cerrar"}} '
-            f'default button "Cerrar" with title "{titulo}"'
-        )
-        subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
+        botones = ["Cerrar"]
+        default_idx = 0
+
+    elegido = _alerta_nativa(
+        titulo=titulo,
+        mensaje=texto,
+        botones=botones,
+        icono=True,
+        default_idx=default_idx,
+        cancel_idx=default_idx,
+        scroll=len(texto) > 400,
+    )
+    if url_opcional and elegido == "Abrir enlace":
+        subprocess.run(["open", url_opcional], check=False)
 
 
 QUEUE_WARN_AT = 10
@@ -1022,8 +1027,8 @@ def _abrir_ventana_about_macos() -> None:
                 return
 
             w = 430
-            h_compact = 188
-            h_expanded = 430
+            h_compact = 208
+            h_expanded = 450
 
             panel = NSPanel.alloc().initWithContentRect_styleMask_backing_defer_(
                 NSMakeRect(0, 0, w, h_compact),
@@ -1039,20 +1044,20 @@ def _abrir_ventana_about_macos() -> None:
 
             title_lbl = _make_label(
                 f"YT-DOWNLOADER  v{APP_VERSION}",
-                NSMakeRect(24, h_compact - 58, w - 48, 28),
+                NSMakeRect(24, h_compact - 78, w - 48, 28),
                 16,
                 bold=True,
             )
             made_lbl = _make_label(
                 "Hecho con 🤖🍺 para ayudar en tus tareas",
-                NSMakeRect(24, h_compact - 86, w - 48, 22),
+                NSMakeRect(24, h_compact - 106, w - 48, 22),
                 12,
                 color=NSColor.secondaryLabelColor(),
             )
 
             more_w = 88
             more_x = (w - more_w) / 2
-            btn_y = h_compact - 122
+            btn_y = h_compact - 142
 
             more_btn = NSButton.alloc().initWithFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
             more_btn.setTitle_("Más…")
@@ -1125,13 +1130,14 @@ def _abrir_ventana_about_macos() -> None:
                     delta = target_h - frame.size.height
                     frame.origin.y -= delta
                     frame.size.height = target_h
-                    panel.setFrame_display_animate_(frame, True, True)
+                    # Sin animacion: cambio instantaneo (evita saltos y solapamiento)
+                    panel.setFrame_display_(frame, True)
 
-                    title_lbl.setFrame_(NSMakeRect(24, target_h - 58, w - 48, 28))
-                    made_lbl.setFrame_(NSMakeRect(24, target_h - 86, w - 48, 22))
+                    title_lbl.setFrame_(NSMakeRect(24, target_h - 78, w - 48, 28))
+                    made_lbl.setFrame_(NSMakeRect(24, target_h - 106, w - 48, 22))
                     more_w = 88
                     more_x = (w - more_w) / 2
-                    btn_y = target_h - 122
+                    btn_y = target_h - 142
                     more_btn.setFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
 
                     scroll.setHidden_(not next_expanded)
