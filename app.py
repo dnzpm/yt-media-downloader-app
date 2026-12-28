@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -104,6 +105,11 @@ def _cargar_cola_config() -> list[dict[str, Any]]:
         if not isinstance(it, dict) or not it.get("url"):
             continue
         item = dict(it)
+        if not item.get("norm"):
+            try:
+                item["norm"] = normalizar_url(item["url"])
+            except Exception:
+                item["norm"] = item["url"]
         if item.get("status") in ("descargando", "consultando"):
             item["status"] = "listo"
         item["frac"] = 1.0 if item.get("status") == "descargado" else 0.0
@@ -268,13 +274,18 @@ class BridgeAPI:
         self._clip_requeue: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
+        self._queue_warned: bool = False
+        self._dl_active: bool = False
 
     def _eval(self, js: str) -> None:
         if self._window is not None:
             try:
                 self._window.evaluate_js(js)
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[eval] {exc}", file=sys.stderr)
+
+    def _notify_simple(self, titulo: str, msg: str) -> None:
+        _alerta_cola_simple(titulo, msg, ["Aceptar"])
 
     def _persist_queue_if_enabled(self) -> None:
         if not self._keep_queue:
@@ -303,29 +314,18 @@ class BridgeAPI:
 
     def check_deps_async(self, check_updates: bool = True) -> dict[str, Any]:
         from deps_hook import check_and_prompt_deps
-
-        def _notify(titulo: str, msg: str) -> None:
-            _alerta_cola_simple(titulo, msg, ["Aceptar"])
-
-        check_and_prompt_deps(self, _alerta_cola_simple, _notify, check_updates=check_updates)
+        check_and_prompt_deps(self, _alerta_cola_simple, self._notify_simple,
+                              check_updates=check_updates)
         return {"ok": True}
 
     def install_ffmpeg_async(self) -> dict[str, Any]:
         from deps_hook import install_ffmpeg_on_demand
-
-        def _notify(titulo: str, msg: str) -> None:
-            _alerta_cola_simple(titulo, msg, ["Aceptar"])
-
-        install_ffmpeg_on_demand(self, _alerta_cola_simple, _notify)
+        install_ffmpeg_on_demand(self, _alerta_cola_simple, self._notify_simple)
         return {"ok": True}
 
     def rollback_ytdlp_async(self) -> dict[str, Any]:
         from deps_hook import rollback_ytdlp
-
-        def _notify(titulo: str, msg: str) -> None:
-            _alerta_cola_simple(titulo, msg, ["Aceptar"])
-
-        rollback_ytdlp(self, _notify)
+        rollback_ytdlp(self, self._notify_simple)
         return {"ok": True}
 
     def get_state(self) -> dict[str, Any]:
@@ -386,7 +386,7 @@ class BridgeAPI:
             actual_len = len(self._items)
             if actual_len < QUEUE_WARN_AT:
                 self._queue_warned = False
-            elif (actual_len + 1) >= QUEUE_WARN_AT and not getattr(self, "_queue_warned", False):
+            elif (actual_len + 1) >= QUEUE_WARN_AT and not self._queue_warned:
                 self._queue_warned = True
                 mostrar_aviso = True
                 conteo_aviso = actual_len + 1
@@ -545,7 +545,7 @@ class BridgeAPI:
             self._auto = not self._auto
             _guardar_config({"auto": self._auto})
             self._sync_state()
-            if self._auto and not getattr(self, "_dl_active", False):
+            if self._auto and not self._dl_active:
                 self._busy = False
                 should_start = True
         if should_start:
@@ -648,11 +648,12 @@ class BridgeAPI:
 
     def delete_files(self, item_ids: list[str]) -> dict[str, Any]:
         target = set(item_ids or [])
-        existing = [
-            Path(it["route"])
-            for it in self._items
-            if it["id"] in target and it.get("route") and Path(it["route"]).exists()
-        ]
+        with self._lock:
+            existing = [
+                Path(it["route"])
+                for it in self._items
+                if it["id"] in target and it.get("route") and Path(it["route"]).exists()
+            ]
         if not existing:
             return {"ok": False, "message": "Ninguno de los elementos seleccionados tiene un archivo en disco."}
         if not self._confirm_delete(len(existing)):
@@ -677,7 +678,7 @@ class BridgeAPI:
 
     def _run_next(self) -> None:
         with self._lock:
-            if getattr(self, "_dl_active", False):
+            if self._dl_active:
                 return
             self._dl_active = True
         try:
@@ -783,9 +784,7 @@ class BridgeAPI:
                 time.sleep(retry_wait)
                 continue
             if requeue_clip and self._auto:
-                with self._lock:
-                    self._busy = False
-                self.start_queue()
+                continue
 
 def _conectar_menu_about_macos() -> None:
     try:
