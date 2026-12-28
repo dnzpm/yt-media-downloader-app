@@ -5,6 +5,7 @@ Motor de cola y descargas para yt-dlp (sin dependencias de UI).
 
 import hashlib
 import json
+from collections import deque
 from datetime import datetime
 import os
 import re
@@ -96,11 +97,9 @@ def _limpiar_temporal_si_vacio(temporal: Path) -> None:
 def programa_ytdlp(custom_path: Optional[str] = None) -> str:
     if custom_path and Path(custom_path).exists():
         return custom_path
-    actual = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+    actual = resolver_binario("yt-dlp")
     if actual:
         return actual
-    if Path(YTDLP_DEFAULT).exists():
-        return YTDLP_DEFAULT
     return shutil.which("yt-dlp") or "yt-dlp"
 
 
@@ -114,8 +113,14 @@ def normalizar_url(url: str) -> str:
         p = urlparse(url.strip())
         host = p.netloc.lower().removeprefix("www.")
         qs = parse_qs(p.query, keep_blank_values=False)
-        if "youtube.com" in host or "youtu.be" in host:
-            if "youtu.be" in host:
+        es_yt = (
+            host == "youtu.be"
+            or host.endswith(".youtu.be")
+            or host == "youtube.com"
+            or host.endswith(".youtube.com")
+        )
+        if es_yt:
+            if host == "youtu.be" or host.endswith(".youtu.be"):
                 vid = p.path.strip("/")
                 return f"https://youtu.be/{vid}" if vid else url.strip()
             query = urlencode({k: v for k, v in qs.items() if k == "v"}, doseq=True)
@@ -442,7 +447,7 @@ def ejecutar_descarga(
 
     ruta = destino = None
     base = ultimo = t_ultimo = 0.0
-    lineas: list[str] = []
+    lineas: deque[str] = deque(maxlen=50)
 
     for linea in proc.stdout:
         linea = linea.strip()
@@ -482,7 +487,7 @@ def ejecutar_descarga(
         return False, None, "Cancelado", True   # la carpeta temporal queda para poder reanudar
     if proc.returncode != 0:
         _limpiar_temporal_si_vacio(temporal)
-        extracto = "\n".join(lineas[-20:])
+        extracto = "\n".join(lineas)
         etiqueta = clasificar_error(extracto, "Falló la descarga")[:60]
         return False, None, etiqueta, False
 
