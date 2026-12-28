@@ -142,17 +142,19 @@ def _es_url_youtube(url: str) -> bool:
 
 
 def _confirmar_enlace_no_youtube(url: str) -> bool:
-    """Pregunta con osascript, que funciona desde cualquier hilo (NSAlert exige el hilo principal)."""
-    limpio = (url or "").replace("\\", "\\\\").replace('"', '\\"')
-    script = (
-        f'display dialog "El enlace no parece de YouTube:\\n{limpio}\\n\\n¿Quieres agregarlo de todos modos?" '
-        'buttons {"Cancelar", "Aceptar"} default button "Cancelar" cancel button "Cancelar"'
+    """Estética B2 (NSAlert con ícono app arriba). Retorna True si el usuario elige Aceptar."""
+    elegido = _alerta_nativa(
+        titulo="Enlace no reconocido",
+        mensaje=(
+            f"El enlace no parece de YouTube:\n{url}\n\n"
+            "¿Quieres agregarlo de todos modos?"
+        ),
+        botones=["Cancelar", "Aceptar"],
+        icono=True,
+        default_idx=0,     # Cancelar
+        cancel_idx=0,      # Esc = Cancelar
     )
-    try:
-        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
-        return r.returncode == 0 and "Aceptar" in (r.stdout or "")
-    except Exception:
-        return False
+    return elegido == "Aceptar"
 
 
 def _leer_portapapeles_macos() -> str:
@@ -192,6 +194,111 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
 
 QUEUE_WARN_AT = 10
 MAX_QUEUE_ITEMS = 20
+
+
+def _alerta_nativa(
+    titulo: str,
+    mensaje: str,
+    botones: list[str],
+    icono: bool = True,
+    default_idx: int = 0,
+    cancel_idx: int | None = None,
+    ancho: int = 420,
+    scroll: bool = False,
+    alto_scroll: int = 280,
+) -> str:
+    """
+    Diálogo modal con NSAlert nativo. Layout:
+      [icono app]         <- arriba, centrado (default de Sequoia)
+      [titulo bold]       <- messageText_
+      [mensaje]           <- informativeText_ (o scroll si es largo)
+      [botones]
+
+    Devuelve el título del botón elegido (str).
+    Si NSAlert falla, cae a osascript.
+    """
+    try:
+        from AppKit import (
+            NSAlert, NSApp, NSImage, NSMakeSize,
+            NSView, NSScrollView, NSTextView, NSMakeRect, NSFont,
+        )
+        from PyObjCTools import AppHelper
+
+        done = threading.Event()
+        chosen = {"btn": botones[default_idx] if 0 <= default_idx < len(botones) else botones[0]}
+
+        def _show() -> None:
+            try:
+                alert = NSAlert.alloc().init()
+                alert.setMessageText_(titulo or "")
+
+                if scroll or len(mensaje or "") > 400:
+                    # Texto largo: scroll en accessoryView
+                    alert.setInformativeText_("")
+                    scroll_view = NSScrollView.alloc().initWithFrame_(
+                        NSMakeRect(0, 0, ancho - 20, alto_scroll)
+                    )
+                    scroll_view.setHasVerticalScroller_(True)
+                    scroll_view.setBorderType_(1)
+                    text_view = NSTextView.alloc().initWithFrame_(
+                        NSMakeRect(0, 0, ancho - 40, alto_scroll)
+                    )
+                    text_view.setEditable_(False)
+                    text_view.setSelectable_(True)
+                    text_view.setFont_(NSFont.systemFontOfSize_(12.0))
+                    text_view.setString_(mensaje or "")
+                    scroll_view.setDocumentView_(text_view)
+                    alert.setAccessoryView_(scroll_view)
+                else:
+                    alert.setInformativeText_(mensaje or "")
+
+                if not icono:
+                    alert.setIcon_(NSImage.alloc().initWithSize_(NSMakeSize(1, 1)))
+                # Si icono=True: dejar default (app icon, top-center en Sequoia)
+
+                for b in botones:
+                    alert.addButtonWithTitle_(b)
+
+                buttons = alert.buttons()
+                if 0 <= default_idx < buttons.count():
+                    buttons.objectAtIndex_(default_idx).setKeyEquivalent_("\r")
+                if cancel_idx is not None and cancel_idx != default_idx and 0 <= cancel_idx < buttons.count():
+                    buttons.objectAtIndex_(cancel_idx).setKeyEquivalent_("\x1b")
+
+                NSApp().activateIgnoringOtherApps_(True)
+                resp = int(alert.runModal())
+                idx = resp - 1000
+                if 0 <= idx < len(botones):
+                    chosen["btn"] = botones[idx]
+            finally:
+                done.set()
+
+        AppHelper.callAfter(_show)
+        if done.wait(timeout=60):
+            return chosen["btn"]
+    except Exception as exc:
+        print(f"[alerta_nativa] NSAlert falló: {exc}", file=sys.stderr)
+
+    # ---- Fallback: osascript ----
+    msg_esc = (mensaje or "").replace("\\", "\\\\").replace('"', '\\"')
+    t_esc = (titulo or "Aviso").replace('"', '\\"')
+    btns = ", ".join(f'"{b}"' for b in botones)
+    default_btn = botones[default_idx] if 0 <= default_idx < len(botones) else botones[0]
+    try:
+        r = subprocess.run(
+            ["osascript", "-e",
+             f'display dialog "{msg_esc}" buttons {{{btns}}} '
+             f'default button "{default_btn}" with title "{t_esc}"'],
+            capture_output=True, text=True, timeout=60,
+        )
+        out = r.stdout or ""
+        for b in botones:
+            if b in out:
+                return b
+    except Exception:
+        pass
+    return botones[default_idx] if 0 <= default_idx < len(botones) else botones[0]
+
 
 
 def _alerta_cola_simple(titulo: str, mensaje: str, botones: list[str]) -> str:
