@@ -756,15 +756,19 @@ class BridgeAPI:
             return {"ok": False}
 
     def _confirm_delete(self, count: int) -> bool:
-        script = (
-            f'display dialog "¿Quitar de la cola y mover {count} archivo(s) a la Papelera?" '
-            'buttons {"Cancelar", "Eliminar"} default button "Cancelar" with icon caution'
+        """Estética B2. Retorna True si el usuario elige Eliminar."""
+        elegido = _alerta_nativa(
+            titulo="¿Mover a la Papelera?",
+            mensaje=(
+                f"👀 Se quitarán {count} archivo(s) de la cola\n"
+                "y se moverán a la Papelera 🗑️"
+            ),
+            botones=["Cancelar", "Eliminar"],
+            icono=True,
+            default_idx=0,     # Cancelar (más seguro)
+            cancel_idx=0,
         )
-        try:
-            r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=30)
-            return r.returncode == 0 and "Eliminar" in (r.stdout or "")
-        except Exception:
-            return False
+        return elegido == "Eliminar"
 
     def delete_files(self, item_ids: list[str]) -> dict[str, Any]:
         target = set(item_ids or [])
