@@ -17,8 +17,6 @@ from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
-YTDLP_DEFAULT = "/Library/Frameworks/Python.framework/Versions/3.15/bin/yt-dlp"
-
 def resolver_binario(nombre: str, fallback_actual: str | None = None) -> str | None:
     candidatas: list[Path] = []
 
@@ -60,13 +58,13 @@ ENTORNO = {
 }
 
 
-YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+YTDLP_BIN = resolver_binario("yt-dlp")
 FFMPEG_BIN = resolver_binario("ffmpeg")
 
 
 def refrescar_binarios():
     global YTDLP_BIN, FFMPEG_BIN
-    YTDLP_BIN = resolver_binario("yt-dlp", fallback_actual=YTDLP_DEFAULT)
+    YTDLP_BIN = resolver_binario("yt-dlp")
     FFMPEG_BIN = resolver_binario("ffmpeg")
     return YTDLP_BIN, FFMPEG_BIN
 

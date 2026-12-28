@@ -30,24 +30,46 @@ def check_and_prompt_deps(
     def _worker() -> None:
         try:
             ffmpeg_bin = core.resolver_binario("ffmpeg")
-            ytdlp_bin = core.resolver_binario("yt-dlp", fallback_actual=core.YTDLP_DEFAULT)
+            # [2.1] Ya no se pasa fallback_actual (esa constante se eliminó de core.py).
+            ytdlp_bin = core.resolver_binario("yt-dlp")
             status = obtener_estado_dependencias(ytdlp_bin, ffmpeg_bin)
 
+            # [2.1] Diálogo único si falta cualquiera de las dos.
+            faltantes: list[str] = []
             if status.needs_ytdlp:
+                faltantes.append("yt-dlp (~30 MB)")
+            if status.needs_ffmpeg:
+                faltantes.append("FFmpeg (~100 MB)")
+
+            if faltantes:
                 elegido = confirm_fn(
-                    "Instalar motor yt-dlp",
-                    "Para descargar videos se necesita yt-dlp en ~/Library/Application Support/YT-DOWNLOADER/bin. ¿Deseas descargarlo ahora?",
-                    ["Cancelar", "Instalar"],
+                    "Dependencias faltantes",
+                    "Para funcionar, YT-DOWNLOADER necesita descargar:\n\n  • "
+                    + "\n  • ".join(faltantes)
+                    + "\n\n¿Autorizas la descarga ahora? Se instalarán en "
+                    "~/Library/Application Support/YT-DOWNLOADER/bin/",
+                    ["Cancelar", "Descargar"],
                 )
-                if elegido != "Instalar":
+                if elegido != "Descargar":
                     return
-                ok, msg = instalar_o_actualizar_ytdlp()
-                ytdlp_bin, _ = core.refrescar_binarios()
-                with api._lock:
-                    api._sync_state()
-                notify_fn("yt-dlp", msg)
-                if not ok:
-                    return
+
+                if status.needs_ytdlp:
+                    ok, msg = instalar_o_actualizar_ytdlp()
+                    ytdlp_bin, _ = core.refrescar_binarios()
+                    with api._lock:
+                        api._sync_state()
+                    notify_fn("yt-dlp", msg)
+                    if not ok:
+                        return
+
+                if status.needs_ffmpeg:
+                    ok, msg = instalar_ffmpeg()
+                    core.refrescar_binarios()
+                    with api._lock:
+                        api._sync_state()
+                    notify_fn("FFmpeg", msg)
+                    if not ok:
+                        return
 
             if check_updates:
                 forzar_por_fallo = debe_forzar_revision_por_fallos()
@@ -61,7 +83,8 @@ def check_and_prompt_deps(
                     latest = upd.get("latest_version")
                     elegido = confirm_fn(
                         "Actualización de yt-dlp disponible",
-                        f"Hay una nueva versión de yt-dlp ({latest}). ¿Deseas actualizar el motor ahora?",
+                        f"Hay una nueva versión de yt-dlp ({latest}). "
+                        "¿Deseas actualizar el motor ahora?",
                         ["Ahora no", "Actualizar"],
                     )
                     if elegido == "Actualizar":
