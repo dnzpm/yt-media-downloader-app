@@ -372,8 +372,8 @@
 
     <div class="actionbar" id="actionBar">
       <b id="actionCount">0 seleccionados</b>
-      <button data-act="download">Descargar</button><button data-act="retry">Reintentar</button><button data-act="cancel">Pausar</button><button data-act="finder">Mostrar en Finder</button><button data-act="copy">Copiar enlace</button><button data-act="remove">Quitar de la lista</button>
-      <span class="sep"></span><button class="danger" data-act="delete">Eliminar archivo</button>
+      <button data-act="download">Descargar</button><button data-act="pause" id="btnActPause">Pausar</button><button data-act="retry">Reintentar</button><button data-act="copy">Copiar enlace</button><button data-act="finder">Mostrar en Finder</button><button data-act="remove">Quitar de la lista</button>
+      <span class="sep"></span><button class="danger" data-act="cancel">Cancelar</button><span class="sep"></span><button class="danger" data-act="delete">Mover a Papelera</button>
     </div>
     <div class="footer">
       <div class="footer-left">
@@ -391,15 +391,18 @@
 
   <div class="popover" id="popover"></div>
   <div class="context-menu" id="contextMenu">
-    <button data-act="download">Descargar selección</button>
-    <button data-act="cancel">Cancelar descarga</button>
-    <button data-act="retry">Reintentar consulta</button>
+    <button data-act="download">Descargar</button>
+    <button data-act="pause">Pausar</button>
+    <button data-act="retry">Reintentar</button>
     <div class="sep"></div>
     <button data-act="copy">Copiar enlace</button>
     <button data-act="finder">Mostrar en Finder</button>
     <div class="sep"></div>
-    <button data-act="remove">Quitar de la cola</button>
-    <button class="danger" data-act="delete">Eliminar archivo…</button>
+    <button data-act="remove">Quitar de la lista</button>
+    <div class="sep"></div>
+    <button class="danger" data-act="cancel">Cancelar</button>
+    <div class="sep"></div>
+    <button class="danger" data-act="delete">Mover a Papelera</button>
   </div>
 
 
@@ -461,6 +464,7 @@
           ? { label: "Preparado", dot: "green" }
           : { label: "Esperando", dot: "amber" },
         descargando: { label: "Descargando", dot: "blue" },
+        pausado: { label: "Pausado", dot: "amber" },
         descargado: { label: "Completo", dot: "green" },
         duplicado: { label: "Duplicado", dot: "amber" },
         cancelado: { label: "Cancelado", dot: "gray" },
@@ -487,6 +491,36 @@
       actionCount.textContent = nSel === 1 ? "1 seleccionado" : nSel + " seleccionados";
       btnDownload.disabled = state.busy;
 
+      // Label dinamico: Pausar <-> Reanudar segun seleccion
+      const selItems = state.items.filter(x => state.selected.has(x.id));
+      const hayDescargando = selItems.some(x => x.status === "descargando");
+      const hayPausado = selItems.some(x => x.status === "pausado");
+      const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
+      const puedePausarOReanudar = hayDescargando || hayPausado;
+      const labelPausa = todosPausados ? "Reanudar" : "Pausar";
+      const actPausa = todosPausados ? "resume" : "pause";
+      // Actionbar
+      const btnActPause = document.getElementById("btnActPause");
+      if (btnActPause) {
+        btnActPause.textContent = labelPausa;
+        btnActPause.dataset.act = actPausa;
+        btnActPause.disabled = !puedePausarOReanudar;
+      }
+      // Context menu (mismo label + disabled)
+      const btnCtxPause = document.querySelector('#contextMenu button[data-act="pause"], #contextMenu button[data-act="resume"]');
+      if (btnCtxPause) {
+        btnCtxPause.textContent = labelPausa;
+        btnCtxPause.dataset.act = actPausa;
+        btnCtxPause.disabled = !puedePausarOReanudar;
+      }
+      // Label dinamico: "Reanudar" si TODOS los seleccionados estan pausados
+      const btnActDl = document.getElementById("btnActDownload");
+      if (btnActDl) {
+        const selItems = state.items.filter(x => state.selected.has(x.id));
+        const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
+        btnActDl.textContent = todosPausados ? "Reanudar" : "Descargar";
+      }
+
       if (!state.items.length) {
         rowsEl.innerHTML = `<div class="empty"><div>No hay enlaces en la cola 🤔</div><div style="margin-top:4px;font-size:12px;">Pega la URL 📺 y dale a Agregar 🔍</div></div>`;
         return;
@@ -504,6 +538,9 @@
         if (it.status === "descargando") {
           const pct = Math.max(0, Math.min(99, Math.round((it.frac || 0) * 100)));
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`;
+        } else if (it.status === "pausado") {
+          const pct = Math.max(0, Math.min(99, Math.round((it.frac || 0) * 100)));
+          progressHtml = `<div class="progress-wrap"><div class="bar" style="background:rgba(217,119,6,.16);border-color:rgba(217,119,6,.45)"><i style="width:${pct}%;background:linear-gradient(90deg,#fbbf24,#d97706)"></i></div><span>${pct}%</span></div>`;
         } else if (it.status === "listo") {
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
         } else if (it.status === "descargado") {
@@ -1005,10 +1042,12 @@ function openQualityPopover(itemId, anchorEl) {
       closeContextMenu();
       if (!ids.length) return;
       if (act === "download") await callApi("download_selected", ids);
+      else if (act === "pause") await callApi("pause_items", ids);
+      else if (act === "resume") await callApi("download_selected", ids);
       else if (act === "cancel") await callApi("cancel_items", ids);
       else if (act === "retry") await callApi("retry_items", ids);
       else if (act === "copy") await callApi("copy_urls", ids);
-      else if (act === "finder") await callApi("open_in_finder", ids[0]);
+      else if (act === "finder") await callApi("open_in_finder", ids);
       else if (act === "remove") { await callApi("remove_items", ids); state.selected.clear(); }
       else if (act === "delete") {
         const res = await callApi("delete_files", ids);
