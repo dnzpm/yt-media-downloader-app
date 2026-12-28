@@ -225,7 +225,7 @@ def _alerta_nativa(
     try:
         from AppKit import (
             NSAlert, NSApp, NSImage, NSMakeSize,
-            NSView, NSScrollView, NSTextView, NSMakeRect, NSFont,
+            NSScrollView, NSTextView, NSMakeRect, NSFont,
         )
         from PyObjCTools import AppHelper
 
@@ -346,6 +346,7 @@ class BridgeAPI:
         self._processes: dict[str, Any] = {}
         self._clip_canceling: set[str] = set()
         self._clip_requeue: set[str] = set()
+        self._paused_ids: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
         self._lock = threading.RLock()
         self._queue_warned: bool = False
@@ -656,14 +657,36 @@ class BridgeAPI:
             self._sync_state()
         return {"ok": True}
 
-    def open_in_finder(self, item_id: str) -> dict[str, Any]:
-        it = self._find(item_id)
-        if not it:
+    def open_in_finder(self, item_ids) -> dict[str, Any]:
+        """Abre en Finder. Acepta str (1 id) o list (varios ids).
+        - 1 archivo: open -R en el archivo (seleccionado).
+        - Varios: abre cada carpeta contenedora deduplicada."""
+        if isinstance(item_ids, str):
+            item_ids = [item_ids]
+        if not item_ids:
             return {"ok": False}
-        route = it.get("route")
-        if route and Path(route).exists():
-            subprocess.run(["open", "-R", route])
+
+        # Recolectar rutas existentes y carpetas unicas
+        rutas = []
+        carpetas = set()
+        for iid in item_ids:
+            it = self._find(iid)
+            if not it:
+                continue
+            route = it.get("route")
+            if route and Path(route).exists():
+                rutas.append(route)
+                carpetas.add(str(Path(route).parent))
+
+        if len(rutas) == 1:
+            # 1 archivo: seleccionar en Finder
+            subprocess.run(["open", "-R", rutas[0]])
+        elif len(carpetas) >= 1:
+            # Varios archivos: abrir cada carpeta unica
+            for c in sorted(carpetas):
+                subprocess.run(["open", c])
         else:
+            # Sin rutas: abrir carpeta de destino
             subprocess.run(["open", str(self._folder)])
         return {"ok": True}
 
@@ -671,18 +694,47 @@ class BridgeAPI:
         target = set(item_ids or [])
         with self._lock:
             for it in self._items:
-                if it["id"] in target and it["status"] in ("duplicado", "cancelado", "error", "descargado"):
-                    it.update(status="listo", frac=0.0, eta=None, error="")
+                if it["id"] in target and it["status"] in ("duplicado", "cancelado", "error", "descargado", "pausado"):
+                    # Si pausado: preservar frac (reanuda). Otros: resetear a 0.
+                    nuevo_frac = it.get("frac", 0.0) if it["status"] == "pausado" else 0.0
+                    it.update(status="listo", frac=nuevo_frac, eta=None, error="")
             self._sync_state()
         return self.start_queue()
 
-    def cancel_items(self, item_ids: list[str]) -> dict[str, Any]:
+    def pause_items(self, item_ids: list[str]) -> dict[str, Any]:
+        """Pausa: termina el proceso pero preserva .part y temp dir para reanudar."""
+        target = set(item_ids or [])
         with self._lock:
-            for iid in item_ids or []:
+            for iid in target:
                 proc = self._processes.pop(iid, None)
                 if proc is not None:
                     try:
                         proc.terminate()
+                    except Exception:
+                        pass
+                self._paused_ids.add(iid)
+                self._clip_canceling.add(iid)
+        return {"ok": True}
+
+    def cancel_items(self, item_ids: list[str]) -> dict[str, Any]:
+        """Cancelar: termina el proceso y borra .part + temp dir (empieza de 0)."""
+        target = set(item_ids or [])
+        with self._lock:
+            for iid in target:
+                proc = self._processes.pop(iid, None)
+                if proc is not None:
+                    try:
+                        proc.terminate()
+                    except Exception:
+                        pass
+                self._clip_canceling.add(iid)
+                # Borrar temp dir asociado si existe
+                it = self._find(iid)
+                temp_dir = (it or {}).get("_temp_dir")
+                if temp_dir:
+                    try:
+                        import shutil as _shutil
+                        _shutil.rmtree(temp_dir, ignore_errors=True)
                     except Exception:
                         pass
         return {"ok": True}
@@ -787,6 +839,12 @@ class BridgeAPI:
                 clip_start = nxt.get("clip_start")
                 clip_end = nxt.get("clip_end")
                 folder = self._folder
+                # Guardar temp dir para que cancel_items pueda borrarlo
+                import hashlib as _hashlib
+                _rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
+                _fmt_spec = op.get("fmt_spec", FORMATO_DEFECTO)
+                _clave = _hashlib.sha256(f"{url}|{_fmt_spec}|{_rango_tag}".encode("utf-8")).hexdigest()[:12]
+                nxt["_temp_dir"] = str(folder / f".ytd_{_clave}")
                 self._sync_state()
 
             def on_progress(frac: float, eta: Optional[float], _id: str = item_id) -> None:
@@ -846,7 +904,12 @@ class BridgeAPI:
                     elif cancelled or clip_cancel:
                         it["_auto_retries"] = 0
                         if it.get("status") != "listo":
-                            it.update(status="cancelado", frac=0.0, eta=None)
+                            if item_id in self._paused_ids:
+                                self._paused_ids.discard(item_id)
+                                # Pausado: preservar frac (para mostrar % al reanudar)
+                                it.update(status="pausado", eta=None)
+                            else:
+                                it.update(status="cancelado", frac=0.0, eta=None)
                     elif etiqueta_err in errores_reintentables and intentos_prev < 2:
                         it["_auto_retries"] = intentos_prev + 1
                         retry_auto = True
