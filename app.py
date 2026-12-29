@@ -251,6 +251,14 @@ def _alerta_nativa(
                     text_view.setEditable_(False)
                     text_view.setSelectable_(True)
                     text_view.setFont_(NSFont.systemFontOfSize_(12.0))
+                    # [FIX A.2] NSTextView no hace word-wrap por default.
+                    # Configurar el textContainer con widthTracksTextView para
+                    # que el texto envuelva en varias lineas (no 1 sola larga).
+                    text_view.setHorizontallyResizable_(False)
+                    text_view.setVerticallyResizable_(True)
+                    tc = text_view.textContainer()
+                    tc.setContainerSize_(NSMakeSize(ancho - 40, 10000))
+                    tc.setWidthTracksTextView_(True)
                     text_view.setString_(mensaje or "")
                     scroll_view.setDocumentView_(text_view)
                     alert.setAccessoryView_(scroll_view)
