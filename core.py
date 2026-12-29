@@ -85,6 +85,12 @@ def _entorno_para_programa(prog: str) -> dict[str, str]:
             if Path(ca).exists():
                 env["SSL_CERT_FILE"] = ca
                 break
+    if not env.get("SSL_CERT_FILE"):
+        try:
+            import certifi
+            env["SSL_CERT_FILE"] = certifi.where()
+        except Exception:
+            pass
     return env
 
 

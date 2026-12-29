@@ -13,6 +13,7 @@ import json
 import os
 import platform
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
@@ -30,6 +31,19 @@ BIN_DIR = APP_SUPPORT_DIR / "bin"
 DEPS_STATE_FILE = APP_SUPPORT_DIR / "deps_state.json"
 
 UA = "YT-DOWNLOADER/1.1"
+
+# [FIX certifi] Contexto HTTPS con CA bundle embebido (certifi).
+# Sin esto, urllib en una Mac sin Python instalado falla con
+# CERTIFICATE_VERIFY_FAILED y nunca puede descargar yt-dlp ni ffmpeg.
+def _crear_contexto_ssl():
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
+SSL_CTX = _crear_contexto_ssl()
 
 YTDLP_RELEASE_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 YTDLP_REPO_HEAD_API = "https://api.github.com/repos/yt-dlp/yt-dlp/commits?per_page=1"
@@ -127,7 +141,7 @@ def _http_get_json(url: str, etag: Optional[str] = None, timeout: int = 20) -> t
         headers["If-None-Match"] = etag
     req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
             new_etag = resp.headers.get("ETag")
             payload = json.loads(resp.read().decode("utf-8"))
             return resp.status, payload, new_etag
@@ -142,7 +156,7 @@ def _descargar_archivo(url: str, destino: Path, on_progress: ProgressCB = None, 
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     tmp = destino.with_suffix(destino.suffix + ".part")
 
-    with urllib.request.urlopen(req, timeout=timeout) as resp, tmp.open("wb") as out:
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp, tmp.open("wb") as out:
         total = int(resp.headers.get("Content-Length") or 0)
         leido = 0
         while True:
@@ -185,7 +199,7 @@ def obtener_release_ytdlp(use_cache: bool = True) -> dict:
     if asset_url and sums_url:
         try:
             sreq = urllib.request.Request(sums_url, headers={"User-Agent": UA})
-            sums_txt = urllib.request.urlopen(sreq, timeout=20).read().decode("utf-8", errors="replace")
+            sums_txt = urllib.request.urlopen(sreq, timeout=20, context=SSL_CTX).read().decode("utf-8", errors="replace")
             for line in sums_txt.splitlines():
                 parts = line.strip().split()
                 if len(parts) >= 2 and parts[-1].endswith("yt-dlp_macos"):
