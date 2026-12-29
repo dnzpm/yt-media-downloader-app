@@ -359,6 +359,7 @@ class BridgeAPI:
         self._lock = threading.RLock()
         self._queue_warned: bool = False
         self._dl_active: bool = False
+        self._force_queue: bool = False   # [FIX A.7] force para "Descargar todo"
 
     def _eval(self, js: str) -> None:
         if self._window is not None:
@@ -523,7 +524,7 @@ class BridgeAPI:
 
         if cached:
             if item["status"] == "listo" and self._auto:
-                self.start_queue()
+                self.start_queue(force=False)   # [FIX A.7] auto → respeta _auto
         else:
             threading.Thread(target=self._query_worker, args=(item["id"], url, norm), daemon=True).start()
         return {"ok": True}
@@ -557,7 +558,7 @@ class BridgeAPI:
                     pass
             self._sync_state()
         if arrancar:
-            self.start_queue()
+            self.start_queue(force=False)   # [FIX A.7b] auto → no force
 
     def set_clip(self, item_id: str, clip_start: Optional[str], clip_end: Optional[str]) -> dict[str, Any]:
         from core import parsear_tiempo_seg, normalizar_tiempo_str
@@ -604,7 +605,7 @@ class BridgeAPI:
             except Exception:
                 pass
         if self._auto and detener is None:
-            self.start_queue()
+            self.start_queue(force=False)   # [FIX A.7b] auto → no force
         return {"ok": True}
 
     def set_quality(self, item_id: str, option_index: int) -> dict[str, Any]:
@@ -623,7 +624,7 @@ class BridgeAPI:
                 it["status"] = "listo"
             self._sync_state()
         if self._auto and not self._busy:
-            self.start_queue()
+            self.start_queue(force=False)   # [FIX A.7b] auto → no force
         return {"ok": True}
 
     def toggle_auto(self) -> dict[str, Any]:
@@ -631,12 +632,15 @@ class BridgeAPI:
         with self._lock:
             self._auto = not self._auto
             _guardar_config({"auto": self._auto})
+            # [FIX A.7b] Al apagar Auto, resetear _force_queue para que el loop pare.
+            if not self._auto:
+                self._force_queue = False
             self._sync_state()
             if self._auto and not self._dl_active:
                 self._busy = False
                 should_start = True
         if should_start:
-            self.start_queue()
+            self.start_queue(force=False)   # [FIX A.7b] auto → no force
         return {"auto": self._auto}
 
     def choose_folder(self) -> dict[str, Any]:
@@ -807,12 +811,16 @@ class BridgeAPI:
                 return {"ok": False, "message": f"No se pudo borrar {p.name}: {exc}"}
         return self.remove_items(list(target))
 
-    def start_queue(self) -> dict[str, Any]:
+    def start_queue(self, force: bool = True) -> dict[str, Any]:
+        """Lanza _run_next. force=True (default) = viene de "Descargar todo" o
+        "Descargar" item → siempre descarga. force=False (add_url con Auto ON/OFF)
+        → respeta el flag _auto."""
         with self._lock:
             if self._dl_active:
                 return {"ok": True}
             if not tiene_ytdlp():
                 return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
+            self._force_queue = force
         threading.Thread(target=self._run_next, daemon=True).start()
         return {"ok": True}
 
@@ -829,6 +837,7 @@ class BridgeAPI:
             with self._lock:
                 self._dl_active = False
                 self._busy = False
+                self._force_queue = False   # [FIX A.7] reset al terminar la cola
                 self._sync_state()
 
     def _run_next_loop(self) -> None:
@@ -837,6 +846,9 @@ class BridgeAPI:
                 nxt = next((x for x in self._items if x["status"] == "listo"), None)
                 if not nxt:
                     return   # flags los limpia el finally de _run_next
+                # [FIX A.7] Si auto OFF y no hay force → termina la actual, no inicia siguiente
+                if not self._auto and not self._force_queue:
+                    return
                 item_id = nxt["id"]
                 nxt.update(status="descargando", frac=0.0, eta=None, error="")
                 url = nxt["url"]
