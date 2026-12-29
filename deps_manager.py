@@ -322,6 +322,17 @@ def instalar_o_actualizar_ytdlp(on_progress: ProgressCB = None, force: bool = Fa
             tmp_final.replace(destino)
             _limpiar_cuarentena_macos(destino)
 
+            # [FIX A.4] Verificar que el nuevo yt-dlp arranca.
+            # Si no funciona, restaurar el respaldo .bak automáticamente.
+            if not _ytdlp_funciona(str(destino), timeout=60):
+                bak = destino.with_suffix(destino.suffix + ".bak")
+                if bak.is_file():
+                    shutil.copy2(bak, destino)
+                    _marcar_ejecutable(destino)
+                    return False, "La versión nueva de yt-dlp no arrancó. Se restauró la anterior."
+                destino.unlink(missing_ok=True)
+                return False, "La versión descargada de yt-dlp no arrancó y no había respaldo."
+
         guardar_estado_deps({
             "ytdlp_version": tag,
             "latest_ytdlp_version": tag,
@@ -430,11 +441,11 @@ def leer_version_ytdlp_local(ytdlp_path: Optional[str]) -> Optional[str]:
 
 
 
-def _ytdlp_funciona(ytdlp_path: Optional[str]) -> bool:
+def _ytdlp_funciona(ytdlp_path: Optional[str], timeout: int = 30) -> bool:
     if not ytdlp_path:
         return False
     try:
-        r = subprocess.run([ytdlp_path, "--version"], capture_output=True, timeout=8)
+        r = subprocess.run([ytdlp_path, "--version"], capture_output=True, timeout=timeout)
         return r.returncode == 0 and bool((r.stdout or b"").strip())
     except Exception:
         return False
