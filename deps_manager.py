@@ -418,7 +418,7 @@ def leer_version_ytdlp_local(ytdlp_path: Optional[str]) -> Optional[str]:
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=8,
+            timeout=30,   # [FIX A.3] 8 -> 30: yt-dlp_macos tarda >8s la primera vez
         )
         if r.returncode == 0:
             ver = (r.stdout or "").strip().splitlines()
