@@ -809,12 +809,10 @@ class BridgeAPI:
 
     def start_queue(self) -> dict[str, Any]:
         with self._lock:
-            if self._busy:
+            if self._dl_active:
                 return {"ok": True}
             if not tiene_ytdlp():
                 return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
-            self._busy = True
-            self._sync_state()
         threading.Thread(target=self._run_next, daemon=True).start()
         return {"ok": True}
 
@@ -823,6 +821,8 @@ class BridgeAPI:
             if self._dl_active:
                 return
             self._dl_active = True
+            self._busy = True
+            self._sync_state()
         try:
             self._run_next_loop()
         finally:
@@ -836,9 +836,7 @@ class BridgeAPI:
             with self._lock:
                 nxt = next((x for x in self._items if x["status"] == "listo"), None)
                 if not nxt:
-                    self._busy = False
-                    self._sync_state()
-                    return
+                    return   # flags los limpia el finally de _run_next
                 item_id = nxt["id"]
                 nxt.update(status="descargando", frac=0.0, eta=None, error="")
                 url = nxt["url"]
