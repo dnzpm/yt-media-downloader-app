@@ -17,6 +17,7 @@ from typing import Any, Optional
 
 import webview
 
+from i18n import t as _tr
 from core import (
     FORMATO_DEFECTO,
     consultar_info_completa,
@@ -168,18 +169,16 @@ def _es_url_youtube(url: str) -> bool:
 
 def _confirmar_enlace_no_youtube(url: str) -> bool:
     """Estética B2 (NSAlert con ícono app arriba). Retorna True si el usuario elige Aceptar."""
+    lang = _idioma_efectivo()
     elegido = _alerta_nativa(
-        titulo="Enlace no reconocido",
-        mensaje=(
-            f"El enlace no parece de YouTube:\n{url}\n\n"
-            "¿Quieres agregarlo de todos modos?"
-        ),
-        botones=["Cancelar", "Aceptar"],
+        titulo=_tr("non_yt_title", lang=lang),
+        mensaje=_tr("non_yt_msg", lang=lang, url=url),
+        botones=[_tr("btn_cancel", lang=lang), _tr("btn_accept", lang=lang)],
         icono=True,
         default_idx=0,     # Cancelar
         cancel_idx=0,      # Esc = Cancelar
     )
-    return elegido == "Aceptar"
+    return elegido == _tr("btn_accept", lang=lang)
 
 
 def _leer_portapapeles_macos() -> str:
@@ -430,7 +429,8 @@ class BridgeAPI:
         return {"ok": True}
 
     def open_legal(self) -> dict[str, Any]:
-        threading.Thread(target=_mostrar_dialogo_macos, args=("Aviso legal y licencias", LEGAL_TEXT, None), daemon=True).start()
+        lang = _idioma_efectivo()
+        threading.Thread(target=_mostrar_dialogo_macos, args=(_tr("legal_title", lang=lang), LEGAL_TEXT, None), daemon=True).start()
         return {"ok": True}
 
     def read_clipboard(self) -> str:
@@ -535,7 +535,7 @@ class BridgeAPI:
         texto = (raw_text or "").strip() or _leer_portapapeles_macos()
         url = extraer_url(texto)
         if not url:
-            return {"ok": False, "message": "Eso no parece un enlace válido."}
+            return {"ok": False, "message": _tr("invalid_url", lang=_idioma_efectivo())}
         if not _es_url_youtube(url) and not _confirmar_enlace_no_youtube(url):
             return {"ok": True, "cancelled": True, "message": ""}
 
@@ -903,18 +903,16 @@ class BridgeAPI:
 
     def _confirm_delete(self, count: int) -> bool:
         """Estética B2. Retorna True si el usuario elige Eliminar."""
+        lang = _idioma_efectivo()
         elegido = _alerta_nativa(
-            titulo="¿Mover a la Papelera?",
-            mensaje=(
-                f"👀 Se quitarán {count} archivo(s) de la cola\n"
-                "y se moverán a la Papelera 🗑️"
-            ),
-            botones=["Cancelar", "Eliminar"],
+            titulo=_tr("delete_title", lang=lang),
+            mensaje=_tr("delete_msg", lang=lang, count=count),
+            botones=[_tr("btn_cancel", lang=lang), _tr("btn_delete", lang=lang)],
             icono=True,
             default_idx=0,     # Cancelar (más seguro)
             cancel_idx=0,
         )
-        return elegido == "Eliminar"
+        return elegido == _tr("btn_delete", lang=lang)
 
     def delete_files(self, item_ids: list[str]) -> dict[str, Any]:
         target = set(item_ids or [])
@@ -1648,7 +1646,8 @@ def _abrir_ventana_about_macos() -> None:
                 NSBackingStoreBuffered,
                 False,
             )
-            panel.setTitle_("About YT-MEDIA-DOWNLOADER")
+            _lang_about = _idioma_efectivo()
+            panel.setTitle_(_tr("about_panel_title", lang=_lang_about))
             panel.setReleasedWhenClosed_(False)
             panel.center()
 
@@ -1661,7 +1660,7 @@ def _abrir_ventana_about_macos() -> None:
                 bold=True,
             )
             made_lbl = _make_label(
-                "Hecho con 🤖🍺 para ayudar en tus tareas",
+                _tr("about_made_with", lang=_lang_about),
                 NSMakeRect(24, h_compact - 106, w - 48, 22),
                 12,
                 color=NSColor.secondaryLabelColor(),
@@ -1672,7 +1671,7 @@ def _abrir_ventana_about_macos() -> None:
             btn_y = h_compact - 142
 
             more_btn = NSButton.alloc().initWithFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
-            more_btn.setTitle_("Más…")
+            more_btn.setTitle_(_tr("btn_more", lang=_lang_about))
             more_btn.setBezelStyle_(NSBezelStyleRounded)
             more_btn.setFont_(NSFont.systemFontOfSize_(11))
             if hasattr(more_btn, "cell") and more_btn.cell():
@@ -1683,7 +1682,7 @@ def _abrir_ventana_about_macos() -> None:
                 more_btn.layer().setMasksToBounds_(True)
 
             close_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 88) / 2, 16, 88, 24))
-            close_btn.setTitle_("ACEPTAR")
+            close_btn.setTitle_(_tr("btn_accept", lang=_lang_about))
             if hasattr(close_btn, "cell") and close_btn.cell():
                 close_btn.cell().setControlSize_(1)
             close_btn.setWantsLayer_(True)
@@ -1757,7 +1756,7 @@ def _abrir_ventana_about_macos() -> None:
                         b.setHidden_(not next_expanded)
                     author_lbl.setHidden_(not next_expanded)
 
-                    more_btn.setTitle_("Menos" if next_expanded else "Más…")
+                    more_btn.setTitle_(_tr("btn_less", lang=_lang_about) if next_expanded else _tr("btn_more", lang=_lang_about))
 
                 @objc.IBAction
                 def closePanel_(self, sender) -> None:
