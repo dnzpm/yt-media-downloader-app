@@ -1,4 +1,4 @@
-# YT-DOWNLOADER
+# YT-MEDIA-DOWNLOADER
 
 Interfaz gráfica de escritorio para macOS diseñada para facilitar la gestión y descarga de archivos de audio y video mediante herramientas de código abierto.
 
@@ -52,7 +52,7 @@ YT-DOWNLOADER funciona gracias al trabajo de los creadores y comunidades de las 
 
 ---
 
-# YT-DOWNLOADER
+# YT-MEDIA-DOWNLOADER
 
 Desktop graphical user interface for macOS designed to simplify managing and downloading audio and video files using open-source tools.
 

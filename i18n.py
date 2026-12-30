@@ -6,7 +6,7 @@ from typing import Any
 
 STRINGS: dict[str, dict[str, str]] = {
     "es": {
-        "about_title": "Acerca de YT-DOWNLOADER",
+        "about_title": "Acerca de YT-MEDIA-DOWNLOADER",
         "about_panel_title": "About YT-DOWNLOADER",
         "about_body": (
             "YT-DOWNLOADER (v{version} — macOS)\n"

@@ -1265,7 +1265,7 @@ def _abrir_ventana_about_macos() -> None:
 def main() -> None:
     api = BridgeAPI()
     window = webview.create_window(
-        title="YT-DOWNLOADER",
+        title="YT-MEDIA-DOWNLOADER",
         url=UI_FILE.as_uri(),
         js_api=api,
         width=1060, height=540,

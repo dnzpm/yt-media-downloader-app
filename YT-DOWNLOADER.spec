@@ -52,7 +52,7 @@ app = BUNDLE(
     coll,
     name='YT-DOWNLOADER.app',
     icon='assets/YT-DOWNLOADER.icns',
-    bundle_identifier='com.dnzpm.yt-downloader',
+    bundle_identifier='com.dnzpm.yt-media-downloader',
     info_plist={
         'CFBundleName': 'YT-DOWNLOADER',
         'CFBundleDisplayName': 'YT-DOWNLOADER',
