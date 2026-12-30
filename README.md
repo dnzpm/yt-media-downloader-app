@@ -5,7 +5,7 @@ Interfaz gráfica de escritorio para macOS diseñada para facilitar la gestión 
 Desarrollado por **DNZ** (`github.com/dnzpm`) bajo Licencia MIT. La única versión oficial de este software es la publicada en el repositorio original del autor.
 
 ## 1. Naturaleza de la herramienta
-YT-MEDIA-DOWNLOADER es una utilidad de interfaz visual (*wrapper*) que actúa únicamente como puente hacia herramientas de línea de comandos instaladas localmente o incluidas en el paquete. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
+YT-MEDIA-DOWNLOADER es una utilidad de interfaz visual (*wrapper*) que actúa como puente hacia herramientas de línea de comandos (`yt-dlp` y `FFmpeg`) instaladas localmente o gestionadas por la aplicación. En macOS, si el sistema bloquea la primera apertura por no estar firmada ni notarizada, puedes habilitarla en Ajustes del Sistema → Privacidad y seguridad. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
 
 ## 2. Cumplimiento legal según el país del usuario
 Las leyes sobre propiedad intelectual, derechos de autor, excepciones de copia privada y elusión de medidas técnicas de protección varían sustancialmente de un país a otro. **Es obligación exclusiva del usuario conocer y cumplir las leyes vigentes en su país o jurisdicción** antes de descargar, convertir o almacenar cualquier archivo, limitando el uso de esta herramienta a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.
@@ -59,7 +59,7 @@ Desktop graphical user interface for macOS designed to simplify managing and dow
 Developed by **DNZ** (`github.com/dnzpm`) under the MIT License. The only official version of this software is hosted in the original author's repository.
 
 ## 1. Nature of the Tool
-YT-MEDIA-DOWNLOADER is a visual interface utility (*wrapper*) that acts solely as a bridge to command-line tools installed locally or bundled within the package. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.
+YT-MEDIA-DOWNLOADER is a visual interface utility (*wrapper*) that acts as a bridge to command-line tools (`yt-dlp` and `FFmpeg`) installed locally or managed by the application. On macOS, if Gatekeeper blocks the first launch because the app is unsigned/notarized, allow it in System Settings → Privacy & Security. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.
 
 ## 2. Local Legal Compliance
 Laws regarding intellectual property, copyright, private copying exceptions, and circumvention of technological protection measures vary substantially from country to country. **It is the sole obligation of the user to know and comply with the laws in force in their country or jurisdiction** before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.

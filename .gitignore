@@ -1,21 +1,24 @@
-# Entornos y dependencias
-.venv/
-venv/
+
 __pycache__/
-*.py[cod]
-*.egg-info/
-
-# Empaquetado PyInstaller / macOS
-build/
-dist/
-*.dmg
-
-# Respaldos y temporales locales
 .backups/
-*.bak*
-*.tmp
 .DS_Store
-
+.venv/
+*.bak*
+*.dmg
+*.DS_Store
+*.egg-info/
+*.py[cod]
+*.tmp
+# Empaquetado PyInstaller / macOS
+# Entornos y dependencias
 # Estado local de usuario (si existe en el repo)
+# Python / PyInstaller / DMG artifacts
+# Respaldos y temporales locales
+build/
 config.json
 deps_state.json
+dist/
+dist/*-rw.dmg
+dist/*.dmg
+dist/dmg-*
+venv/
