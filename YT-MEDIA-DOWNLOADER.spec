@@ -1,0 +1,63 @@
+# -*- mode: python ; coding: utf-8 -*-
+
+import os
+
+_CODESIGN_IDENTITY = os.environ.get('YTD_CODESIGN_IDENTITY') or None
+_ENTITLEMENTS_FILE = os.environ.get('YTD_ENTITLEMENTS_FILE') or None
+
+
+a = Analysis(
+    ['app.py'],
+    pathex=['.'],
+    binaries=[],
+    datas=[('ui', 'ui'), ('assets', 'assets')],
+    hiddenimports=['deps_manager', 'deps_hook', 'i18n', 'certifi'],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz = PYZ(a.pure)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name='YT-MEDIA-DOWNLOADER',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=_CODESIGN_IDENTITY,
+    entitlements_file=_ENTITLEMENTS_FILE,
+    icon=['assets/YT-DOWNLOADER.icns'],
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name='YT-MEDIA-DOWNLOADER',
+)
+app = BUNDLE(
+    coll,
+    name='YT-DOWNLOADER.app',
+    icon='assets/YT-DOWNLOADER.icns',
+    bundle_identifier='com.dnzpm.yt-media-downloader',
+    info_plist={
+        'CFBundleName': 'YT-MEDIA-DOWNLOADER',
+        'CFBundleDisplayName': 'YT-MEDIA-DOWNLOADER',
+        'CFBundleShortVersionString': '1.0.1',
+        'CFBundleVersion': '1.0.1',
+        'NSHumanReadableCopyright': '© DNZ — yt-dlp, FFmpeg, pywebview',
+    },
+)

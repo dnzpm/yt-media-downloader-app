@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Gestor de dependencias y actualizaciones para YT-DOWNLOADER (macOS).
-- Instala/verifica yt-dlp y ffmpeg bajo demanda en ~/Library/Application Support/YT-DOWNLOADER/bin
+- Instala/verifica yt-dlp y ffmpeg bajo demanda en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin
 - Revisa releases de yt-dlp en GitHub con caché / ETag / cooldown
 - Mantiene respaldo (.bak) sin destruirlo en rollback y limpia cuarentena en macOS
 """
@@ -26,11 +26,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
-APP_SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER"
+APP_SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER"
 BIN_DIR = APP_SUPPORT_DIR / "bin"
 DEPS_STATE_FILE = APP_SUPPORT_DIR / "deps_state.json"
 
-UA = "YT-DOWNLOADER/1.1"
+UA = "YT-MEDIA-DOWNLOADER/1.1"
 
 # [FIX certifi] Contexto HTTPS con CA bundle embebido (certifi).
 # Sin esto, urllib en una Mac sin Python instalado falla con

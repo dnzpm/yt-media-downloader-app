@@ -32,11 +32,11 @@ from core import (
 BASE_DIR = Path(__file__).resolve().parent
 UI_FILE = BASE_DIR / "ui" / "index.html"
 
-CONFIG_DIR = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER"
+CONFIG_DIR = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 
 GITHUB_USER_URL = "https://github.com/dnzpm"
-REPO_URL = "https://github.com/dnzpm/yt-downloader-app"
+REPO_URL = "https://github.com/dnzpm/yt-media-downloader-app"
 APP_VERSION = "1.0.1"
 
 LEGAL_TEXT = "YT-MEDIA-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-MEDIA-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente en tu equipo. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-MEDIA-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-MEDIA-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally on your computer. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
@@ -423,7 +423,7 @@ class BridgeAPI:
             f"YT-MEDIA-DOWNLOADER (v{APP_VERSION} — macOS)\n"
             "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
             f"Autor: {GITHUB_USER_URL}\n"
-            "Complementos gestionados en ~/Library/Application Support/YT-DOWNLOADER/bin/"
+            "Complementos gestionados en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/"
         )
         threading.Thread(target=_mostrar_dialogo_macos, args=("Acerca de YT-MEDIA-DOWNLOADER", texto, REPO_URL), daemon=True).start()
         return {"ok": True}
@@ -1319,12 +1319,12 @@ def _configurar_menu_bar_macos(api, window) -> None:
         if globals().get("_YTD_MENU_BAR_INSTALLED"):
             return
 
-        REPO_BASE = "https://github.com/dnzpm/yt-downloader-app"
+        REPO_BASE = "https://github.com/dnzpm/yt-media-downloader-app"
         README_URL = f"{REPO_BASE}/blob/main/README.txt"
         ISSUES_URL = f"{REPO_BASE}/issues"
 
         def _lang_actual() -> str:
-            cfg_path = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "config.json"
+            cfg_path = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "config.json"
             try:
                 if cfg_path.exists():
                     data = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -1336,7 +1336,7 @@ def _configurar_menu_bar_macos(api, window) -> None:
             return "es"
 
         def _guardar_lang(lang: str) -> None:
-            cfg_path = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "config.json"
+            cfg_path = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "config.json"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             data: dict = {}
             try:

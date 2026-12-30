@@ -9,10 +9,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "about_title": "Acerca de YT-MEDIA-DOWNLOADER",
         "about_panel_title": "About YT-DOWNLOADER",
         "about_body": (
-            "YT-DOWNLOADER (v{version} — macOS)\n"
+            "YT-MEDIA-DOWNLOADER (v{version} — macOS)\n"
             "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
             "Autor: {author}\n"
-            "Complementos gestionados en ~/Library/Application Support/YT-DOWNLOADER/bin/"
+            "Complementos gestionados en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/"
         ),
         "about_made_with": "Hecho con 🤖🍺 para ayudar en tus tareas",
         "legal_title": "Aviso legal y licencias",
@@ -80,9 +80,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "deps_title": "Dependencias",
         "deps_missing_title": "Dependencias faltantes",
         "deps_missing_body": (
-            "Para funcionar, YT-DOWNLOADER necesita descargar:\n\n  • {items}\n\n"
+            "Para funcionar, YT-MEDIA-DOWNLOADER necesita descargar:\n\n  • {items}\n\n"
             "¿Autorizas la descarga ahora? Se instalarán en "
-            "~/Library/Application Support/YT-DOWNLOADER/bin/"
+            "~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/"
         ),
         "deps_check_err": "No se pudo verificar dependencias: {err}",
         "upd_title": "Actualización de yt-dlp disponible",
@@ -100,10 +100,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "about_title": "About YT-DOWNLOADER",
         "about_panel_title": "About YT-DOWNLOADER",
         "about_body": (
-            "YT-DOWNLOADER (v{version} — macOS)\n"
+            "YT-MEDIA-DOWNLOADER (v{version} — macOS)\n"
             "Made with 🤖🍺 to help with your tasks\n\n"
             "Author: {author}\n"
-            "Components managed in ~/Library/Application Support/YT-DOWNLOADER/bin/"
+            "Components managed in ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/"
         ),
         "about_made_with": "Made with 🤖🍺 to help with your tasks",
         "legal_title": "Legal Notice & Licenses",
@@ -171,9 +171,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "deps_title": "Dependencies",
         "deps_missing_title": "Missing dependencies",
         "deps_missing_body": (
-            "To run, YT-DOWNLOADER needs to download:\n\n  • {items}\n\n"
+            "To run, YT-MEDIA-DOWNLOADER needs to download:\n\n  • {items}\n\n"
             "Authorize download now? They will be installed in "
-            "~/Library/Application Support/YT-DOWNLOADER/bin/"
+            "~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/"
         ),
         "deps_check_err": "Could not check dependencies: {err}",
         "upd_title": "yt-dlp update available",
@@ -217,7 +217,7 @@ from pathlib import Path
 def _locales_dirs() -> list[Path]:
     dirs: list[Path] = []
     # 1. Carpeta de usuario (para probar traducciones sin recompilar)
-    support = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "locales"
+    support = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "locales"
     dirs.append(support)
     # 2. Bundle de PyInstaller
     meipass = getattr(sys, "_MEIPASS", None)

@@ -20,7 +20,7 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 def resolver_binario(nombre: str, fallback_actual: str | None = None) -> str | None:
     candidatas: list[Path] = []
 
-    soporte_bin = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "bin" / nombre
+    soporte_bin = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "bin" / nombre
     candidatas.append(soporte_bin)
 
     meipass = getattr(sys, "_MEIPASS", None)
