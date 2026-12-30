@@ -714,9 +714,10 @@ class BridgeAPI:
         return self.start_queue()
 
     def pause_items(self, item_ids: list[str]) -> dict[str, Any]:
-        """Pausa: termina el proceso pero preserva .part y temp dir para reanudar."""
+        """Pausa: termina el proceso, detiene el auto-encadenado y preserva .part."""
         target = set(item_ids or [])
         with self._lock:
+            self._force_queue = False   # [FIX A.8] Pausar detiene la cola automática
             for iid in target:
                 proc = self._processes.pop(iid, None)
                 if proc is not None:
@@ -726,6 +727,10 @@ class BridgeAPI:
                         pass
                 self._paused_ids.add(iid)
                 self._clip_canceling.add(iid)
+            for it in self._items:
+                if it["id"] in target and it["status"] in ("listo", "descargando"):
+                    it.update(status="pausado", eta=None)
+            self._sync_state()
         return {"ok": True}
 
     def cancel_items(self, item_ids: list[str]) -> dict[str, Any]:
