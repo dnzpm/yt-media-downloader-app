@@ -27,6 +27,20 @@ def _idioma_actual() -> str:
         return "es"
 
 
+def _avance(api: Any, nombre: str, lang: str) -> Callable[[str, float], None]:
+    """Devuelve una función que muestra 'Descargando <nombre>… 45%' en la ventana."""
+    ultimo = [-1]
+
+    def _cb(_msg: str, frac: float) -> None:
+        pct = max(0, min(100, int(frac * 100)))
+        if pct == ultimo[0]:
+            return
+        ultimo[0] = pct
+        api._set_note(_tr("deps_progress", lang=lang, name=nombre, pct=pct))
+
+    return _cb
+
+
 ConfirmFn = Callable[[str, str, list[str]], str]
 NotifyFn = Callable[[str, str], None]
 
@@ -62,7 +76,10 @@ def check_and_prompt_deps(
                     return
 
                 if status.needs_ytdlp:
-                    ok, msg = instalar_o_actualizar_ytdlp()
+                    try:
+                        ok, msg = instalar_o_actualizar_ytdlp(on_progress=_avance(api, "yt-dlp", lang))
+                    finally:
+                        api._set_note("")
                     ytdlp_bin, _ = core.refrescar_binarios()
                     with api._lock:
                         api._sync_state()
@@ -71,7 +88,10 @@ def check_and_prompt_deps(
                         return
 
                 if status.needs_ffmpeg:
-                    ok, msg = instalar_ffmpeg()
+                    try:
+                        ok, msg = instalar_ffmpeg(on_progress=_avance(api, "FFmpeg", lang))
+                    finally:
+                        api._set_note("")
                     core.refrescar_binarios()
                     with api._lock:
                         api._sync_state()
@@ -120,7 +140,10 @@ def install_ffmpeg_on_demand(api: Any, confirm_fn: ConfirmFn, notify_fn: NotifyF
                 [_tr("btn_cancel", lang=lang), _tr("btn_download", lang=lang)],
             )
             if elegido == _tr("btn_download", lang=lang):
-                ok, msg = instalar_ffmpeg()
+                try:
+                    ok, msg = instalar_ffmpeg(on_progress=_avance(api, "FFmpeg", lang))
+                finally:
+                    api._set_note("")
                 core.refrescar_binarios()
                 with api._lock:
                     api._sync_state()

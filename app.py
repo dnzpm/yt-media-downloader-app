@@ -462,6 +462,10 @@ class BridgeAPI:
             except Exception as exc:
                 print(f"[eval] {exc}", file=sys.stderr)
 
+    def _set_note(self, texto: str) -> None:
+        """Muestra un aviso corto en el pie (junto a 'N en cola'). Texto vacío = lo quita."""
+        self._eval(f"window.__YT_APP__ && window.__YT_APP__.setNote({json.dumps(texto or '', ensure_ascii=False)});")
+
     def _notify_simple(self, titulo: str, msg: str) -> None:
         _alerta_cola_simple(titulo, msg, ["Aceptar"])
 

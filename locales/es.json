@@ -65,6 +65,7 @@
   "err_save_file": "No se pudo guardar el archivo: {err}",
   "deps_title": "Dependencias",
   "deps_missing_title": "Dependencias faltantes",
+  "deps_progress": "Descargando {name}… {pct}%",
   "deps_missing_body": "Para funcionar, YT-MEDIA-DOWNLOADER necesita descargar:\n\n  • {items}\n\n¿Autorizas la descarga ahora? Se instalarán en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "deps_check_err": "No se pudo verificar dependencias: {err}",
   "upd_title": "Actualización de yt-dlp disponible",

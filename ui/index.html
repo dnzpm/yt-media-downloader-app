@@ -387,6 +387,7 @@
 
   <script>
     const state = {
+      note: "",
       items: [],
       selected: new Set(),
       auto: (() => {
@@ -465,7 +466,7 @@
       folderLabel.title = state.folder;
 
       const inQueue = state.items.filter(it => it.status === "consultando" || it.status === "listo").length;
-      queueCount.textContent = __t("in_queue", { n: inQueue }, `${inQueue} en cola`, `${inQueue} in queue`);
+      queueCount.textContent = state.note || __t("in_queue", { n: inQueue }, `${inQueue} en cola`, `${inQueue} in queue`);
       if (btnKeepQueue) {
         const estado = state.keep_queue ? "<strong>ON</strong>" : "OFF";
         btnKeepQueue.innerHTML = __t(state.keep_queue ? "keep_on" : "keep_off", {}, `Conservar la cola: ${estado}`, `Keep queue: ${estado}`);
@@ -975,6 +976,7 @@ function openQualityPopover(itemId, anchorEl) {
     // Hooks llamados desde Python (app.py)
     window.__YT_APP__ = {
       render,
+      setNote(text) { state.note = text || ""; render(); },
       setState(payload) {
         if (Array.isArray(payload.items)) {
           state.items = payload.items;

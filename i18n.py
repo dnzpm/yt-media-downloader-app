@@ -79,6 +79,7 @@ STRINGS: dict[str, dict[str, str]] = {
 
         "deps_title": "Dependencias",
         "deps_missing_title": "Dependencias faltantes",
+        "deps_progress": "Descargando {name}… {pct}%",
         "deps_missing_body": (
             "Para funcionar, YT-MEDIA-DOWNLOADER necesita descargar:\n\n  • {items}\n\n"
             "¿Autorizas la descarga ahora? Se instalarán en "
@@ -170,6 +171,7 @@ STRINGS: dict[str, dict[str, str]] = {
 
         "deps_title": "Dependencies",
         "deps_missing_title": "Missing dependencies",
+        "deps_progress": "Downloading {name}… {pct}%",
         "deps_missing_body": (
             "To run, YT-MEDIA-DOWNLOADER needs to download:\n\n  • {items}\n\n"
             "Authorize download now? They will be installed in "

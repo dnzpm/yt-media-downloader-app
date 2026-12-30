@@ -65,6 +65,7 @@
   "err_save_file": "Could not save file: {err}",
   "deps_title": "Dependencies",
   "deps_missing_title": "Missing dependencies",
+  "deps_progress": "Downloading {name}… {pct}%",
   "deps_missing_body": "To run, YT-MEDIA-DOWNLOADER needs to download:\n\n  • {items}\n\nAuthorize download now? They will be installed in ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "deps_check_err": "Could not check dependencies: {err}",
   "upd_title": "yt-dlp update available",
