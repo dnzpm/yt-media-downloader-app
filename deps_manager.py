@@ -15,7 +15,6 @@ import platform
 import shutil
 import ssl
 import subprocess
-import sys
 import tarfile
 import tempfile
 import time
@@ -48,10 +47,13 @@ SSL_CTX = _crear_contexto_ssl()
 YTDLP_RELEASE_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 YTDLP_REPO_HEAD_API = "https://api.github.com/repos/yt-dlp/yt-dlp/commits?per_page=1"
 
-FFMPEG_ARM64_URL = "https://www.osxexperts.net/ffmpeg7arm.zip"
-FFMPEG_X64_URL = "https://www.osxexperts.net/ffmpeg7intel.zip"
+# ffmpeg 9.1 (release estática) de Martin Riedl: https://ffmpeg.martin-riedl.de
+# Cada URL está atada a un hash: si cambias la versión, cambia también el hash.
+FFMPEG_ARM64_URL = "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip"
+FFMPEG_X64_URL = "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip"
 FFMPEG_SHA256_BY_ARCH: dict[str, str] = {
-    # Opcional para v1.0.2: fijar SHA-256 en minúsculas por arquitectura ("arm64", "x86_64").
+    "arm64": "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1",
+    "x86_64": "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e",
 }
 
 ProgressCB = Optional[Callable[[str, float], None]]
@@ -403,16 +405,15 @@ def instalar_ffmpeg(on_progress: ProgressCB = None) -> tuple[bool, str]:
         arch_key = "arm64" if _arch_is_arm64() else "x86_64"
         expected_ff_sha = (FFMPEG_SHA256_BY_ARCH.get(arch_key) or "").strip().lower()
         if not expected_ff_sha:
-            print(
-                "[deps_manager] AVISO: FFMPEG_SHA256_BY_ARCH sin hash pineado. "
-                "Se instalará sin verificar integridad.",
-                file=sys.stderr,
+            return False, (
+                "ffmpeg: falta el hash SHA-256 fijado en la app. "
+                "Instalación cancelada por seguridad."
             )
         with tempfile.TemporaryDirectory(prefix="ytd_ffmpeg_") as td:
             td_path = Path(td)
             archivo = td_path / ("ffmpeg.zip" if url.endswith(".zip") else "ffmpeg.tar.xz")
             _descargar_archivo(url, archivo, on_progress=on_progress, timeout=240)
-            if expected_ff_sha and _sha256_file(archivo) != expected_ff_sha:
+            if _sha256_file(archivo) != expected_ff_sha:
                 return False, "La verificación SHA-256 de ffmpeg falló."
 
             extract_dir = td_path / "extracted"
