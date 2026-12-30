@@ -202,6 +202,34 @@ def normalizar_tiempo_str(texto: str) -> Optional[str]:
     m, s = divmod(resto, 60)
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
+ERROR_CODE_LABELS: dict[str, str] = {
+    "ERR_403": "Acceso bloqueado (403)",
+    "ERR_NO_NET": "Sin conexión a internet",
+    "ERR_TIMEOUT": "Tiempo de espera agotado",
+    "ERR_AGE": "Requiere edad/sesión",
+    "ERR_BOT": "Bloqueo anti-bot / cookies",
+    "ERR_NO_FFMPEG": "Falta FFmpeg para recortar/unir",
+    "ERR_BAD_LINK": "Enlace no disponible",
+}
+
+
+def clasificar_error_codigo(texto: str, por_defecto_codigo: str = "ERR_BAD_LINK") -> str:
+    t = (texto or "").lower()
+    if "403" in t or "forbidden" in t:
+        return "ERR_403"
+    if "ffmpeg" in t and ("not found" in t or "no such file" in t or "missing" in t):
+        return "ERR_NO_FFMPEG"
+    if any(k in t for k in ("sign in to confirm", "bot", "cookies", "login required")):
+        return "ERR_BOT"
+    if any(k in t for k in ("age-restricted", "age restricted", "confirm your age")):
+        return "ERR_AGE"
+    if any(k in t for k in ("timed out", "timeout", "read timed out")):
+        return "ERR_TIMEOUT"
+    if any(k in t for k in ("nodename nor servname", "temporary failure in name resolution", "network is unreachable", "failed to resolve")):
+        return "ERR_NO_NET"
+    return por_defecto_codigo
+
+
 def clasificar_error(texto: str, por_defecto: str) -> str:
     t = texto.lower()
     reglas = [

@@ -203,7 +203,7 @@ def detectar_idioma_sistema() -> str:
             return "es"
     except Exception:
         pass
-    loc = (locale.getdefaultlocale()[0] or "").lower()
+    loc = (locale.getlocale()[0] or "").lower()
     return "en" if loc.startswith("en") else "es"
 
 
@@ -216,3 +216,14 @@ def t(key: str, lang: str = "es", **kwargs: Any) -> str:
         except Exception:
             return template
     return template
+
+
+ERROR_CODE_TO_I18N: dict[str, str] = {
+    "ERR_403": "err_403",
+    "ERR_NO_NET": "err_no_net",
+    "ERR_TIMEOUT": "err_timeout",
+    "ERR_AGE": "err_age",
+    "ERR_BOT": "err_bot",
+    "ERR_NO_FFMPEG": "err_no_ffmpeg",
+    "ERR_BAD_LINK": "err_bad_link",
+}
