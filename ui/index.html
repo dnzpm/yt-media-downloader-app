@@ -436,30 +436,31 @@
     }
 
     function statusMeta(item) {
-      if (item.status === "error") return { label: item.error || "Error", dot: "red" };
+      const tr = (window.__YTD_I18N__ && window.__YTD_I18N__.t) || ((k) => k);
+      if (item.status === "error") return { label: item.error || tr("st_error"), dot: "red" };
       const map = {
-        consultando: { label: "Consultando…", dot: "gray" },
+        consultando: { label: tr("st_query"), dot: "gray" },
         listo: state.auto
-          ? { label: "Preparado", dot: "green" }
-          : { label: "Esperando", dot: "amber" },
-        descargando: { label: "Descargando", dot: "blue" },
-        pausado: { label: "Pausado", dot: "amber" },
-        descargado: { label: "Completo", dot: "green" },
-        duplicado: { label: "Duplicado", dot: "amber" },
-        cancelado: { label: "Cancelado", dot: "gray" },
+          ? { label: tr("st_ready"), dot: "green" }
+          : { label: tr("st_waiting"), dot: "amber" },
+        descargando: { label: tr("st_downloading"), dot: "blue" },
+        pausado: { label: tr("st_paused"), dot: "amber" },
+        descargado: { label: tr("st_done"), dot: "green" },
+        duplicado: { label: tr("st_dup"), dot: "amber" },
+        cancelado: { label: tr("st_canceled"), dot: "gray" },
       };
       return map[item.status] || { label: item.status, dot: "gray" };
     }
 
     function render() {
-      folderLabel.textContent = `Guardar en: ${state.folder}`;
+      folderLabel.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t("save_in", { folder: state.folder }) : `Guardar en: ${state.folder}`);
       folderLabel.title = state.folder;
 
       const inQueue = state.items.filter(it => it.status === "consultando" || it.status === "listo").length;
-      queueCount.textContent = `${inQueue} en cola`;
+      queueCount.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t("in_queue", { n: inQueue }) : `${inQueue} en cola`);
       if (btnKeepQueue) {
         const estado = state.keep_queue ? "<strong>ON</strong>" : "OFF";
-        btnKeepQueue.innerHTML = `Conservar la cola: ${estado}`;
+        btnKeepQueue.innerHTML = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(state.keep_queue ? "keep_on" : "keep_off") : `Conservar la cola: ${estado}`);
         btnKeepQueue.style.color = "var(--muted)";
       }
 
@@ -467,7 +468,7 @@
       document.getElementById("btnAdd").classList.toggle("auto", state.auto);
       const nSel = state.selected.size;
       actionBar.classList.toggle("show", nSel > 0);
-      actionCount.textContent = nSel === 1 ? "1 seleccionado" : nSel + " seleccionados";
+      actionCount.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(nSel === 1 ? "sel_one" : "sel_many", { n: nSel }) : (nSel === 1 ? "1 seleccionado" : nSel + " seleccionados"));
       btnDownload.disabled = state.busy;
 
       // Label dinamico: Pausar <-> Reanudar segun seleccion
@@ -476,7 +477,7 @@
       const hayPausado = selItems.some(x => x.status === "pausado");
       const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
       const puedePausarOReanudar = hayDescargando || hayPausado;
-      const labelPausa = todosPausados ? "Reanudar" : "Pausar";
+      const labelPausa = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(todosPausados ? "act_resume" : "act_pause") : (todosPausados ? "Reanudar" : "Pausar"));
       const actPausa = todosPausados ? "resume" : "pause";
       // Actionbar
       const btnActPause = document.getElementById("btnActPause");
@@ -501,7 +502,7 @@
       }
 
       if (!state.items.length) {
-        rowsEl.innerHTML = `<div class="empty"><div>No hay enlaces en la cola 🤔</div><div style="margin-top:4px;font-size:12px;">Pega la URL 📺 y dale a Agregar 🔍</div></div>`;
+        rowsEl.innerHTML = `<div class="empty"><div>${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("empty_title") : "No hay enlaces en la cola 🤔")}</div><div style="margin-top:4px;font-size:12px;">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("empty_sub") : "Pega la URL 📺 y dale a Agregar 🔍")}</div></div>`;
         return;
       }
 
@@ -523,10 +524,10 @@
         } else if (it.status === "listo") {
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
         } else if (it.status === "descargado") {
-          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">Listo ↗</span></div>`;
+          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("done_link") : "Listo ↗")}</span></div>`;
         }
 
-        if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">Descargar copia</button><button class="mini ghost" data-rm="${it.id}">Quitar</button></div>`;
+        if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("dup_copy") : "Descargar copia")}</button><button class="mini ghost" data-rm="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("dup_remove") : "Quitar")}</button></div>`;
         return `
           <div class="row ${sel}" data-id="${it.id}">
             <div class="title" title="${escapeHtml(it.title || it.url)}">${escapeHtml(it.title || it.url)}</div>
@@ -994,6 +995,7 @@ function openQualityPopover(itemId, anchorEl) {
       }
     };
 
+    window.render = render;
     render();
     const contextMenu = document.getElementById("contextMenu");
     let contextTargetId = null;
@@ -1272,104 +1274,117 @@ function openQualityPopover(itemId, anchorEl) {
 
 <script id="ytd-i18n-runtime">
 (() => {
-  const STRINGS = {
-    es: {
-      url_placeholder: "Pega un enlace, o deja vacío y pulsa Agregar…",
-      btn_clear_title: "Limpiar",
-      btn_add: "Agregar",
-      btn_auto_title: "Descarga automática",
-      btn_folder: "📁 Carpeta",
-      btn_keep_off: "Conservar la cola: OFF",
-      btn_keep_on: "Conservar la cola: ON",
-      btn_download_all: "Descargar todo",
-      act_download: "Descargar",
-      act_pause: "Pausar",
-      act_retry: "Reintentar",
-      act_copy: "Copiar enlace",
-      act_finder: "Mostrar en Finder",
-      act_remove: "Quitar de la lista"
-    },
-    en: {
-      url_placeholder: "Paste a link, or leave empty and click Add…",
-      btn_clear_title: "Clear",
-      btn_add: "Add",
-      btn_auto_title: "Auto download",
-      btn_folder: "📁 Folder",
-      btn_keep_off: "Keep queue: OFF",
-      btn_keep_on: "Keep queue: ON",
-      btn_download_all: "Download all",
-      act_download: "Download",
-      act_pause: "Pause",
-      act_retry: "Retry",
-      act_copy: "Copy link",
-      act_finder: "Reveal in Finder",
-      act_remove: "Remove from list"
-    }
-  };
+  const FALLBACK = {"es": {"hdr_title": "Título", "hdr_status": "Estado", "hdr_quality": "Calidad", "hdr_size": "Tamaño", "hdr_duration": "Duración", "hdr_progress": "Avance", "empty_title": "No hay enlaces en la cola 🤔", "empty_sub": "Pega la URL 📺 y dale a Agregar 🔍", "url_placeholder": "Pega un enlace, o deja vacío y pulsa Agregar…", "btn_clear_title": "Limpiar", "btn_add": "Agregar", "btn_auto": "Auto", "btn_auto_title": "Descarga automática", "btn_folder": "📁 Carpeta", "save_in": "Guardar en: {folder}", "in_queue": "{n} en cola", "keep_off": "Conservar la cola: OFF", "keep_on": "Conservar la cola: <strong>ON</strong>", "btn_download_all": "Descargar todo", "sel_one": "1 seleccionado", "sel_many": "{n} seleccionados", "st_query": "Consultando…", "st_ready": "Preparado", "st_waiting": "Esperando", "st_downloading": "Descargando", "st_paused": "Pausado", "st_done": "Completo", "st_dup": "Duplicado", "st_canceled": "Cancelado", "st_error": "Error", "done_link": "Listo ↗", "dup_copy": "Descargar copia", "dup_remove": "Quitar", "act_pause": "Pausar", "act_resume": "Reanudar", "act_download": "Descargar", "act_retry": "Reintentar", "act_copy": "Copiar enlace", "act_finder": "Mostrar en Finder", "act_remove": "Quitar de la lista", "act_cancel": "Cancelar", "act_delete": "Mover a Papelera", "clip_title": "Recortar ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Quitar", "clip_cancel": "Cancelar", "clip_save": "Recortar", "clip_hint": "Ingresa In y Out para calcular el recorte.", "clip_span": "Duración del recorte: {span}"}, "en": {"hdr_title": "Title", "hdr_status": "Status", "hdr_quality": "Quality", "hdr_size": "Size", "hdr_duration": "Duration", "hdr_progress": "Progress", "empty_title": "No links in the queue 🤔", "empty_sub": "Paste the URL 📺 and click Add 🔍", "url_placeholder": "Paste a link, or leave empty and click Add…", "btn_clear_title": "Clear", "btn_add": "Add", "btn_auto": "Auto", "btn_auto_title": "Auto download", "btn_folder": "📁 Folder", "save_in": "Save to: {folder}", "in_queue": "{n} in queue", "keep_off": "Keep queue: OFF", "keep_on": "Keep queue: <strong>ON</strong>", "btn_download_all": "Download all", "sel_one": "1 selected", "sel_many": "{n} selected", "st_query": "Checking…", "st_ready": "Ready", "st_waiting": "Waiting", "st_downloading": "Downloading", "st_paused": "Paused", "st_done": "Done", "st_dup": "Duplicate", "st_canceled": "Cancelled", "st_error": "Error", "done_link": "Done ↗", "dup_copy": "Download copy", "dup_remove": "Remove", "act_pause": "Pause", "act_resume": "Resume", "act_download": "Download", "act_retry": "Retry", "act_copy": "Copy link", "act_finder": "Reveal in Finder", "act_remove": "Remove from list", "act_cancel": "Cancel", "act_delete": "Move to Trash", "clip_title": "Trim ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Clear", "clip_cancel": "Cancel", "clip_save": "Trim", "clip_hint": "Enter In and Out to calculate the clip.", "clip_span": "Clip duration: {span}"}};
+  let CATALOG = FALLBACK;
 
-  function applyLang(lang) {
+  function normLang(lang) {
     const raw = lang || window.__YTD_LANG__ || document.documentElement.lang || "es";
-    const code = String(raw).toLowerCase().startsWith("en") ? "en" : "es";
-    const t = STRINGS[code];
+    return String(raw).toLowerCase().startsWith("en") ? "en" : "es";
+  }
+
+  async function loadLocales() {
+    try {
+      const [esRes, enRes] = await Promise.all([
+        fetch("../locales/es.json"),
+        fetch("../locales/en.json")
+      ]);
+      if (esRes.ok && enRes.ok) {
+        const [esJson, enJson] = await Promise.all([esRes.json(), enRes.json()]);
+        CATALOG = {
+          es: { ...FALLBACK.es, ...esJson },
+          en: { ...FALLBACK.en, ...enJson }
+        };
+      }
+    } catch (_) {}
+  }
+
+  function t(key, vars = {}) {
+    const code = normLang();
+    let val = (CATALOG[code] && CATALOG[code][key]) ?? (FALLBACK[code] && FALLBACK[code][key]) ?? FALLBACK.es[key] ?? key;
+    if (typeof val === "string") {
+      for (const [k, v] of Object.entries(vars)) {
+        val = val.replaceAll(`{${k}}`, String(v));
+      }
+    }
+    return val;
+  }
+
+  function apply(lang) {
+    const code = normLang(lang);
     window.__YTD_LANG__ = code;
     document.documentElement.lang = code;
 
+    const headers = document.querySelectorAll(".headers > div");
+    const hdrKeys = ["hdr_title", "hdr_status", "hdr_quality", "hdr_size", "hdr_duration", "hdr_progress"];
+    hdrKeys.forEach((k, i) => { if (headers[i]) headers[i].textContent = t(k); });
+
     const urlInput = document.getElementById("urlInput");
-    if (urlInput) urlInput.placeholder = t.url_placeholder;
+    if (urlInput) urlInput.placeholder = t("url_placeholder");
 
     const btnClear = document.getElementById("btnClear");
     if (btnClear) {
-      btnClear.title = t.btn_clear_title;
-      btnClear.setAttribute("aria-label", t.btn_clear_title);
+      btnClear.title = t("btn_clear_title");
+      btnClear.setAttribute("aria-label", t("btn_clear_title"));
     }
 
     const btnAdd = document.getElementById("btnAdd");
-    if (btnAdd) btnAdd.textContent = t.btn_add;
+    if (btnAdd) btnAdd.textContent = t("btn_add");
 
     const btnAuto = document.getElementById("btnAuto");
-    if (btnAuto) btnAuto.title = t.btn_auto_title;
-
-    const btnFolder = document.getElementById("btnFolder");
-    if (btnFolder) btnFolder.textContent = t.btn_folder;
-
-    const btnKeep = document.getElementById("btnKeepQueue");
-    if (btnKeep) {
-      const isOn = /ON/i.test(btnKeep.textContent || "");
-      btnKeep.textContent = isOn ? t.btn_keep_on : t.btn_keep_off;
+    if (btnAuto) {
+      btnAuto.title = t("btn_auto_title");
+      const grp = btnAuto.querySelector(".ytd-auto-group");
+      if (grp && grp.firstChild && grp.firstChild.nodeType === 3) {
+        grp.firstChild.nodeValue = t("btn_auto");
+      }
     }
 
+    const btnFolder = document.getElementById("btnFolder");
+    if (btnFolder) btnFolder.textContent = t("btn_folder");
+
     const btnDl = document.getElementById("btnDownload");
-    if (btnDl) btnDl.textContent = t.btn_download_all;
+    if (btnDl) btnDl.textContent = t("btn_download_all");
 
     const mapAct = {
-      download: t.act_download,
-      pause: t.act_pause,
-      retry: t.act_retry,
-      copy: t.act_copy,
-      finder: t.act_finder,
-      remove: t.act_remove
+      download: t("act_download"),
+      pause: t("act_pause"),
+      resume: t("act_resume"),
+      retry: t("act_retry"),
+      copy: t("act_copy"),
+      finder: t("act_finder"),
+      remove: t("act_remove"),
+      cancel: t("act_cancel"),
+      delete: t("act_delete")
     };
     document.querySelectorAll("[data-act]").forEach((el) => {
       const act = el.getAttribute("data-act");
       if (act && mapAct[act]) el.textContent = mapAct[act];
     });
+
+    if (typeof window.render === "function") window.render();
   }
+
+  window.__YTD_I18N__ = { lang: normLang, t, apply };
 
   async function syncFromApi() {
     try {
       const api = window.pywebview && window.pywebview.api;
       if (api && typeof api.get_state === "function") {
         const st = await api.get_state();
-        if (st && st.lang) applyLang(st.lang);
+        if (st && st.lang) apply(st.lang);
       }
     } catch (_) {}
   }
 
-  window.addEventListener("ytd:lang", (ev) => applyLang(ev && ev.detail && ev.detail.lang));
-  window.addEventListener("DOMContentLoaded", () => applyLang(window.__YTD_LANG__));
-  window.addEventListener("pywebviewready", () => {
-    applyLang(window.__YTD_LANG__);
-    syncFromApi();
+  window.addEventListener("ytd:lang", (ev) => apply(ev?.detail?.lang));
+  window.addEventListener("DOMContentLoaded", async () => {
+    await loadLocales();
+    apply();
+  });
+  window.addEventListener("pywebviewready", async () => {
+    await loadLocales();
+    apply();
+    await syncFromApi();
   });
 })();
 </script>
