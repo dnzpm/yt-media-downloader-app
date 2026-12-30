@@ -353,6 +353,7 @@ class BridgeAPI:
         self._keep_queue: bool = _cargar_keep_queue_config()
         self._busy: bool = False
         self._items: list[dict[str, Any]] = _cargar_cola_config()
+        self._priority_ids: list[str] = []
         self._processes: dict[str, Any] = {}
         self._clip_canceling: set[str] = set()
         self._clip_requeue: set[str] = set()
@@ -854,6 +855,44 @@ class BridgeAPI:
             return {"ok": bool(trashed_ids), "partial": bool(trashed_ids), "message": msg}
         return {"ok": True}
 
+    def _prioritize_ids(self, item_ids: list[str] | None) -> None:
+        if not item_ids:
+            return
+        seen = set(item_ids)
+        self._priority_ids = [x for x in item_ids if x] + [
+            x for x in self._priority_ids if x not in seen
+        ]
+
+    def start_items(self, item_ids: list[str]) -> dict[str, Any]:
+        """Reencola y prioriza solo los item_ids seleccionados antes de lanzar la cola."""
+        target_order = [x for x in (item_ids or []) if x]
+        if not target_order:
+            return self.start_queue(force=True)
+        target = set(target_order)
+        with self._lock:
+            if not tiene_ytdlp():
+                return {
+                    "ok": False,
+                    "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte.",
+                }
+            requeued = False
+            for it in self._items:
+                if it["id"] in target and it.get("status") in ("pausado", "cancelado", "error"):
+                    st = it.get("status")
+                    nuevo_frac = it.get("frac", 0.0) if st == "pausado" else 0.0
+                    it.update(status="listo", frac=nuevo_frac, eta=None, error="")
+                    self._paused_ids.discard(it["id"])
+                    self._clip_canceling.discard(it["id"])
+                    requeued = True
+            self._prioritize_ids(target_order)
+            if requeued:
+                self._sync_state()
+            self._force_queue = True
+            already_running = self._dl_active
+        if not already_running:
+            threading.Thread(target=self._run_next, daemon=True).start()
+        return {"ok": True}
+
     def start_queue(self, force: bool = True) -> dict[str, Any]:
         """Lanza _run_next. force=True (default) = viene de "Descargar todo" o
         "Descargar" item → siempre descarga. force=False (add_url con Auto ON/OFF)
@@ -898,7 +937,19 @@ class BridgeAPI:
     def _run_next_loop(self) -> None:
         while True:
             with self._lock:
-                nxt = next((x for x in self._items if x["status"] == "listo"), None)
+                nxt = None
+                if getattr(self, "_priority_ids", None):
+                    by_id = {x["id"]: x for x in self._items}
+                    remaining_prio = []
+                    for pid in self._priority_ids:
+                        cand = by_id.get(pid)
+                        if cand and cand.get("status") == "listo" and nxt is None:
+                            nxt = cand
+                        elif cand and cand.get("status") in ("listo", "pausado", "descargando", "procesando"):
+                            remaining_prio.append(pid)
+                    self._priority_ids = remaining_prio
+                if nxt is None:
+                    nxt = next((x for x in self._items if x["status"] == "listo"), None)
                 if not nxt:
                     return   # flags los limpia el finally de _run_next
                 # [FIX A.7] Si auto OFF y no hay force → termina la actual, no inicia siguiente
