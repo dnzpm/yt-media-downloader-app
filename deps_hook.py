@@ -8,6 +8,7 @@ import threading
 from typing import Any, Callable
 
 import core
+from i18n import t as _tr
 from deps_manager import (
     comprobar_actualizacion_ytdlp,
     debe_forzar_revision_por_fallos,
@@ -16,6 +17,15 @@ from deps_manager import (
     obtener_estado_dependencias,
     restaurar_respaldo_ytdlp,
 )
+
+def _idioma_actual() -> str:
+    """Idioma activo: config.lang si esta, sino deteccion del sistema."""
+    try:
+        from app import _idioma_efectivo
+        return _idioma_efectivo()
+    except Exception:
+        return "es"
+
 
 ConfirmFn = Callable[[str, str, list[str]], str]
 NotifyFn = Callable[[str, str], None]
@@ -29,6 +39,7 @@ def check_and_prompt_deps(
 ) -> None:
     def _worker() -> None:
         try:
+            lang = _idioma_actual()
             ffmpeg_bin = core.resolver_binario("ffmpeg")
             # [2.1] Ya no se pasa fallback_actual (esa constante se eliminó de core.py).
             ytdlp_bin = core.resolver_binario("yt-dlp")
@@ -43,14 +54,11 @@ def check_and_prompt_deps(
 
             if faltantes:
                 elegido = confirm_fn(
-                    "Dependencias faltantes",
-                    "Para funcionar, YT-DOWNLOADER necesita descargar:\n\n  • "
-                    + "\n  • ".join(faltantes)
-                    + "\n\n¿Autorizas la descarga ahora? Se instalarán en "
-                    "~/Library/Application Support/YT-DOWNLOADER/bin/",
-                    ["Cancelar", "Descargar"],
+                    _tr("deps_missing_title", lang=lang),
+                    _tr("deps_missing_body", lang=lang, items="\n  • ".join(faltantes)),
+                    [_tr("btn_cancel", lang=lang), _tr("btn_download", lang=lang)],
                 )
-                if elegido != "Descargar":
+                if elegido != _tr("btn_download", lang=lang):
                     return
 
                 if status.needs_ytdlp:
@@ -103,14 +111,15 @@ def check_and_prompt_deps(
 def install_ffmpeg_on_demand(api: Any, confirm_fn: ConfirmFn, notify_fn: NotifyFn) -> None:
     def _worker() -> None:
         try:
+            lang = _idioma_actual()
             if core.resolver_binario("ffmpeg"):
                 return
             elegido = confirm_fn(
-                "Complemento FFmpeg necesario",
-                "Unir pistas, recortar clips o convertir a MP3 requiere FFmpeg (~100 MB). ¿Deseas descargarlo en tu carpeta de soporte?",
-                ["Cancelar", "Descargar"],
+                _tr("ffmpeg_need_title", lang=lang),
+                _tr("ffmpeg_need_body", lang=lang),
+                [_tr("btn_cancel", lang=lang), _tr("btn_download", lang=lang)],
             )
-            if elegido == "Descargar":
+            if elegido == _tr("btn_download", lang=lang):
                 ok, msg = instalar_ffmpeg()
                 core.refrescar_binarios()
                 with api._lock:
