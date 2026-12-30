@@ -38,7 +38,30 @@ GITHUB_USER_URL = "https://github.com/dnzpm"
 REPO_URL = "https://github.com/dnzpm/yt-downloader-app"
 APP_VERSION = "1.0.1"
 
-LEGAL_TEXT = "YT-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente en tu equipo. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally on your computer. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
+LEGAL_TEXT = "YT-MEDIA-DOWNLOADER\nInterfaz gráfica independiente para la gestión y descarga de contenido multimedia.\n\n1. Naturaleza de la Herramienta\nYT-MEDIA-DOWNLOADER es una interfaz gráfica de escritorio (wrapper) que actúa únicamente como puente visual hacia herramientas de línea de comandos instaladas localmente en tu equipo. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.\n\n2. Cumplimiento Legal por País y Uso Bajo Propio Riesgo\nLas leyes sobre propiedad intelectual, derechos de autor, copia privada y medidas técnicas de protección varían según cada país o territorio. Es obligación exclusiva del usuario conocer y respetar la legislación vigente en su jurisdicción antes de descargar, convertir o almacenar cualquier archivo, limitando su uso a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.\nEste software se entrega \"TAL CUAL\" (\"AS IS\") y \"SEGÚN DISPONIBILIDAD\", sin garantías de ningún tipo. El usuario final asume total y exclusiva responsabilidad por:\n- Contenido y plataformas: Cualquier infracción a derechos de autor, propiedad intelectual o incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).\n- Estabilidad y funcionamiento en su equipo: Cualquier fallo, bloqueo (\"cuelgue\"), cierre inesperado, alto consumo de CPU/RAM, temperatura, pérdida de datos o saturación de almacenamiento ocurrida en su sistema operativo antes, durante o después de ejecutar la aplicación.\n\n3. Créditos y Licencias de Terceros\nEste proyecto funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Motor de extracción multimedia. Código fuente bajo licencia Unlicense (dominio público). Los ejecutables compilados (yt-dlp_macos) integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en THIRD_PARTY_LICENSES.txt del repositorio oficial.\n- FFmpeg (ffmpeg.org): Utiliza bibliotecas y binarios de FFmpeg (marca registrada de Fabrice Bellard) bajo licencias LGPLv2.1+ y/o GPLv3+ según la compilación (ver github.com/yt-dlp/FFmpeg-Builds), donde se encuentra disponible su código fuente completo.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–presente Roman Sirokov. Licencia BSD de 3 cláusulas.\n- Python (python.org): Desarrollado por la Python Software Foundation bajo licencia PSF.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Empaquetado bajo licencia GPLv2+ con excepción de bootloader.\n\n4. Marcas Registradas\n\"FFmpeg\" es una marca registrada de Fabrice Bellard. \"macOS\" es una marca registrada de Apple Inc. \"YouTube\" y demás plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos.\n\n========================\n\nYT-MEDIA-DOWNLOADER\nIndependent graphical user interface for managing and downloading multimedia content.\n\n1. Nature of the Tool\nYT-MEDIA-DOWNLOADER is a desktop graphical wrapper that acts solely as a visual bridge to command-line tools installed locally on your computer. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.\n\n2. Local Legal Compliance and Use at Your Own Risk\nLaws regarding intellectual property, copyright, private copying, and technological protection measures vary by country or territory. It is the sole responsibility of the user to know and comply with the laws in force in their jurisdiction before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.\nThis software is provided \"AS IS\" and \"AS AVAILABLE\", without warranties of any kind. The end user assumes full and exclusive responsibility for:\n- Content and platforms: Any copyright or intellectual property infringement, or violation of third-party platform Terms of Service (including, without limitation, YouTube).\n- System stability and device performance: Any malfunction, freeze, crash, unexpected shutdown, high CPU/RAM usage, overheating, data loss, or storage saturation occurring on their operating system before, during, or after running the application.\n\n3. Third-Party Credits and Licenses\nThis project is made possible by the developers and open-source communities behind the following software:\n- yt-dlp (github.com/yt-dlp/yt-dlp): Multimedia extraction engine. Source code licensed under the Unlicense (public domain). Compiled binaries (yt-dlp_macos) bundle third-party libraries under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses, detailed in THIRD_PARTY_LICENSES.txt in the official repository.\n- FFmpeg (ffmpeg.org): Uses libraries and binaries from the FFmpeg project (a trademark of Fabrice Bellard) under LGPLv2.1+ and/or GPLv3+ licenses depending on the build (see github.com/yt-dlp/FFmpeg-Builds), where the complete source code is available.\n- pywebview (github.com/r0x0r/pywebview): Copyright © 2014–present Roman Sirokov. Licensed under the 3-Clause BSD License.\n- Python (python.org): Developed by the Python Software Foundation under the PSF License.\n- PyInstaller (github.com/pyinstaller/pyinstaller): Bundled under GPLv2+ with a bootloader exception.\n\n4. Trademarks\n\"FFmpeg\" is a trademark of Fabrice Bellard. \"macOS\" is a trademark of Apple Inc. \"YouTube\" and other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes."
+
+def detectar_idioma_sistema() -> str:
+    """Detecta idioma del sistema: 'es_AR' -> 'es', 'en_US' -> 'en'. Fallback: 'es'."""
+    import locale
+    try:
+        loc = locale.getdefaultlocale()[0] or "es"
+        lang = loc.split("_")[0].lower()
+        return lang if lang in ("es", "en") else "es"
+    except Exception:
+        return "es"
+
+
+def _idioma_efectivo() -> str:
+    """Idioma activo: config.lang si esta, sino deteccion del sistema."""
+    try:
+        cfg = _leer_config()
+        lang = str(cfg.get("lang") or "").strip().lower()
+        if lang in ("es", "en"):
+            return lang
+    except Exception:
+        pass
+    return detectar_idioma_sistema()
+
 
 def _leer_config() -> dict[str, Any]:
     try:
@@ -264,6 +287,23 @@ def _alerta_nativa(
                     text_view.setString_(mensaje or "")
                     scroll_view.setDocumentView_(text_view)
                     alert.setAccessoryView_(scroll_view)
+                    try:
+                        from AppKit import NSPoint, NSRange
+                        lm = text_view.layoutManager()
+                        if lm is not None:
+                            lm.ensureLayoutForTextContainer_(tc)
+                            used = lm.usedRectForTextContainer_(tc)
+                            text_view.setFrameSize_(NSMakeSize(ancho - 40, max(alto_scroll, used.size.height + 16)))
+                        text_view.setSelectedRange_(NSRange(0, 0))
+                        text_view.scrollRangeToVisible_(NSRange(0, 0))
+                        clip = scroll_view.contentView()
+                        doc_h = text_view.frame().size.height
+                        clip_h = clip.bounds().size.height
+                        y_top = max(0.0, doc_h - clip_h) if not text_view.isFlipped() else 0.0
+                        clip.scrollToPoint_(NSPoint(0.0, y_top))
+                        scroll_view.reflectScrolledClipView_(clip)
+                    except Exception:
+                        pass
                 else:
                     alert.setInformativeText_(mensaje or "")
 
@@ -271,8 +311,13 @@ def _alerta_nativa(
                     alert.setIcon_(NSImage.alloc().initWithSize_(NSMakeSize(1, 1)))
                 # Si icono=True: dejar default (app icon, top-center en Sequoia)
 
+                _es_legal = ("legal" in (titulo or "").lower() or "licenc" in (titulo or "").lower())
+                _lang = str(_leer_config().get("lang") or detectar_idioma_sistema() or "es").lower()
                 for b in botones:
-                    alert.addButtonWithTitle_(b)
+                    _lbl = b
+                    if _es_legal and str(b).strip().lower() == "cerrar":
+                        _lbl = "I Agree" if _lang.startswith("en") else "De acuerdo"
+                    alert.addButtonWithTitle_(_lbl)
 
                 buttons = alert.buttons()
                 if 0 <= default_idx < buttons.count():
@@ -280,7 +325,52 @@ def _alerta_nativa(
                 if cancel_idx is not None and cancel_idx != default_idx and 0 <= cancel_idx < buttons.count():
                     buttons.objectAtIndex_(cancel_idx).setKeyEquivalent_("\x1b")
 
+                try:
+                    alert.layout()
+                    if scroll and "text_view" in locals() and "scroll_view" in locals():
+                        from AppKit import NSPoint, NSRange
+                        text_view.scrollRangeToVisible_(NSRange(0, 0))
+                        clip = scroll_view.contentView()
+                        doc_h = text_view.frame().size.height
+                        clip_h = clip.bounds().size.height
+                        y_top = max(0.0, doc_h - clip_h) if not text_view.isFlipped() else 0.0
+                        clip.scrollToPoint_(NSPoint(0.0, y_top))
+                        scroll_view.reflectScrolledClipView_(clip)
+                except Exception:
+                    pass
                 NSApp().activateIgnoringOtherApps_(True)
+                                # _YTD_LEGAL_TOP_AFTER_MODAL
+                try:
+                    if scroll and "text_view" in locals() and "scroll_view" in locals():
+                        from Foundation import NSMakePoint, NSTimer
+                        from PyObjCTools import AppHelper
+
+                        def _go_top_now():
+                            try:
+                                text_view.scrollToBeginningOfDocument_(None)
+                                clip = scroll_view.contentView()
+                                doc = scroll_view.documentView()
+                                if doc is not None and clip is not None:
+                                    y = 0.0 if doc.isFlipped() else max(0.0, doc.frame().size.height - clip.bounds().size.height)
+                                    clip.scrollToPoint_(NSMakePoint(0.0, y))
+                                    scroll_view.reflectScrolledClipView_(clip)
+                            except Exception:
+                                pass
+
+                        AppHelper.callAfter(_go_top_now)
+                        # Un segundo empujón breve por si AppKit ajusta el accessoryView al abrir
+                        try:
+                            from AppKit import NSRunLoop, NSDefaultRunLoopMode, NSModalPanelRunLoopMode
+                            def _timer_cb(_t):
+                                _go_top_now()
+                            t = NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.08, False, _timer_cb)
+                            rl = NSRunLoop.currentRunLoop()
+                            rl.addTimer_forMode_(t, NSModalPanelRunLoopMode)
+                            rl.addTimer_forMode_(t, NSDefaultRunLoopMode)
+                        except Exception:
+                            pass
+                except Exception:
+                    pass
                 resp = int(alert.runModal())
                 idx = resp - 1000
                 if 0 <= idx < len(botones):
@@ -331,12 +421,12 @@ def _alerta_cola_simple(titulo: str, mensaje: str, botones: list[str]) -> str:
 class BridgeAPI:
     def open_about(self) -> dict[str, Any]:
         texto = (
-            f"YT-DOWNLOADER (v{APP_VERSION} — macOS)\n"
+            f"YT-MEDIA-DOWNLOADER (v{APP_VERSION} — macOS)\n"
             "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
             f"Autor: {GITHUB_USER_URL}\n"
             "Complementos gestionados en ~/Library/Application Support/YT-DOWNLOADER/bin/"
         )
-        threading.Thread(target=_mostrar_dialogo_macos, args=("Acerca de YT-DOWNLOADER", texto, REPO_URL), daemon=True).start()
+        threading.Thread(target=_mostrar_dialogo_macos, args=("Acerca de YT-MEDIA-DOWNLOADER", texto, REPO_URL), daemon=True).start()
         return {"ok": True}
 
     def open_legal(self) -> dict[str, Any]:
@@ -1098,9 +1188,16 @@ def _conectar_menu_about_macos() -> None:
                 title = (item.title() or "").strip().lower()
                 if (
                     "orderfrontstandardaboutpanel" in action_name
-                    or title in ("about", "about yt-downloader", "acerca de", "acerca de yt-downloader")
+                    or title in (
+                        "about",
+                        "about yt-downloader",
+                        "about yt-media-downloader",
+                        "acerca de",
+                        "acerca de yt-downloader",
+                        "acerca de yt-media-downloader",
+                    )
                 ):
-                    item.setTitle_("About YT-DOWNLOADER")
+                    item.setTitle_("About YT-MEDIA-DOWNLOADER")
                     item.setTarget_(target)
                     item.setAction_("showAbout:")
                     return True
@@ -1114,9 +1211,372 @@ def _conectar_menu_about_macos() -> None:
         app_menu = main_menu.itemAtIndex_(0).submenu()
         if app_menu and app_menu.numberOfItems() > 0:
             about_item = app_menu.itemAtIndex_(0)
-            about_item.setTitle_("About YT-DOWNLOADER")
+            about_item.setTitle_("About YT-MEDIA-DOWNLOADER")
             about_item.setTarget_(target)
             about_item.setAction_("showAbout:")
+    except Exception:
+        pass
+
+
+def _instalar_reopen_dock_macos(window) -> None:
+    try:
+        import objc
+        from AppKit import NSApp
+        from Foundation import NSNotificationCenter
+
+        if globals().get("_YTD_DOCK_REOPEN_INSTALLED"):
+            return
+
+        def _mostrar_ventana_principal():
+            try:
+                ns_app = NSApp()
+                if window is not None:
+                    for fn_name in ("show", "restore"):
+                        if hasattr(window, fn_name):
+                            try:
+                                getattr(window, fn_name)()
+                            except Exception:
+                                pass
+                for w in (ns_app.windows() or []):
+                    try:
+                        if w.isMiniaturized():
+                            w.deminiaturize_(None)
+                        w.makeKeyAndOrderFront_(None)
+                    except Exception:
+                        pass
+                ns_app.activateIgnoringOtherApps_(True)
+            except Exception:
+                pass
+
+        ns_app = NSApp()
+        orig_delegate = ns_app.delegate()
+
+        if orig_delegate is None:
+            class _YTDAppDelegate(objc.lookUpClass("NSObject")):
+                def applicationShouldHandleReopen_hasVisibleWindows_(self, sender, flag):
+                    _mostrar_ventana_principal()
+                    return True
+            delegate = _YTDAppDelegate.alloc().init()
+            globals()["_YTD_APP_DELEGATE"] = delegate
+            ns_app.setDelegate_(delegate)
+        else:
+            cls = type(orig_delegate)
+            orig_imp = getattr(orig_delegate, "applicationShouldHandleReopen_hasVisibleWindows_", None)
+            def applicationShouldHandleReopen_hasVisibleWindows_(self, sender, flag):
+                _mostrar_ventana_principal()
+                if callable(orig_imp):
+                    try:
+                        return orig_imp(sender, flag)
+                    except Exception:
+                        pass
+                return True
+            try:
+                objc.classAddMethod(
+                    cls,
+                    b"applicationShouldHandleReopen:hasVisibleWindows:",
+                    applicationShouldHandleReopen_hasVisibleWindows_,
+                )
+            except Exception:
+                pass
+
+        class _DockObserver(objc.lookUpClass("NSObject")):
+            def onDidBecomeActive_(self, notif):
+                try:
+                    app = NSApp()
+                    vis = [w for w in (app.windows() or []) if w.isVisible()]
+                    if not vis:
+                        _mostrar_ventana_principal()
+                except Exception:
+                    pass
+
+        obs = _DockObserver.alloc().init()
+        globals()["_YTD_DOCK_OBSERVER"] = obs
+        NSNotificationCenter.defaultCenter().addObserver_selector_name_object_(
+            obs,
+            b"onDidBecomeActive:",
+            "NSApplicationDidBecomeActiveNotification",
+            None,
+        )
+        globals()["_YTD_DOCK_REOPEN_INSTALLED"] = True
+    except Exception:
+        pass
+
+def _configurar_menu_bar_macos(api, window) -> None:
+    try:
+        import json
+        import subprocess
+        import threading
+        from pathlib import Path
+        import objc
+        from AppKit import NSAlert, NSApp, NSMenu, NSMenuItem, NSWorkspace
+        from Foundation import NSURL
+
+        ns_app = NSApp()
+        if ns_app is None:
+            return
+        main_menu = ns_app.mainMenu()
+        if main_menu is None:
+            return
+
+        if globals().get("_YTD_MENU_BAR_INSTALLED"):
+            return
+
+        REPO_BASE = "https://github.com/dnzpm/yt-downloader-app"
+        README_URL = f"{REPO_BASE}/blob/main/README.txt"
+        ISSUES_URL = f"{REPO_BASE}/issues"
+
+        def _lang_actual() -> str:
+            cfg_path = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "config.json"
+            try:
+                if cfg_path.exists():
+                    data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                    lang = str(data.get("lang") or "").strip().lower()
+                    if lang in ("es", "en"):
+                        return lang
+            except Exception:
+                pass
+            return "es"
+
+        def _guardar_lang(lang: str) -> None:
+            cfg_path = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "config.json"
+            cfg_path.parent.mkdir(parents=True, exist_ok=True)
+            data: dict = {}
+            try:
+                if cfg_path.exists():
+                    data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+            data["lang"] = lang
+            cfg_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        def _abrir_url_externa(url: str) -> None:
+            ns_url = NSURL.URLWithString_(url)
+            if ns_url is not None:
+                NSWorkspace.sharedWorkspace().openURL_(ns_url)
+            else:
+                subprocess.run(["open", url], check=False)
+
+        def _reiniciar_app() -> None:
+            import os, sys, subprocess
+            try:
+                if getattr(sys, "frozen", False):
+                    exe = Path(sys.executable).resolve()
+                    # Si está dentro de Contents/MacOS/..., relanzar el .app
+                    parts = exe.parts
+                    if "Contents" in parts:
+                        idx = parts.index("Contents")
+                        app_bundle = Path(*parts[:idx])
+                        if app_bundle.suffix == ".app":
+                            subprocess.Popen(["open", "-n", str(app_bundle)])
+                            os._exit(0)
+                subprocess.Popen([sys.executable, *sys.argv])
+                os._exit(0)
+            except Exception:
+                pass
+
+        def _alerta_reinicio(lang: str) -> None:
+            alert = NSAlert.alloc().init()
+            if lang == "en":
+                alert.setMessageText_("Language changed")
+                alert.setInformativeText_("Restart the app now to apply the new language?")
+                alert.addButtonWithTitle_("Restart")
+                alert.addButtonWithTitle_("Cancel")
+            else:
+                alert.setMessageText_("Idioma cambiado")
+                alert.setInformativeText_("¿Reiniciar la app ahora para aplicar el idioma?")
+                alert.addButtonWithTitle_("Aceptar")
+                alert.addButtonWithTitle_("Cancelar")
+            resp = alert.runModal()
+            if resp == 1000:  # NSAlertFirstButtonReturn
+                _reiniciar_app()
+
+        lang = _lang_actual()
+        is_en = lang == "en"
+
+        def _lbl(es: str, en: str) -> str:
+            return en if is_en else es
+
+        class _MenuController(objc.lookUpClass("NSObject")):
+            @objc.IBAction
+            def focusInput_(self, sender) -> None:
+                js = "setTimeout(() => { const el = document.getElementById('urlInput'); if (el) { el.focus(); if (el.select) el.select(); } }, 10);"
+                def _run_js():
+                    try:
+                        if window is not None and hasattr(window, "evaluate_js"):
+                            window.evaluate_js(js)
+                    except Exception:
+                        pass
+                threading.Thread(target=_run_js, daemon=True).start()
+
+            @objc.IBAction
+            def pasteAndAdd_(self, sender) -> None:
+                def _run_paste():
+                    text = ""
+                    try:
+                        from AppKit import NSPasteboard, NSPasteboardTypeString
+                        pb = NSPasteboard.generalPasteboard()
+                        val = pb.stringForType_(NSPasteboardTypeString)
+                        if val:
+                            text = str(val).strip()
+                    except Exception:
+                        text = ""
+                    if window is not None and hasattr(window, "evaluate_js"):
+                        import json
+                        safe_text = json.dumps(text)
+                        js = (
+                            "setTimeout(async () => {"
+                            "  const el = document.getElementById('urlInput');"
+                            "  const prev = el ? el.value : '';"
+                            f"  const val = {safe_text};"
+                            "  if (!val) { if (typeof handleAdd === 'function') handleAdd(); return; }"
+                            "  if (typeof callApi === 'function') {"
+                            "    const res = await callApi('add_url', val);"
+                            "    if (res && res.ok && !res.cancelled) {"
+                            "      if (el) { el.value = ''; el.dispatchEvent(new Event('input', {bubbles:true})); }"
+                            "    } else {"
+                            "      if (el) { el.value = prev; el.dispatchEvent(new Event('input', {bubbles:true})); }"
+                            "      if (res && res.message) alert(res.message);"
+                            "    }"
+                            "    return;"
+                            "  }"
+                            "  if (el) { el.value = val; el.dispatchEvent(new Event('input', {bubbles:true})); }"
+                            "  if (typeof handleAdd === 'function') handleAdd();"
+                            "}, 10);"
+                        )
+                        try:
+                            window.evaluate_js(js)
+                            return
+                        except Exception:
+                            pass
+                    if hasattr(api, "add_url"):
+                        api.add_url(text)
+                threading.Thread(target=_run_paste, daemon=True).start()
+
+            @objc.IBAction
+            def chooseFolder_(self, sender) -> None:
+                if hasattr(api, "choose_folder"):
+                    threading.Thread(target=api.choose_folder, daemon=True).start()
+
+            @objc.IBAction
+            def downloadAll_(self, sender) -> None:
+                if hasattr(api, "start_queue"):
+                    threading.Thread(target=api.start_queue, daemon=True).start()
+
+            @objc.IBAction
+            def closeWindow_(self, sender) -> None:
+                try:
+                    from AppKit import NSApp
+                    ns_app = NSApp()
+                    if window is not None and hasattr(window, "hide"):
+                        window.hide()
+                    for w in (ns_app.windows() or []):
+                        try:
+                            if w.isVisible():
+                                w.orderOut_(None)
+                        except Exception:
+                            pass
+                except Exception:
+                    pass
+
+            @objc.IBAction
+            def setLangEs_(self, sender) -> None:
+                _guardar_lang("es")
+                _alerta_reinicio("es")
+
+            @objc.IBAction
+            def setLangEn_(self, sender) -> None:
+                _guardar_lang("en")
+                _alerta_reinicio("en")
+
+            @objc.IBAction
+            def openReadme_(self, sender) -> None:
+                _abrir_url_externa(README_URL)
+
+            @objc.IBAction
+            def openIssues_(self, sender) -> None:
+                _abrir_url_externa(ISSUES_URL)
+
+            @objc.IBAction
+            def openRepo_(self, sender) -> None:
+                _abrir_url_externa(REPO_BASE)
+
+            @objc.IBAction
+            def openLegal_(self, sender) -> None:
+                if hasattr(api, "open_legal"):
+                    threading.Thread(target=api.open_legal, daemon=True).start()
+
+            @objc.IBAction
+            def openAbout_(self, sender) -> None:
+                _abrir_ventana_about_macos()
+
+        ctrl = _MenuController.alloc().init()
+        globals()["_YTD_MENU_CONTROLLER"] = ctrl
+
+        def _add_item(menu, title: str, action: str | None, key: str = "", mask: int | None = None, target=ctrl):
+            item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title, action, key)
+            if mask is not None:
+                item.setKeyEquivalentModifierMask_(mask)
+            if action is not None and target is not None:
+                item.setTarget_(target)
+            menu.addItem_(item)
+            return item
+
+        archivo_root = NSMenuItem.alloc().init()
+        archivo_menu = NSMenu.alloc().initWithTitle_(_lbl("Archivo", "File"))
+        archivo_root.setSubmenu_(archivo_menu)
+        main_menu.addItem_(archivo_root)
+
+        _add_item(archivo_menu, _lbl("Pegar enlace", "Paste link"), "pasteAndAdd:", "V")
+        _add_item(archivo_menu, _lbl("Elegir carpeta de destino…", "Choose destination folder…"), "chooseFolder:", "D")
+        archivo_menu.addItem_(NSMenuItem.separatorItem())
+        _add_item(archivo_menu, _lbl("Descargar todo", "Download all"), "downloadAll:", "d")
+        archivo_menu.addItem_(NSMenuItem.separatorItem())
+        _add_item(archivo_menu, _lbl("Cerrar ventana", "Close window"), "closeWindow:", "w")
+
+        edicion_root = NSMenuItem.alloc().init()
+        edicion_menu = NSMenu.alloc().initWithTitle_(_lbl("Edición", "Edit"))
+        edicion_root.setSubmenu_(edicion_menu)
+        main_menu.addItem_(edicion_root)
+
+        _add_item(edicion_menu, _lbl("Deshacer", "Undo"), "undo:", "z", target=None)
+        _add_item(edicion_menu, _lbl("Rehacer", "Redo"), "redo:", "Z", target=None)
+        edicion_menu.addItem_(NSMenuItem.separatorItem())
+        _add_item(edicion_menu, _lbl("Cortar", "Cut"), "cut:", "x", target=None)
+        _add_item(edicion_menu, _lbl("Copiar", "Copy"), "copy:", "c", target=None)
+        _add_item(edicion_menu, _lbl("Pegar", "Paste"), "paste:", "v", target=None)
+        edicion_menu.addItem_(NSMenuItem.separatorItem())
+        _add_item(edicion_menu, _lbl("Seleccionar todo", "Select All"), "selectAll:", "a", target=None)
+        edicion_menu.addItem_(NSMenuItem.separatorItem())
+
+        lang_root = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
+            _lbl("Idioma", "Language"), None, ""
+        )
+        lang_menu = NSMenu.alloc().initWithTitle_(_lbl("Idioma", "Language"))
+        lang_root.setSubmenu_(lang_menu)
+        es_item = _add_item(lang_menu, "Español", "setLangEs:", "")
+        en_item = _add_item(lang_menu, "English", "setLangEn:", "")
+        es_item.setState_(1 if lang == "es" else 0)
+        en_item.setState_(1 if lang == "en" else 0)
+        edicion_menu.addItem_(lang_root)
+
+        ayuda_root = NSMenuItem.alloc().init()
+        ayuda_menu = NSMenu.alloc().initWithTitle_(_lbl("Ayuda", "Help"))
+        ayuda_root.setSubmenu_(ayuda_menu)
+        main_menu.addItem_(ayuda_root)
+
+        _add_item(ayuda_menu, _lbl("Documentación (README)", "Documentation (README)"), "openReadme:", "")
+        _add_item(ayuda_menu, _lbl("Reportar un problema", "Report an issue"), "openIssues:", "")
+        _add_item(ayuda_menu, _lbl("Repositorio en GitHub", "GitHub repository"), "openRepo:", "")
+        ayuda_menu.addItem_(NSMenuItem.separatorItem())
+        _add_item(ayuda_menu, _lbl("Aviso legal y licencias", "Legal & licenses"), "openLegal:", "")
+        _add_item(
+            ayuda_menu,
+            _lbl("Acerca de YT-MEDIA-DOWNLOADER", "About YT-MEDIA-DOWNLOADER"),
+            "openAbout:",
+            "",
+        )
+
+        globals()["_YTD_MENU_BAR_INSTALLED"] = True
     except Exception:
         pass
 
@@ -1188,14 +1648,14 @@ def _abrir_ventana_about_macos() -> None:
                 NSBackingStoreBuffered,
                 False,
             )
-            panel.setTitle_("About YT-DOWNLOADER")
+            panel.setTitle_("About YT-MEDIA-DOWNLOADER")
             panel.setReleasedWhenClosed_(False)
             panel.center()
 
             content = panel.contentView()
 
             title_lbl = _make_label(
-                f"YT-DOWNLOADER  v{APP_VERSION}",
+                f"YT-MEDIA-DOWNLOADER  v{APP_VERSION}",
                 NSMakeRect(24, h_compact - 78, w - 48, 28),
                 16,
                 bold=True,
@@ -1354,16 +1814,39 @@ def main() -> None:
     )
     api._window = window
 
+    def _inyectar_idioma_ui() -> None:
+        try:
+            lang = _idioma_efectivo()
+            js = (
+                f'window.__YTD_LANG__ = "{lang}"; '
+                f'window.dispatchEvent(new CustomEvent("ytd:lang", {{ detail: {{ lang: "{lang}" }} }}));'
+            )
+            if window is not None and hasattr(window, "evaluate_js"):
+                window.evaluate_js(js)
+        except Exception:
+            pass
+
     def _on_start() -> None:
+        try:
+            ev = getattr(window, "events", None)
+            loaded = getattr(ev, "loaded", None)
+            if loaded is not None and hasattr(loaded, "__iadd__"):
+                loaded += _inyectar_idioma_ui
+        except Exception:
+            pass
         try:
             from PyObjCTools import AppHelper
             AppHelper.callAfter(_conectar_menu_about_macos)   # el menú se toca desde el hilo principal
+            AppHelper.callAfter(lambda: _instalar_reopen_dock_macos(window))
+            AppHelper.callAfter(lambda: _configurar_menu_bar_macos(api, window))
         except Exception:
             _conectar_menu_about_macos()
+            _configurar_menu_bar_macos(api, window)
 
         def _kick_deps_and_queue() -> None:
             import time
             time.sleep(0.4)   # deja que el frontend cargue
+            _inyectar_idioma_ui()
             with api._lock:
                 has_ready = any(x.get("status") == "listo" for x in api._items)
                 auto_on = bool(api._auto)
