@@ -444,6 +444,7 @@ class BridgeAPI:
         self._busy: bool = False
         self._items: list[dict[str, Any]] = _cargar_cola_config()
         self._priority_ids: list[str] = []
+        self._forced_ids: set[str] = set()   # ids que el usuario mandó descargar con el botón Descargar
         self._processes: dict[str, Any] = {}
         self._clip_canceling: set[str] = set()
         self._clip_requeue: set[str] = set()
@@ -816,8 +817,15 @@ class BridgeAPI:
                     it.update(status="listo", frac=nuevo_frac, eta=None, error="")
                     self._paused_ids.discard(it["id"])
                     self._clip_canceling.discard(it["id"])
+            self._forced_ids.update(target)
             self._sync_state()
-        return self.start_queue()
+            if self._dl_active:
+                return {"ok": True}
+            if not tiene_ytdlp():
+                return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
+            self._force_queue = False
+        threading.Thread(target=self._run_next, daemon=True).start()
+        return {"ok": True}
 
     def pause_items(self, item_ids: list[str]) -> dict[str, Any]:
         """Pausa: termina el proceso activo, detiene el auto-encadenado y preserva .part."""
@@ -1022,6 +1030,7 @@ class BridgeAPI:
                 self._dl_active = False
                 self._busy = False
                 self._force_queue = False   # [FIX A.7] reset al terminar la cola
+                self._forced_ids.clear()
                 self._sync_state()
 
     def _run_next_loop(self) -> None:
@@ -1038,14 +1047,17 @@ class BridgeAPI:
                         elif cand and cand.get("status") in ("listo", "pausado", "descargando", "procesando"):
                             remaining_prio.append(pid)
                     self._priority_ids = remaining_prio
-                if nxt is None:
+                solo_forzados = (not self._auto) and (not self._force_queue)
+                if nxt is not None and solo_forzados and nxt["id"] not in self._forced_ids:
+                    nxt = None
+                if nxt is None and not solo_forzados:
                     nxt = next((x for x in self._items if x["status"] == "listo"), None)
+                if nxt is None and solo_forzados:
+                    nxt = next((x for x in self._items if x["status"] == "listo" and x["id"] in self._forced_ids), None)
                 if not nxt:
                     return   # flags los limpia el finally de _run_next
-                # [FIX A.7] Si auto OFF y no hay force → termina la actual, no inicia siguiente
-                if not self._auto and not self._force_queue:
-                    return
                 item_id = nxt["id"]
+                self._forced_ids.discard(item_id)
                 nxt.update(status="descargando", frac=0.0, eta=None, error="")
                 url = nxt["url"]
                 op = dict(nxt.get("active_option") or {})
