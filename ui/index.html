@@ -300,23 +300,6 @@
     .btn-clear:hover{background:rgba(15,23,42,.16);color:var(--text)}
     .btn-clear.visible{display:inline-flex}
   </style>
-
-<style id="ytd-table-resize-css">
-  .queue-table, table { table-layout: fixed; width: 100%; border-collapse: collapse; }
-  th, td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
-  th .col-resizer {
-    position: absolute; right: 0; top: 0; width: 7px; height: 100%;
-    cursor: col-resize; user-select: none;
-  }
-  th .col-resizer:hover { background: rgba(59, 130, 246, 0.35); }
-  .batch-retry-btn { border-radius: 999px; padding: 6px 14px; font-size: 12px; }
-</style>
-
-
-
-
-
-
 <style id="ytd-auto-arrow-css">
   .ytd-auto-arrow {
     display: inline-flex;
@@ -1067,79 +1050,6 @@ function openQualityPopover(itemId, anchorEl) {
       if (s) window.__YT_APP__.setState(s);
     });
   </script>
-
-<script id="ytd-enhancements-js">
-(function() {
-  function applyTooltipsAndRetry() {
-    document.querySelectorAll("tbody tr").forEach((tr) => {
-      tr.querySelectorAll("td").forEach((td) => {
-        const txt = (td.textContent || "").trim();
-        if (txt && !td.getAttribute("title")) td.setAttribute("title", txt);
-      });
-    });
-
-    const selectedRows = Array.from(document.querySelectorAll("tbody tr.selected, tbody tr input[type='checkbox']:checked"))
-      .map((el) => el.tagName === "TR" ? el : el.closest("tr"))
-      .filter(Boolean);
-
-    const hasError = selectedRows.some((tr) => /error|fall/i.test(tr.textContent || ""));
-    const bottomBar = document.querySelector(".selection-bar, .batch-bar, .bottom-bar, footer");
-    let retryBtn = document.getElementById("ytd-retry-selected-btn");
-
-    if (hasError && bottomBar) {
-      if (!retryBtn) {
-        retryBtn = document.createElement("button");
-        retryBtn.id = "ytd-retry-selected-btn";
-        retryBtn.type = "button";
-        retryBtn.className = "batch-retry-btn";
-        retryBtn.textContent = "Reintentar";
-        retryBtn.addEventListener("click", () => {
-          const ids = selectedRows.map((tr) => tr.dataset.id || tr.getAttribute("data-id")).filter(Boolean);
-          if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.retry_items === "function") {
-            window.pywebview.api.retry_items(ids);
-          } else {
-            document.dispatchEvent(new CustomEvent("ytd:retry-selected", { detail: { ids } }));
-          }
-        });
-        bottomBar.prepend(retryBtn);
-      }
-      retryBtn.style.display = "";
-    } else if (retryBtn) {
-      retryBtn.style.display = "none";
-    }
-  }
-
-  let enhBusy = false;
-  const obsOpts = { childList: true, subtree: true, attributes: true };
-  const obs = new MutationObserver(() => {
-    if (enhBusy) return;
-    enhBusy = true;
-    obs.disconnect();
-    try {
-      applyTooltipsAndRetry();
-    } finally {
-      if (document.body) obs.observe(document.body, obsOpts);
-      enhBusy = false;
-    }
-  });
-  window.addEventListener("DOMContentLoaded", () => {
-    enhBusy = true;
-    try {
-      applyTooltipsAndRetry();
-    } finally {
-      if (document.body) obs.observe(document.body, obsOpts);
-      enhBusy = false;
-    }
-  });
-})();
-</script>
-
-
-
-
-
-
-
 <script id="ytd-auto-arrow-js">
 (function() {
   function cleanAddButton() {
