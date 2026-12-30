@@ -24,6 +24,7 @@ from core import (
     extraer_url,
     normalizar_url,
     peso_legible,
+    ruta_temporal_descarga,
     tiene_ytdlp,
 )
 
@@ -912,11 +913,10 @@ class BridgeAPI:
                 clip_end = nxt.get("clip_end")
                 folder = self._folder
                 # Guardar temp dir para que cancel_items pueda borrarlo
-                import hashlib as _hashlib
-                _rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
                 _fmt_spec = op.get("fmt_spec", FORMATO_DEFECTO)
-                _clave = _hashlib.sha256(f"{url}|{_fmt_spec}|{_rango_tag}".encode("utf-8")).hexdigest()[:12]
-                nxt["_temp_dir"] = str(folder / f".ytd_{_clave}")
+                nxt["_temp_dir"] = str(
+                    ruta_temporal_descarga(folder, url, _fmt_spec, clip_start, clip_end)
+                )
                 self._sync_state()
 
             def on_progress(frac: float, eta: Optional[float], _id: str = item_id) -> None:

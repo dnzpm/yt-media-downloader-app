@@ -395,6 +395,18 @@ def _archivo_final(temporal: Path, pista: Optional[str]) -> Optional[Path]:
     return max(candidatos, key=lambda p: p.stat().st_size, default=None)
 
 
+def ruta_temporal_descarga(
+    carpeta: Path,
+    url: str,
+    fmt_spec: str,
+    clip_start: Optional[str] = None,
+    clip_end: Optional[str] = None,
+) -> Path:
+    rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
+    clave = hashlib.sha256(f"{url}|{fmt_spec}|{rango_tag}".encode("utf-8")).hexdigest()[:12]
+    return Path(carpeta) / f".ytd_{clave}"
+
+
 def ejecutar_descarga(
     url: str,
     carpeta: Path,
@@ -414,9 +426,7 @@ def ejecutar_descarga(
     carpeta = Path(carpeta)
 
     # Una carpeta temporal por video y formato: si se pausa, yt-dlp reanuda donde quedó.
-    rango_tag = f"{clip_start or ''}-{clip_end or ''}" if (clip_start or clip_end) else ""
-    clave = hashlib.sha256(f"{url}|{fmt_spec}|{rango_tag}".encode("utf-8")).hexdigest()[:12]
-    temporal = carpeta / f".ytd_{clave}"
+    temporal = ruta_temporal_descarga(carpeta, url, fmt_spec, clip_start, clip_end)
     try:
         temporal.mkdir(parents=True, exist_ok=True)
     except OSError:

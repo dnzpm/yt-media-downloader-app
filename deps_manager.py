@@ -375,7 +375,10 @@ def _ruta_dentro_de_base(base_dir: Path, target_path: Path) -> bool:
 
 def _extraer_zip_seguro(zf: zipfile.ZipFile, dest_dir: Path) -> None:
     for info in zf.infolist():
-        target = dest_dir / info.filename
+        raw_name = info.filename.replace("\\", "/")
+        if raw_name.startswith("/") or (len(raw_name) >= 2 and raw_name[1] == ":"):
+            raise ValueError(f"Ruta ZIP absoluta bloqueada: {info.filename}")
+        target = dest_dir / raw_name
         if not _ruta_dentro_de_base(dest_dir, target):
             raise ValueError(f"Entrada ZIP insegura bloqueada: {info.filename}")
         # Rechaza symlinks en entradas ZIP (Unix mode 0o120000)
