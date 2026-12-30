@@ -1502,9 +1502,6 @@ def _configurar_menu_bar_macos(api, window) -> None:
         while main_menu.numberOfItems() > 1:
             main_menu.removeItemAtIndex_(main_menu.numberOfItems() - 1)
 
-        while main_menu.numberOfItems() > 1:
-            main_menu.removeItemAtIndex_(main_menu.numberOfItems() - 1)
-
         archivo_root = NSMenuItem.alloc().init()
         archivo_menu = NSMenu.alloc().initWithTitle_(_lbl("Archivo", "File"))
         archivo_root.setSubmenu_(archivo_menu)
@@ -1846,7 +1843,7 @@ def main() -> None:
 
         threading.Thread(target=_kick_deps_and_queue, daemon=True).start()
 
-    webview.start(_on_start, debug=True)
+    webview.start(_on_start, debug=False)
 
 
 if __name__ == "__main__":
