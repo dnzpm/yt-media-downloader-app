@@ -10,7 +10,7 @@ a = Analysis(
     ['app.py'],
     pathex=['.'],
     binaries=[],
-    datas=[('ui', 'ui'), ('assets', 'assets')],
+    datas=[('ui', 'ui'), ('assets', 'assets'), ('locales', 'locales')],
     hiddenimports=['deps_manager', 'deps_hook', 'i18n', 'certifi'],
     hookspath=[],
     hooksconfig={},
