@@ -715,6 +715,7 @@ class BridgeAPI:
         return {"ok": True}
 
     def download_selected(self, item_ids: list[str]) -> dict[str, Any]:
+        self._prioritize_ids(list(item_ids or []))
         target = set(item_ids or [])
         with self._lock:
             for it in self._items:
@@ -938,6 +939,18 @@ class BridgeAPI:
         while True:
             with self._lock:
                 nxt = None
+                if getattr(self, "_priority_ids", None):
+                    by_id = {x["id"]: x for x in self._items}
+                    remaining_prio = []
+                    for pid in self._priority_ids:
+                        cand = by_id.get(pid)
+                        if cand and cand.get("status") == "listo" and nxt is None:
+                            nxt = cand
+                        elif cand and cand.get("status") in ("listo", "pausado", "descargando", "procesando"):
+                            remaining_prio.append(pid)
+                    self._priority_ids = remaining_prio
+                if nxt is None:
+                    nxt = None
                 if getattr(self, "_priority_ids", None):
                     by_id = {x["id"]: x for x in self._items}
                     remaining_prio = []
