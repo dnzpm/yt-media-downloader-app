@@ -453,14 +453,22 @@
     }
 
     function render() {
-      folderLabel.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t("save_in", { folder: state.folder }) : `Guardar en: ${state.folder}`);
+      const __lang = () => (window.__YTD_LANG__ || (window.__YTD_I18N__ && window.__YTD_I18N__.lang) || document.documentElement.lang || "es").toString().toLowerCase().startsWith("en") ? "en" : "es";
+      const __t = (k, vars, fallbackEs, fallbackEn) => {
+        if (window.__YTD_I18N__ && typeof window.__YTD_I18N__.t === "function") {
+          const out = window.__YTD_I18N__.t(k, vars);
+          if (out && out !== k) return out;
+        }
+        return __lang() === "en" ? fallbackEn : fallbackEs;
+      };
+      folderLabel.textContent = __t("save_in", { folder: state.folder }, `Guardar en: ${state.folder}`, `Save to: ${state.folder}`);
       folderLabel.title = state.folder;
 
       const inQueue = state.items.filter(it => it.status === "consultando" || it.status === "listo").length;
-      queueCount.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t("in_queue", { n: inQueue }) : `${inQueue} en cola`);
+      queueCount.textContent = __t("in_queue", { n: inQueue }, `${inQueue} en cola`, `${inQueue} in queue`);
       if (btnKeepQueue) {
         const estado = state.keep_queue ? "<strong>ON</strong>" : "OFF";
-        btnKeepQueue.innerHTML = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(state.keep_queue ? "keep_on" : "keep_off") : `Conservar la cola: ${estado}`);
+        btnKeepQueue.innerHTML = __t(state.keep_queue ? "keep_on" : "keep_off", {}, `Conservar la cola: ${estado}`, `Keep queue: ${estado}`);
         btnKeepQueue.style.color = "var(--muted)";
       }
 
@@ -468,7 +476,7 @@
       document.getElementById("btnAdd").classList.toggle("auto", state.auto);
       const nSel = state.selected.size;
       actionBar.classList.toggle("show", nSel > 0);
-      actionCount.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(nSel === 1 ? "sel_one" : "sel_many", { n: nSel }) : (nSel === 1 ? "1 seleccionado" : nSel + " seleccionados"));
+      actionCount.textContent = __t(nSel === 1 ? "sel_one" : "sel_many", { n: nSel }, nSel === 1 ? "1 seleccionado" : `${nSel} seleccionados`, nSel === 1 ? "1 selected" : `${nSel} selected`);
       btnDownload.disabled = state.busy;
 
       // Label dinamico: Pausar <-> Reanudar segun seleccion
@@ -477,7 +485,7 @@
       const hayPausado = selItems.some(x => x.status === "pausado");
       const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
       const puedePausarOReanudar = hayDescargando || hayPausado;
-      const labelPausa = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(todosPausados ? "act_resume" : "act_pause") : (todosPausados ? "Reanudar" : "Pausar"));
+      const labelPausa = __t(todosPausados ? "act_resume" : "act_pause", {}, todosPausados ? "Reanudar" : "Pausar", todosPausados ? "Resume" : "Pause");
       const actPausa = todosPausados ? "resume" : "pause";
       // Actionbar
       const btnActPause = document.getElementById("btnActPause");
@@ -498,11 +506,11 @@
       if (btnActDl) {
         const selItems = state.items.filter(x => state.selected.has(x.id));
         const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
-        btnActDl.textContent = (window.__YTD_I18N__ ? window.__YTD_I18N__.t(todosPausados ? "act_resume" : "act_download") : (todosPausados ? "Reanudar" : "Descargar"));
+        btnActDl.textContent = __t(todosPausados ? "act_resume" : "act_download", {}, todosPausados ? "Reanudar" : "Descargar", todosPausados ? "Resume" : "Download");
       }
 
       if (!state.items.length) {
-        rowsEl.innerHTML = `<div class="empty"><div>${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("empty_title") : "No hay enlaces en la cola 🤔")}</div><div style="margin-top:4px;font-size:12px;">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("empty_sub") : "Pega la URL 📺 y dale a Agregar 🔍")}</div></div>`;
+        rowsEl.innerHTML = `<div class="empty"><div>${__t("empty_title", {}, "No hay enlaces en la cola 🤔", "No links in the queue 🤔")}</div><div style="margin-top:4px;font-size:12px;">${__t("empty_sub", {}, "Pega la URL 📺 y dale a Agregar 🔍", "Paste the URL 📺 and click Add 🔍")}</div></div>`;
         return;
       }
 
@@ -524,10 +532,10 @@
         } else if (it.status === "listo") {
           progressHtml = `<div class="progress-wrap"><div class="bar"><i style="width:0%"></i></div><span>0%</span></div>`;
         } else if (it.status === "descargado") {
-          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("done_link") : "Listo ↗")}</span></div>`;
+          progressHtml = `<div class="progress-wrap"><div class="bar ok"><i></i></div><span class="link-done" data-open="${it.id}">${__t("done_link", {}, "Listo ↗", "Done ↗")}</span></div>`;
         }
 
-        if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("dup_copy") : "Descargar copia")}</button><button class="mini ghost" data-rm="${it.id}">${(window.__YTD_I18N__ ? window.__YTD_I18N__.t("dup_remove") : "Quitar")}</button></div>`;
+        if (it.status === "duplicado") progressHtml = `<div class="progress-wrap" style="gap:6px"><button class="mini" data-dl="${it.id}">${__t("dup_copy", {}, "Descargar copia", "Download copy")}</button><button class="mini ghost" data-rm="${it.id}">${__t("dup_remove", {}, "Quitar", "Remove")}</button></div>`;
         return `
           <div class="row ${sel}" data-id="${it.id}">
             <div class="title" title="${escapeHtml(it.title || it.url)}">${escapeHtml(it.title || it.url)}</div>
@@ -966,6 +974,7 @@ function openQualityPopover(itemId, anchorEl) {
 
     // Hooks llamados desde Python (app.py)
     window.__YT_APP__ = {
+      render,
       setState(payload) {
         if (Array.isArray(payload.items)) {
           state.items = payload.items;
@@ -979,6 +988,13 @@ function openQualityPopover(itemId, anchorEl) {
         if (typeof payload.keep_queue === "boolean") state.keep_queue = payload.keep_queue;
         if (typeof payload.busy === "boolean") state.busy = payload.busy;
         if (typeof payload.folder === "string") state.folder = payload.folder;
+        if (typeof payload.lang === "string" && payload.lang) {
+          window.__YTD_LANG__ = payload.lang;
+          document.documentElement.lang = payload.lang;
+          if (window.__YTD_I18N__ && typeof window.__YTD_I18N__.apply === "function") {
+            window.__YTD_I18N__.apply(payload.lang);
+          }
+        }
         render();
       },
       upsertItem(item) {
@@ -1299,7 +1315,7 @@ function openQualityPopover(itemId, anchorEl) {
   }
 
   function t(key, vars = {}) {
-    const code = normLang();
+    const code = normLang(window.__YTD_LANG__);
     let val = (CATALOG[code] && CATALOG[code][key]) ?? (FALLBACK[code] && FALLBACK[code][key]) ?? FALLBACK.es[key] ?? key;
     if (typeof val === "string") {
       for (const [k, v] of Object.entries(vars)) {
@@ -1360,11 +1376,41 @@ function openQualityPopover(itemId, anchorEl) {
       const act = el.getAttribute("data-act");
       if (act && mapAct[act]) el.textContent = mapAct[act];
     });
+    /* ytd-rerender-on-lang */
+    if (window.__YT_APP__ && typeof window.__YT_APP__.render === "function") {
+      window.__YT_APP__.render();
+    }
 
+    // Forzar refresco directo de textos dinámicos si existen
+    try {
+      const fl = document.getElementById("folderLabel");
+      if (fl && fl.textContent && fl.textContent.startsWith("Guardar en: ")) {
+        fl.textContent = t("save_in", { folder: fl.textContent.slice("Guardar en: ".length) });
+      }
+      const kq = document.getElementById("btnKeepQueue");
+      if (kq && /Conservar la cola:/i.test(kq.textContent || "")) {
+        const isOn = /ON/i.test(kq.textContent || "");
+        kq.innerHTML = t(isOn ? "keep_on" : "keep_off");
+      }
+      const qc = document.getElementById("queueCount");
+      if (qc && /en cola$/i.test((qc.textContent || "").trim())) {
+        const n = parseInt((qc.textContent || "").trim(), 10);
+        if (!Number.isNaN(n)) qc.textContent = t("in_queue", { n });
+      }
+      const emptyDivs = document.querySelectorAll("#rows .empty > div");
+      if (emptyDivs.length >= 2) {
+        emptyDivs[0].textContent = t("empty_title");
+        emptyDivs[1].textContent = t("empty_sub");
+      }
+    } catch (_) {}
     if (typeof window.render === "function") window.render();
   }
 
-  window.__YTD_I18N__ = { lang: normLang, t, apply };
+  window.__YTD_I18N__ = {
+    get lang() { return normLang(); },
+    t,
+    apply
+  };
 
   async function syncFromApi() {
     try {
@@ -1377,14 +1423,21 @@ function openQualityPopover(itemId, anchorEl) {
   }
 
   window.addEventListener("ytd:lang", (ev) => apply(ev?.detail?.lang));
+  let localesPromise = null;
+  const ensureLocales = () => {
+    if (!localesPromise) localesPromise = loadLocales();
+    return localesPromise;
+  };
   window.addEventListener("DOMContentLoaded", async () => {
-    await loadLocales();
-    apply();
+    const initial = window.__YTD_LANG__ || document.documentElement.lang || "es";
+    apply(initial);
+    await ensureLocales();
+    apply(window.__YTD_LANG__ || initial);
   });
   window.addEventListener("pywebviewready", async () => {
-    await loadLocales();
-    apply();
+    await ensureLocales();
     await syncFromApi();
+    apply(window.__YTD_LANG__ || document.documentElement.lang || "es");
   });
 })();
 </script>
