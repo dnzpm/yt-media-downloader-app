@@ -7,6 +7,7 @@ Título provisorio: YT-DOWNLOADER
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import threading
@@ -423,7 +424,8 @@ class BridgeAPI:
         return {"ok": True}
 
     def get_state(self) -> dict[str, Any]:
-        return self._state_payload()
+        with self._lock:
+            return self._state_payload()
 
     def toggle_keep_queue(self) -> dict[str, Any]:
         with self._lock:
@@ -645,15 +647,23 @@ class BridgeAPI:
 
     def choose_folder(self) -> dict[str, Any]:
         if self._window is None:
-            return {"folder": str(self._folder)}
-        result = self._window.create_file_dialog((webview.FileDialog.FOLDER if hasattr(webview, "FileDialog") else webview.FOLDER_DIALOG), directory=str(self._folder))
+            with self._lock:
+                return {"folder": str(self._folder)}
+        with self._lock:
+            initial_dir = str(self._folder)
+        result = self._window.create_file_dialog(
+            (webview.FileDialog.FOLDER if hasattr(webview, "FileDialog") else webview.FOLDER_DIALOG),
+            directory=initial_dir,
+        )
         if result:
             nueva = Path(result[0])
             if nueva.exists() and nueva.is_dir():
-                self._folder = nueva
-                _guardar_carpeta_config(self._folder)
-                self._sync_state()
-        return {"folder": str(self._folder)}
+                with self._lock:
+                    self._folder = nueva
+                    _guardar_carpeta_config(self._folder)
+                    self._sync_state()
+        with self._lock:
+            return {"folder": str(self._folder)}
 
     def remove_items(self, item_ids: list[str]) -> dict[str, Any]:
         target = set(item_ids or [])
@@ -716,52 +726,58 @@ class BridgeAPI:
         return self.start_queue()
 
     def pause_items(self, item_ids: list[str]) -> dict[str, Any]:
-        """Pausa: termina el proceso, detiene el auto-encadenado y preserva .part."""
+        """Pausa: termina el proceso activo, detiene el auto-encadenado y preserva .part."""
         target = set(item_ids or [])
+        procs_a_terminar = []
         with self._lock:
             self._force_queue = False   # [FIX A.8] Pausar detiene la cola automática
             for iid in target:
                 proc = self._processes.pop(iid, None)
+                it = self._find(iid)
+                estaba_activo = proc is not None or (it is not None and it.get("status") == "descargando")
                 if proc is not None:
-                    try:
-                        proc.terminate()
-                    except Exception:
-                        pass
-                self._paused_ids.add(iid)
-                self._clip_canceling.add(iid)
+                    procs_a_terminar.append(proc)
+                if estaba_activo:
+                    self._paused_ids.add(iid)
+                    self._clip_canceling.add(iid)
             for it in self._items:
                 if it["id"] in target and it["status"] in ("listo", "descargando"):
                     it.update(status="pausado", eta=None)
             self._sync_state()
+        for proc in procs_a_terminar:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
         return {"ok": True}
 
     def cancel_items(self, item_ids: list[str]) -> dict[str, Any]:
-        """Cancelar: termina el proceso y borra .part + temp dir (empieza de 0)."""
+        """Cancelar: termina el proceso activo y borra .part + temp dir (empieza de 0)."""
         target = set(item_ids or [])
+        procs_a_terminar = []
         with self._lock:
             self._force_queue = False   # [FIX] Cancelar detiene la cola automática
             for iid in target:
                 proc = self._processes.pop(iid, None)
-                if proc is not None:
-                    try:
-                        proc.terminate()
-                    except Exception:
-                        pass
-                self._clip_canceling.add(iid)
-                self._paused_ids.discard(iid)
-                # Borrar temp dir asociado si existe
                 it = self._find(iid)
+                estaba_activo = proc is not None or (it is not None and it.get("status") == "descargando")
+                if proc is not None:
+                    procs_a_terminar.append(proc)
+                if estaba_activo:
+                    self._clip_canceling.add(iid)
+                self._paused_ids.discard(iid)
                 temp_dir = (it or {}).get("_temp_dir")
                 if temp_dir:
-                    try:
-                        import shutil as _shutil
-                        _shutil.rmtree(temp_dir, ignore_errors=True)
-                    except Exception:
-                        pass
+                    shutil.rmtree(temp_dir, ignore_errors=True)
             for it in self._items:
                 if it["id"] in target and it["status"] in ("listo", "descargando", "pausado"):
                     it.update(status="cancelado", eta=None, error="")
             self._sync_state()
+        for proc in procs_a_terminar:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
         return {"ok": True}
 
     def retry_items(self, item_ids: list[str]) -> dict[str, Any]:
