@@ -656,10 +656,10 @@
         <div style="padding:6px 8px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:12px;font-weight:700;color:var(--text);">${escapeHtml((window.__YTD_I18N__ ? window.__YTD_I18N__.t("clip_title", { dur: it.duration || "—" }) : `Recortar (${it.duration || "—"})`))}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <label style="font-size:11px;color:var(--muted);">${escapeHtml((window.__YTD_I18N__ ? window.__YTD_I18N__.t("clip_in", { fmt: fmtLabel }) : `In (${fmtLabel})`)}
+            <label style="font-size:11px;color:var(--muted);">${escapeHtml((window.__YTD_I18N__ ? window.__YTD_I18N__.t("clip_in", { fmt: fmtLabel }) : `In (${fmtLabel})`))}
               <input id="clipIn" value="${escapeHtml(it.clip_start || "")}" placeholder="${phIn}" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
             </label>
-            <label style="font-size:11px;color:var(--muted);">${escapeHtml((window.__YTD_I18N__ ? window.__YTD_I18N__.t("clip_out", { fmt: fmtLabel }) : `Out (${fmtLabel})`)}
+            <label style="font-size:11px;color:var(--muted);">${escapeHtml((window.__YTD_I18N__ ? window.__YTD_I18N__.t("clip_out", { fmt: fmtLabel }) : `Out (${fmtLabel})`))}
               <input id="clipOut" value="${escapeHtml(it.clip_end || "")}" placeholder="${phOut}" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;" />
             </label>
           </div>
