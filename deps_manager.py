@@ -367,6 +367,33 @@ def restaurar_respaldo_ytdlp() -> tuple[bool, str]:
         return False, f"No se pudo restaurar el respaldo: {exc}"
 
 
+def _ruta_dentro_de_base(base_dir: Path, target_path: Path) -> bool:
+    base = base_dir.resolve()
+    resolved = target_path.resolve()
+    return resolved == base or base in resolved.parents
+
+
+def _extraer_zip_seguro(zf: zipfile.ZipFile, dest_dir: Path) -> None:
+    for info in zf.infolist():
+        target = dest_dir / info.filename
+        if not _ruta_dentro_de_base(dest_dir, target):
+            raise ValueError(f"Entrada ZIP insegura bloqueada: {info.filename}")
+        # Rechaza symlinks en entradas ZIP (Unix mode 0o120000)
+        if ((info.external_attr >> 16) & 0o170000) == 0o120000:
+            raise ValueError(f"Enlace simbólico en ZIP bloqueado: {info.filename}")
+        zf.extract(info, path=dest_dir)
+
+
+def _extraer_tar_seguro(tf: tarfile.TarFile, dest_dir: Path) -> None:
+    for member in tf.getmembers():
+        if member.issym() or member.islnk():
+            raise ValueError(f"Enlace en TAR bloqueado: {member.name}")
+        target = dest_dir / member.name
+        if not _ruta_dentro_de_base(dest_dir, target):
+            raise ValueError(f"Entrada TAR insegura bloqueada: {member.name}")
+    tf.extractall(dest_dir, filter="data")
+
+
 def instalar_ffmpeg(on_progress: ProgressCB = None) -> tuple[bool, str]:
     try:
         url = FFMPEG_ARM64_URL if _arch_is_arm64() else FFMPEG_X64_URL
@@ -389,10 +416,10 @@ def instalar_ffmpeg(on_progress: ProgressCB = None) -> tuple[bool, str]:
             extract_dir.mkdir(parents=True, exist_ok=True)
             if archivo.suffix == ".zip":
                 with zipfile.ZipFile(archivo, "r") as zf:
-                    zf.extractall(extract_dir)
+                    _extraer_zip_seguro(zf, extract_dir)
             else:
                 with tarfile.open(archivo, "r:*") as tf:
-                    tf.extractall(extract_dir)
+                    _extraer_tar_seguro(tf, extract_dir)
 
             encontrado = None
             for p in extract_dir.rglob("*"):

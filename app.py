@@ -287,8 +287,8 @@ def _alerta_nativa(
                 done.set()
 
         AppHelper.callAfter(_show)
-        if done.wait(timeout=60):
-            return chosen["btn"]
+        done.wait()
+        return chosen["btn"]
     except Exception as exc:
         print(f"[alerta_nativa] NSAlert falló: {exc}", file=sys.stderr)
 
@@ -810,21 +810,32 @@ class BridgeAPI:
     def delete_files(self, item_ids: list[str]) -> dict[str, Any]:
         target = set(item_ids or [])
         with self._lock:
-            existing = [
-                Path(it["route"])
+            candidates = [
+                (it["id"], Path(it["route"]))
                 for it in self._items
                 if it["id"] in target and it.get("route") and Path(it["route"]).exists()
             ]
-        if not existing:
+        if not candidates:
             return {"ok": False, "message": "Ninguno de los elementos seleccionados tiene un archivo en disco."}
-        if not self._confirm_delete(len(existing)):
+        if not self._confirm_delete(len(candidates)):
             return {"ok": False}
-        for p in existing:
+
+        trashed_ids: list[str] = []
+        errors: list[str] = []
+        for item_id, path in candidates:
             try:
-                _mover_a_papelera(p)
+                _mover_a_papelera(path)
+                trashed_ids.append(item_id)
             except Exception as exc:
-                return {"ok": False, "message": f"No se pudo borrar {p.name}: {exc}"}
-        return self.remove_items(list(target))
+                errors.append(f"{path.name}: {exc}")
+
+        if trashed_ids:
+            self.remove_items(trashed_ids)
+
+        if errors:
+            msg = "No se pudieron borrar algunos archivos: " + "; ".join(errors)
+            return {"ok": bool(trashed_ids), "partial": bool(trashed_ids), "message": msg}
+        return {"ok": True}
 
     def start_queue(self, force: bool = True) -> dict[str, Any]:
         """Lanza _run_next. force=True (default) = viene de "Descargar todo" o
