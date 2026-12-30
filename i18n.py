@@ -207,8 +207,63 @@ def detectar_idioma_sistema() -> str:
     return "en" if loc.startswith("en") else "es"
 
 
+
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def _locales_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    # 1. Carpeta de usuario (para probar traducciones sin recompilar)
+    support = Path.home() / "Library" / "Application Support" / "YT-DOWNLOADER" / "locales"
+    dirs.append(support)
+    # 2. Bundle de PyInstaller
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        dirs.append(Path(meipass) / "locales")
+    # 3. Raíz del repo / junto a i18n.py
+    dirs.append(Path(__file__).resolve().parent / "locales")
+    return dirs
+
+
+def _cargar_locale_json(lang: str) -> dict[str, str]:
+    code = (lang or "").strip().lower()
+    if not code:
+        return {}
+    merged: dict[str, str] = {}
+    # Cargar de menor a mayor prioridad (repo -> _MEIPASS -> Application Support)
+    for base in reversed(_locales_dirs()):
+        fp = base / f"{code}.json"
+        if not fp.is_file():
+            continue
+        try:
+            raw = json.loads(fp.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for k, v in raw.items():
+                    if isinstance(k, str) and isinstance(v, str):
+                        merged[k] = v
+        except Exception:
+            continue
+    return merged
+
+
+def catalogo_idioma(lang: str) -> dict[str, str]:
+    code = "en" if str(lang or "").lower().startswith("en") else (str(lang or "").strip().lower() or "es")
+    base = dict(STRINGS.get("es") or {})
+    if code in STRINGS:
+        base.update(STRINGS[code])
+    base.update(_cargar_locale_json("en" if code == "en" else "es"))
+    if code not in ("es", "en"):
+        base.update(_cargar_locale_json(code))
+    else:
+        base.update(_cargar_locale_json(code))
+    return base
+
+
 def t(key: str, lang: str = "es", **kwargs: Any) -> str:
-    catalog = STRINGS.get(lang) or STRINGS["es"]
+    catalog = catalogo_idioma(lang)
     template = catalog.get(key) or STRINGS["es"].get(key) or key
     if kwargs:
         try:

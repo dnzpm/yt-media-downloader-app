@@ -1269,5 +1269,109 @@ function openQualityPopover(itemId, anchorEl) {
 .rows > .row > * { min-width: 0; }
 </style>
 
+
+<script id="ytd-i18n-runtime">
+(() => {
+  const STRINGS = {
+    es: {
+      url_placeholder: "Pega un enlace, o deja vacío y pulsa Agregar…",
+      btn_clear_title: "Limpiar",
+      btn_add: "Agregar",
+      btn_auto_title: "Descarga automática",
+      btn_folder: "📁 Carpeta",
+      btn_keep_off: "Conservar la cola: OFF",
+      btn_keep_on: "Conservar la cola: ON",
+      btn_download_all: "Descargar todo",
+      act_download: "Descargar",
+      act_pause: "Pausar",
+      act_retry: "Reintentar",
+      act_copy: "Copiar enlace",
+      act_finder: "Mostrar en Finder",
+      act_remove: "Quitar de la lista"
+    },
+    en: {
+      url_placeholder: "Paste a link, or leave empty and click Add…",
+      btn_clear_title: "Clear",
+      btn_add: "Add",
+      btn_auto_title: "Auto download",
+      btn_folder: "📁 Folder",
+      btn_keep_off: "Keep queue: OFF",
+      btn_keep_on: "Keep queue: ON",
+      btn_download_all: "Download all",
+      act_download: "Download",
+      act_pause: "Pause",
+      act_retry: "Retry",
+      act_copy: "Copy link",
+      act_finder: "Reveal in Finder",
+      act_remove: "Remove from list"
+    }
+  };
+
+  function applyLang(lang) {
+    const raw = lang || window.__YTD_LANG__ || document.documentElement.lang || "es";
+    const code = String(raw).toLowerCase().startsWith("en") ? "en" : "es";
+    const t = STRINGS[code];
+    window.__YTD_LANG__ = code;
+    document.documentElement.lang = code;
+
+    const urlInput = document.getElementById("urlInput");
+    if (urlInput) urlInput.placeholder = t.url_placeholder;
+
+    const btnClear = document.getElementById("btnClear");
+    if (btnClear) {
+      btnClear.title = t.btn_clear_title;
+      btnClear.setAttribute("aria-label", t.btn_clear_title);
+    }
+
+    const btnAdd = document.getElementById("btnAdd");
+    if (btnAdd) btnAdd.textContent = t.btn_add;
+
+    const btnAuto = document.getElementById("btnAuto");
+    if (btnAuto) btnAuto.title = t.btn_auto_title;
+
+    const btnFolder = document.getElementById("btnFolder");
+    if (btnFolder) btnFolder.textContent = t.btn_folder;
+
+    const btnKeep = document.getElementById("btnKeepQueue");
+    if (btnKeep) {
+      const isOn = /ON/i.test(btnKeep.textContent || "");
+      btnKeep.textContent = isOn ? t.btn_keep_on : t.btn_keep_off;
+    }
+
+    const btnDl = document.getElementById("btnDownload");
+    if (btnDl) btnDl.textContent = t.btn_download_all;
+
+    const mapAct = {
+      download: t.act_download,
+      pause: t.act_pause,
+      retry: t.act_retry,
+      copy: t.act_copy,
+      finder: t.act_finder,
+      remove: t.act_remove
+    };
+    document.querySelectorAll("[data-act]").forEach((el) => {
+      const act = el.getAttribute("data-act");
+      if (act && mapAct[act]) el.textContent = mapAct[act];
+    });
+  }
+
+  async function syncFromApi() {
+    try {
+      const api = window.pywebview && window.pywebview.api;
+      if (api && typeof api.get_state === "function") {
+        const st = await api.get_state();
+        if (st && st.lang) applyLang(st.lang);
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener("ytd:lang", (ev) => applyLang(ev && ev.detail && ev.detail.lang));
+  window.addEventListener("DOMContentLoaded", () => applyLang(window.__YTD_LANG__));
+  window.addEventListener("pywebviewready", () => {
+    applyLang(window.__YTD_LANG__);
+    syncFromApi();
+  });
+})();
+</script>
 </body>
 </html>
