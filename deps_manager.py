@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gestor de dependencias y actualizaciones para YT-DOWNLOADER (macOS).
+Gestor de dependencias y actualizaciones para YT-MEDIA-DOWNLOADER (macOS).
 - Instala/verifica yt-dlp y ffmpeg bajo demanda en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin
 - Revisa releases de yt-dlp en GitHub con caché / ETag / cooldown
 - Mantiene respaldo (.bak) sin destruirlo en rollback y limpia cuarentena en macOS

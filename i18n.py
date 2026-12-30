@@ -7,7 +7,7 @@ from typing import Any
 STRINGS: dict[str, dict[str, str]] = {
     "es": {
         "about_title": "Acerca de YT-MEDIA-DOWNLOADER",
-        "about_panel_title": "About YT-DOWNLOADER",
+        "about_panel_title": "About YT-MEDIA-DOWNLOADER",
         "about_body": (
             "YT-MEDIA-DOWNLOADER (v{version} — macOS)\n"
             "Hecho con 🤖🍺 para ayudar en tus tareas\n\n"
@@ -97,8 +97,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "rollback_err": "No se pudo restaurar el respaldo: {err}",
     },
     "en": {
-        "about_title": "About YT-DOWNLOADER",
-        "about_panel_title": "About YT-DOWNLOADER",
+        "about_title": "About YT-MEDIA-DOWNLOADER",
+        "about_panel_title": "About YT-MEDIA-DOWNLOADER",
         "about_body": (
             "YT-MEDIA-DOWNLOADER (v{version} — macOS)\n"
             "Made with 🤖🍺 to help with your tasks\n\n"

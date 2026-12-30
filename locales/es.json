@@ -1,7 +1,7 @@
 {
   "about_title": "Acerca de YT-MEDIA-DOWNLOADER",
   "about_panel_title": "Acerca de YT-MEDIA-DOWNLOADER",
-  "about_body": "YT-MEDIA-DOWNLOADER (v{version} — macOS)\nHecho con 🤖🍺 para ayudar en tus tareas\n\nAutor: {author}\nComplementos gestionados en ~/Library/Application Support/YT-DOWNLOADER/bin/",
+  "about_body": "YT-MEDIA-DOWNLOADER (v{version} — macOS)\nHecho con 🤖🍺 para ayudar en tus tareas\n\nAutor: {author}\nComplementos gestionados en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "about_made_with": "Hecho con 🤖🍺 para ayudar en tus tareas",
   "legal_title": "Aviso legal y licencias",
   "btn_close": "Cerrar",
@@ -65,7 +65,7 @@
   "err_save_file": "No se pudo guardar el archivo: {err}",
   "deps_title": "Dependencias",
   "deps_missing_title": "Dependencias faltantes",
-  "deps_missing_body": "Para funcionar, YT-DOWNLOADER necesita descargar:\n\n  • {items}\n\n¿Autorizas la descarga ahora? Se instalarán en ~/Library/Application Support/YT-DOWNLOADER/bin/",
+  "deps_missing_body": "Para funcionar, YT-MEDIA-DOWNLOADER necesita descargar:\n\n  • {items}\n\n¿Autorizas la descarga ahora? Se instalarán en ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "deps_check_err": "No se pudo verificar dependencias: {err}",
   "upd_title": "Actualización de yt-dlp disponible",
   "upd_body": "Hay una nueva versión de yt-dlp ({latest}). ¿Deseas actualizar el motor ahora?",

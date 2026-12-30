@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Ventana nativa macOS (pywebview) conectada al motor core.py.
-Título provisorio: YT-DOWNLOADER
+Título: YT-MEDIA-DOWNLOADER
 """
 
 from __future__ import annotations
@@ -485,6 +485,7 @@ class BridgeAPI:
             "keep_queue": self._keep_queue,
             "busy": self._busy,
             "folder": str(self._folder),
+            "lang": _idioma_efectivo(),
         }
 
     def _sync_state(self, persist: bool = True) -> None:
@@ -1038,18 +1039,6 @@ class BridgeAPI:
                             remaining_prio.append(pid)
                     self._priority_ids = remaining_prio
                 if nxt is None:
-                    nxt = None
-                if getattr(self, "_priority_ids", None):
-                    by_id = {x["id"]: x for x in self._items}
-                    remaining_prio = []
-                    for pid in self._priority_ids:
-                        cand = by_id.get(pid)
-                        if cand and cand.get("status") == "listo" and nxt is None:
-                            nxt = cand
-                        elif cand and cand.get("status") in ("listo", "pausado", "descargando", "procesando"):
-                            remaining_prio.append(pid)
-                    self._priority_ids = remaining_prio
-                if nxt is None:
                     nxt = next((x for x in self._items if x["status"] == "listo"), None)
                 if not nxt:
                     return   # flags los limpia el finally de _run_next
@@ -1324,16 +1313,7 @@ def _configurar_menu_bar_macos(api, window) -> None:
         ISSUES_URL = f"{REPO_BASE}/issues"
 
         def _lang_actual() -> str:
-            cfg_path = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "config.json"
-            try:
-                if cfg_path.exists():
-                    data = json.loads(cfg_path.read_text(encoding="utf-8"))
-                    lang = str(data.get("lang") or "").strip().lower()
-                    if lang in ("es", "en"):
-                        return lang
-            except Exception:
-                pass
-            return "es"
+            return _idioma_efectivo()
 
         def _guardar_lang(lang: str) -> None:
             cfg_path = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DOWNLOADER" / "config.json"

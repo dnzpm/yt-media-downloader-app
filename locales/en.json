@@ -1,7 +1,7 @@
 {
   "about_title": "About YT-MEDIA-DOWNLOADER",
   "about_panel_title": "About YT-MEDIA-DOWNLOADER",
-  "about_body": "YT-MEDIA-DOWNLOADER (v{version} — macOS)\nMade with 🤖🍺 to help with your tasks\n\nAuthor: {author}\nComponents managed in ~/Library/Application Support/YT-DOWNLOADER/bin/",
+  "about_body": "YT-MEDIA-DOWNLOADER (v{version} — macOS)\nMade with 🤖🍺 to help with your tasks\n\nAuthor: {author}\nComponents managed in ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "about_made_with": "Made with 🤖🍺 to help with your tasks",
   "legal_title": "Legal Notice & Licenses",
   "btn_close": "Close",
@@ -65,7 +65,7 @@
   "err_save_file": "Could not save file: {err}",
   "deps_title": "Dependencies",
   "deps_missing_title": "Missing dependencies",
-  "deps_missing_body": "To run, YT-DOWNLOADER needs to download:\n\n  • {items}\n\nAuthorize download now? They will be installed in ~/Library/Application Support/YT-DOWNLOADER/bin/",
+  "deps_missing_body": "To run, YT-MEDIA-DOWNLOADER needs to download:\n\n  • {items}\n\nAuthorize download now? They will be installed in ~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/",
   "deps_check_err": "Could not check dependencies: {err}",
   "upd_title": "yt-dlp update available",
   "upd_body": "A new version of yt-dlp ({latest}) is available. Update the engine now?",

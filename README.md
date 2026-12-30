@@ -2,10 +2,10 @@
 
 Interfaz gráfica de escritorio para macOS diseñada para facilitar la gestión y descarga de archivos de audio y video mediante herramientas de código abierto.
 
-Desarrollado por **dnzpm** (`github.com/dnzpm`) bajo Licencia MIT. La única versión oficial de este software es la publicada en el repositorio original del autor.
+Desarrollado por **DNZ** (`github.com/dnzpm`) bajo Licencia MIT. La única versión oficial de este software es la publicada en el repositorio original del autor.
 
 ## 1. Naturaleza de la herramienta
-YT-DOWNLOADER es una utilidad de interfaz visual (*wrapper*) que actúa únicamente como puente hacia herramientas de línea de comandos instaladas localmente o incluidas en el paquete. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
+YT-MEDIA-DOWNLOADER es una utilidad de interfaz visual (*wrapper*) que actúa únicamente como puente hacia herramientas de línea de comandos instaladas localmente o incluidas en el paquete. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
 
 ## 2. Cumplimiento legal según el país del usuario
 Las leyes sobre propiedad intelectual, derechos de autor, excepciones de copia privada y elusión de medidas técnicas de protección varían sustancialmente de un país a otro. **Es obligación exclusiva del usuario conocer y cumplir las leyes vigentes en su país o jurisdicción** antes de descargar, convertir o almacenar cualquier archivo, limitando el uso de esta herramienta a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.
@@ -35,7 +35,7 @@ El código fuente de esta interfaz gráfica se distribuye bajo la **Licencia MIT
 3. **Uso de nombre y respaldo:** Las versiones modificadas o redistribuidas por terceros deben indicar claramente que han sido alteradas respecto al proyecto original y no cuentan con el respaldo ni afiliación del autor original.
 
 ## 6. Agradecimientos y componentes de terceros
-YT-DOWNLOADER funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:
+YT-MEDIA-DOWNLOADER funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:
 
 | Componente | Autor / Organización | Licencia | Repositorio / Sitio oficial |
 | :--- | :--- | :--- | :--- |
@@ -56,10 +56,10 @@ YT-DOWNLOADER funciona gracias al trabajo de los creadores y comunidades de las 
 
 Desktop graphical user interface for macOS designed to simplify managing and downloading audio and video files using open-source tools.
 
-Developed by **dnzpm** (`github.com/dnzpm`) under the MIT License. The only official version of this software is hosted in the original author's repository.
+Developed by **DNZ** (`github.com/dnzpm`) under the MIT License. The only official version of this software is hosted in the original author's repository.
 
 ## 1. Nature of the Tool
-YT-DOWNLOADER is a visual interface utility (*wrapper*) that acts solely as a bridge to command-line tools installed locally or bundled within the package. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.
+YT-MEDIA-DOWNLOADER is a visual interface utility (*wrapper*) that acts solely as a bridge to command-line tools installed locally or bundled within the package. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.
 
 ## 2. Local Legal Compliance
 Laws regarding intellectual property, copyright, private copying exceptions, and circumvention of technological protection measures vary substantially from country to country. **It is the sole obligation of the user to know and comply with the laws in force in their country or jurisdiction** before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.
@@ -89,7 +89,7 @@ The source code of this graphical user interface is distributed under the **MIT 
 3. **Naming and Endorsement:** Versions modified or redistributed by third parties must clearly state that they have been altered from the original project and are neither endorsed by nor affiliated with the original author.
 
 ## 6. Third-Party Credits and Licenses
-YT-DOWNLOADER is made possible by the developers and communities behind the following open-source tools:
+YT-MEDIA-DOWNLOADER is made possible by the developers and communities behind the following open-source tools:
 
 | Component | Author / Organization | License | Official Repository / Website |
 | :--- | :--- | :--- | :--- |

@@ -37,7 +37,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=_CODESIGN_IDENTITY,
     entitlements_file=_ENTITLEMENTS_FILE,
-    icon=['assets/YT-DOWNLOADER.icns'],
+    icon=['assets/YT-MEDIA-DOWNLOADER.icns'],
 )
 coll = COLLECT(
     exe,
@@ -50,8 +50,8 @@ coll = COLLECT(
 )
 app = BUNDLE(
     coll,
-    name='YT-DOWNLOADER.app',
-    icon='assets/YT-DOWNLOADER.icns',
+    name='YT-MEDIA-DOWNLOADER.app',
+    icon='assets/YT-MEDIA-DOWNLOADER.icns',
     bundle_identifier='com.dnzpm.yt-media-downloader',
     info_plist={
         'CFBundleName': 'YT-MEDIA-DOWNLOADER',
