@@ -710,6 +710,8 @@ class BridgeAPI:
                     # Si pausado: preservar frac (reanuda). Otros: resetear a 0.
                     nuevo_frac = it.get("frac", 0.0) if it["status"] == "pausado" else 0.0
                     it.update(status="listo", frac=nuevo_frac, eta=None, error="")
+                    self._paused_ids.discard(it["id"])
+                    self._clip_canceling.discard(it["id"])
             self._sync_state()
         return self.start_queue()
 
@@ -737,6 +739,7 @@ class BridgeAPI:
         """Cancelar: termina el proceso y borra .part + temp dir (empieza de 0)."""
         target = set(item_ids or [])
         with self._lock:
+            self._force_queue = False   # [FIX] Cancelar detiene la cola automática
             for iid in target:
                 proc = self._processes.pop(iid, None)
                 if proc is not None:
@@ -745,6 +748,7 @@ class BridgeAPI:
                     except Exception:
                         pass
                 self._clip_canceling.add(iid)
+                self._paused_ids.discard(iid)
                 # Borrar temp dir asociado si existe
                 it = self._find(iid)
                 temp_dir = (it or {}).get("_temp_dir")
@@ -754,6 +758,10 @@ class BridgeAPI:
                         _shutil.rmtree(temp_dir, ignore_errors=True)
                     except Exception:
                         pass
+            for it in self._items:
+                if it["id"] in target and it["status"] in ("listo", "descargando", "pausado"):
+                    it.update(status="cancelado", eta=None, error="")
+            self._sync_state()
         return {"ok": True}
 
     def retry_items(self, item_ids: list[str]) -> dict[str, Any]:
@@ -764,6 +772,8 @@ class BridgeAPI:
                 if it["id"] in target:
                     it["status"] = "consultando"
                     it["error"] = ""
+                    self._paused_ids.discard(it["id"])
+                    self._clip_canceling.discard(it["id"])
                     to_query.append((it["id"], it["url"], it["norm"]))
             self._sync_state()
         for iid, url, norm in to_query:
@@ -825,6 +835,18 @@ class BridgeAPI:
                 return {"ok": True}
             if not tiene_ytdlp():
                 return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
+            if force:
+                requeued = False
+                for it in self._items:
+                    st = it.get("status")
+                    if st in ("pausado", "cancelado"):
+                        nuevo_frac = it.get("frac", 0.0) if st == "pausado" else 0.0
+                        it.update(status="listo", frac=nuevo_frac, eta=None, error="")
+                        self._paused_ids.discard(it["id"])
+                        self._clip_canceling.discard(it["id"])
+                        requeued = True
+                if requeued:
+                    self._sync_state()
             self._force_queue = force
         threading.Thread(target=self._run_next, daemon=True).start()
         return {"ok": True}
