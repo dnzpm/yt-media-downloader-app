@@ -11,7 +11,7 @@ a = Analysis(
     pathex=['.'],
     binaries=[],
     datas=[('ui', 'ui'), ('assets', 'assets')],
-    hiddenimports=['deps_manager', 'deps_hook', 'certifi'],
+    hiddenimports=['deps_manager', 'deps_hook', 'i18n', 'certifi'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -52,7 +52,7 @@ app = BUNDLE(
     coll,
     name='YT-DOWNLOADER.app',
     icon='assets/YT-DOWNLOADER.icns',
-    bundle_identifier='com.donzepam.yt-downloader',
+    bundle_identifier='com.dnzpm.yt-downloader',
     info_plist={
         'CFBundleName': 'YT-DOWNLOADER',
         'CFBundleDisplayName': 'YT-DOWNLOADER',
