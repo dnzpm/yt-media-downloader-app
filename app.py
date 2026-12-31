@@ -1608,6 +1608,7 @@ def _abrir_ventana_about_macos() -> None:
             NSTextAlignmentLeft,
             NSTextField,
             NSTextView,
+            NSViewMinYMargin,
             NSWindowStyleMaskClosable,
             NSWindowStyleMaskTitled,
             NSWorkspace,
@@ -1695,6 +1696,10 @@ def _abrir_ventana_about_macos() -> None:
                 more_btn.layer().setCornerRadius_(12.0)
                 more_btn.layer().setMasksToBounds_(True)
 
+            # Arriba pegados al borde superior: al crecer la ventana no se desplazan
+            for _v in (title_lbl, made_lbl, more_btn):
+                _v.setAutoresizingMask_(NSViewMinYMargin)
+
             close_btn = NSButton.alloc().initWithFrame_(NSMakeRect((w - 88) / 2, 16, 88, 24))
             close_btn.setTitle_(_tr("btn_accept", lang=_lang_about))
             if hasattr(close_btn, "cell") and close_btn.cell():
@@ -1751,26 +1756,28 @@ def _abrir_ventana_about_macos() -> None:
                     next_expanded = scroll.isHidden()
                     target_h = h_expanded if next_expanded else h_compact
 
+                    # target_h es el alto del CONTENIDO; la ventana suma además la barra de título.
+                    # El borde superior no se mueve: solo crece o se encoge hacia abajo.
                     frame = panel.frame()
-                    delta = target_h - frame.size.height
-                    frame.origin.y -= delta
-                    frame.size.height = target_h
-                    # Sin animacion: cambio instantaneo (evita saltos y solapamiento)
-                    panel.setFrame_display_(frame, True)
+                    alto_ventana = panel.frameRectForContentRect_(NSMakeRect(0, 0, w, target_h)).size.height
+                    frame.origin.y += frame.size.height - alto_ventana
+                    frame.size.height = alto_ventana
 
-                    title_lbl.setFrame_(NSMakeRect(24, target_h - 78, w - 48, 28))
-                    made_lbl.setFrame_(NSMakeRect(24, target_h - 106, w - 48, 22))
-                    more_w = 88
-                    more_x = (w - more_w) / 2
-                    btn_y = target_h - 142
-                    more_btn.setFrame_(NSMakeRect(more_x, btn_y, more_w, 24))
-
-                    scroll.setHidden_(not next_expanded)
-                    for b, _ in link_buttons:
-                        b.setHidden_(not next_expanded)
-                    author_lbl.setHidden_(not next_expanded)
+                    def _mostrar_detalle(visible: bool) -> None:
+                        scroll.setHidden_(not visible)
+                        for b, _ in link_buttons:
+                            b.setHidden_(not visible)
+                        author_lbl.setHidden_(not visible)
 
                     more_btn.setTitle_(_tr("btn_less", lang=_lang_about) if next_expanded else _tr("btn_more", lang=_lang_about))
+
+                    # Al abrir: primero crece la ventana y después aparece el detalle.
+                    # Al cerrar: primero se esconde el detalle y después se encoge.
+                    if not next_expanded:
+                        _mostrar_detalle(False)
+                    panel.setFrame_display_animate_(frame, True, True)
+                    if next_expanded:
+                        _mostrar_detalle(True)
 
                 @objc.IBAction
                 def closePanel_(self, sender) -> None:

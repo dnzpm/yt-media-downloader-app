@@ -63,6 +63,6 @@ app = BUNDLE(
         'CFBundleDisplayName': 'YT-MEDIA-DOWNLOADER',
         'CFBundleShortVersionString': _APP_VERSION,
         'CFBundleVersion': _APP_VERSION,
-        'NSHumanReadableCopyright': '© DNZ — yt-dlp, FFmpeg, pywebview',
+        'NSHumanReadableCopyright': '© 2026 DNZ',
     },
 )
