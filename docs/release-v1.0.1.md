@@ -1,43 +1,75 @@
-# YT-MEDIA-DOWNLOADER v1.0.1
+# YT-MEDIA-DOWNLOADER v1.0.1 — first public release 🎉
 
-Primera versión pública de YT-MEDIA-DOWNLOADER: una app para Mac, sin fines comerciales, pensada por alguien que no programa y hecha junto a varias IAs, que quiere ir mejorándola con lo que cuente la gente. Está en español y en inglés. Por ahora baja videos y audio de YouTube desde una ventana simple, con cola de descargas.
+A simple, minimalist Mac app to download YouTube videos and audio. Paste a link, pick the quality, done. No Terminal needed.
 
-*First public release of YT-MEDIA-DOWNLOADER: a non-commercial Mac app made by a non-programmer, hoping to grow it with community feedback. Available in English and Spanish. For now it downloads YouTube videos and audio from a simple window, with a queue.*
+I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a few more AIs because I wanted it for my own work, and now I'd love for it to be useful to you too. It's free, non-commercial, and open to feedback and translations.
 
-## Qué trae / What's included
+## What it does
 
-- **Sin Terminal:** pega el link (o deja el cuadro vacío y se toma el que tengas copiado).
-- **Calidad a tu gusto:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3). Recorte de clips con la tijera.
-- **Cola inteligente:** puedes dejarla guardada, y si el archivo ya existe, el nuevo se guarda con fecha y hora para no pisarlo.
-- **Hecha para Mac:** abre en el Finder y manda a la Papelera desde la ventana.
+- **Paste and go:** paste a link, or leave the box empty and it takes the one you have copied.
+- **Your quality:** MP4, specific resolutions (up to 4K) or audio only (M4A / MP3). Cut a clip with the scissors.
+- **Smart queue:** add several links, keep the queue for next time, and if a file already exists the new one gets a date and time so nothing is overwritten.
+- **Made for Mac:** open in Finder or send to Trash right from the window.
+- **English and Spanish.** More languages can be added by the community.
 
-## Importante / Heads up
+## Heads up
 
-- Esta versión es para Macs con **Apple Silicon** (M1 o más nuevos). No abre en Macs con Intel.
-- *This build is for **Apple Silicon** Macs (M1 or newer). It won't open on Intel Macs.*
+- This build is for **Apple Silicon** Macs (M1 or newer). It won't open on Intel Macs.
+- The app isn't signed with Apple's paid certificate, so on first launch macOS may say it's from an unidentified developer.
 
-## Cómo instalarla y abrirla / How to install and open
+## How to install
 
-1. Baja `YT-MEDIA-DOWNLOADER-1.0.1.dmg` y arrastra **YT-MEDIA-DOWNLOADER** a *Aplicaciones*.
-2. **Primera vez:** como la app no está firmada con el certificado de pago de Apple, macOS puede avisar que viene de un desarrollador no identificado.
-   - **Opción A:** clic derecho (o Control + clic) sobre la app → **Abrir** → confirmar.
-   - **Opción B:** en la Terminal: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
-3. Si te faltan yt-dlp o FFmpeg, la app te pregunta si quieres bajarlos (los verifica antes de instalar).
+1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` and drag the app to *Applications*.
+2. First time only: right-click (or Control + click) the app → **Open** → confirm. Or, in Terminal: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
+3. If yt-dlp or FFmpeg are missing, the app asks to download them (it verifies them before installing).
 
-## Verificación / Verification
-
-Para comprobar que el DMG llegó intacto, desde la carpeta donde lo bajaste junto a `SHA256SUMS.txt`:
+**Check your download** (put `SHA256SUMS.txt` next to the DMG):
 
 ```
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-## Gracias / Thanks
+## Thanks
 
-Funciona gracias a [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) y las compilaciones para Mac de [Martin Riedl](https://ffmpeg.martin-riedl.de), además de pywebview, PyObjC, certifi, Python y PyInstaller. Detalle completo en el [README](README.md).
+This isn't just a pretty face 💅🏼. It runs on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) and the Mac builds by [Martin Riedl](https://ffmpeg.martin-riedl.de), plus pywebview, PyObjC, certifi, Python and PyInstaller. Full details in the [README](README.md).
 
-## Aviso / Notice
+Found a bug or have an idea? Open an [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Use at your own risk and according to your local laws and each platform's Terms of Service. See [LICENSE](LICENSE).
 
-Proyecto sin fines comerciales. Se usa bajo tu propio riesgo y según las leyes de tu país y los Términos de Servicio de cada plataforma. Más detalle en el [README](README.md) y en [LICENSE](LICENSE).
+---
 
-*Non-commercial project. Use at your own risk and according to your local laws and each platform's Terms of Service. See the [README](README.md) and [LICENSE](LICENSE) for details.*
+# YT-MEDIA-DOWNLOADER v1.0.1 — primera versión pública 🎉
+
+Una app simple y minimalista para Mac para bajar videos y audio de YouTube. Pegas el link, eliges la calidad y listo. Sin Terminal.
+
+Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs porque la quería para mi trabajo, y ahora me encantaría que te sirva a ti también. Es gratis, sin fines comerciales, y abierta a comentarios y traducciones.
+
+## Qué hace
+
+- **Pega y listo:** pega un link, o deja el cuadro vacío y toma el que tengas copiado.
+- **Tu calidad:** MP4, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3). Recorta un clip con la tijera.
+- **Cola inteligente:** agrega varios links, deja la cola guardada para la próxima, y si el archivo ya existe el nuevo se guarda con fecha y hora para no pisarlo.
+- **Hecha para Mac:** abre en el Finder o manda a la Papelera desde la ventana.
+- **Español e inglés.** La comunidad puede sumar más idiomas.
+
+## Ojo con esto
+
+- Esta versión es para Macs con **Apple Silicon** (M1 o más nuevos). No abre en Macs con Intel.
+- La app no está firmada con el certificado de pago de Apple, así que la primera vez macOS puede avisar que viene de un desarrollador no identificado.
+
+## Cómo instalarla
+
+1. Baja `YT-MEDIA-DOWNLOADER-1.0.1.dmg` y arrastra la app a *Aplicaciones*.
+2. Solo la primera vez: clic derecho (o Control + clic) sobre la app → **Abrir** → confirmar. O en la Terminal: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
+3. Si faltan yt-dlp o FFmpeg, la app te pregunta si quieres bajarlos (los verifica antes de instalar).
+
+**Comprueba tu descarga** (deja `SHA256SUMS.txt` junto al DMG):
+
+```
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+## Gracias
+
+**Esto no es solo una cara bonita 💅🏼.** Funciona gracias a [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) y las compilaciones para Mac de [Martin Riedl](https://ffmpeg.martin-riedl.de), más pywebview, PyObjC, certifi, Python y PyInstaller. Detalle completo en el [README](README.md).
+
+¿Encontraste un error o tienes una idea? Abre un [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Úsala bajo tu propio riesgo y según las leyes de tu país y los Términos de Servicio de cada plataforma. Ver [LICENSE](LICENSE).
