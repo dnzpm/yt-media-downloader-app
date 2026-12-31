@@ -118,7 +118,7 @@ La comparto por si le sirve a alguien más, y porque con tus comentarios puede i
 ## Qué puedes hacer
 
 - **Pegar un link y listo.** Si dejas el cuadro vacío y aprietas *Agregar*, toma el link que tengas copiado.
-- **Bajar solo el trozo que necesitas ✂️:** marca inicio y fin y descarga solo ese tramo, sin bajar el video completo. Ideal para videos larguísimos (de horas).
+- **Bajar solo el trozo que necesitas ✂️:** marca inicio y fin y descarga solo ese tramo, sin bajar el video completo. Ideal para videos largos (de horas).
 - **Armar una cola** de descargas y mirar el avance de cada una. Puedes dejarla guardada para la próxima vez.
 - **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
 - **Modo Auto:** si lo activas, baja los videos apenas los agregas.

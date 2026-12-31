@@ -47,7 +47,7 @@ Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs p
 ## Qué hace
 
 - **Pega y listo:** pega un link, o deja el cuadro vacío y toma el que tengas copiado.
-- **Baja solo el trozo que necesitas:** elige inicio y fin y descarga únicamente ese clip, sin bajar el video completo. Ideal para videos larguísimos (de horas).
+- **Baja solo el trozo que necesitas:** elige inicio y fin y descarga únicamente ese clip, sin bajar el video completo. Ideal para videos largos (de horas).
 - **Tu calidad:** MP4, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
 - **Cola inteligente:** agrega varios links, deja la cola guardada para la próxima, y si el archivo ya existe el nuevo se guarda con fecha y hora para no pisarlo.
 - **Hecha para Mac:** abre en el Finder o manda a la Papelera desde la ventana.
