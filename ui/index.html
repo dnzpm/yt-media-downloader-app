@@ -276,6 +276,11 @@
     .pill-auto i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
     .pill-auto.on{background:transparent;color:var(--text);border-color:var(--line)}
     .pill-auto.on i{background:var(--green)}.pill-auto.on i::after{left:14px}
+    .pill-keep{background:none;border:0;padding:0;color:var(--muted);font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+    .pill-keep i{position:relative;width:22px;height:12px;border-radius:6px;background:#94a3b8;transition:background .2s}
+    .pill-keep i::after{content:"";position:absolute;left:2px;top:2px;width:8px;height:8px;border-radius:50%;background:#fff;transition:left .2s}
+    .pill-keep.on i{background:var(--green)}.pill-keep.on i::after{left:12px}
+    .pill-keep.on{color:var(--text)}
     .row{border:1.5px solid rgba(255,255,255,.85);background:rgba(255,255,255,.6);border-radius:14px}
     .row.selected{border-color:var(--accent);background:rgba(37,99,235,.1)}
     .bar{height:14px;border-radius:7px;background:rgba(37,99,235,.16);border:1px solid rgba(37,99,235,.35)}
@@ -362,7 +367,7 @@
       <div class="footer-right">
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-right:6px;">
           <span id="queueCount" style="color:var(--muted);font-size:12px;">0 en cola</span>
-          <button id="btnKeepQueue" type="button" style="background:none;border:0;padding:0;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;">Conservar la cola: OFF</button>
+          <button id="btnKeepQueue" class="pill-keep" type="button" role="switch" aria-pressed="false"><i></i><span id="keepLabel">Conservar la cola</span></button>
         </div>
         <button class="btn primary" id="btnDownload" style="height:40px">Descargar todo</button>
       </div>
@@ -468,9 +473,10 @@
       const inQueue = state.items.filter(it => it.status === "consultando" || it.status === "listo").length;
       queueCount.textContent = state.note || __t("in_queue", { n: inQueue }, `${inQueue} en cola`, `${inQueue} in queue`);
       if (btnKeepQueue) {
-        const estado = state.keep_queue ? "<strong>ON</strong>" : "OFF";
-        btnKeepQueue.innerHTML = __t(state.keep_queue ? "keep_on" : "keep_off", {}, `Conservar la cola: ${estado}`, `Keep queue: ${estado}`);
-        btnKeepQueue.style.color = "var(--muted)";
+        btnKeepQueue.classList.toggle("on", !!state.keep_queue);
+        btnKeepQueue.setAttribute("aria-pressed", state.keep_queue ? "true" : "false");
+        const kl = document.getElementById("keepLabel");
+        if (kl) kl.textContent = __t("keep_label", {}, "Conservar la cola", "Keep queue");
       }
 
       btnAuto.classList.toggle("on", state.auto);
@@ -1292,7 +1298,7 @@ function openQualityPopover(itemId, anchorEl) {
 
 <script id="ytd-i18n-runtime">
 (() => {
-  const FALLBACK = {"es": {"hdr_title": "Título", "hdr_status": "Estado", "hdr_quality": "Calidad", "hdr_size": "Tamaño", "hdr_duration": "Duración", "hdr_progress": "Avance", "empty_title": "No hay enlaces en la cola 🤔", "empty_sub": "Pega la URL 📺 y dale a Agregar 🔍", "url_placeholder": "Pega un enlace, o deja vacío y pulsa Agregar…", "btn_clear_title": "Limpiar", "btn_add": "Agregar", "btn_auto": "Auto", "btn_auto_title": "Descarga automática", "btn_folder": "📁 Carpeta", "save_in": "Guardar en: {folder}", "in_queue": "{n} en cola", "keep_off": "Conservar la cola: OFF", "keep_on": "Conservar la cola: <strong>ON</strong>", "btn_download_all": "Descargar todo", "sel_one": "1 seleccionado", "sel_many": "{n} seleccionados", "st_query": "Consultando…", "st_ready": "Preparado", "st_waiting": "Esperando", "st_downloading": "Descargando", "st_paused": "Pausado", "st_done": "Completo", "st_dup": "Duplicado", "st_canceled": "Cancelado", "st_error": "Error", "done_link": "Abrir ↗", "dup_copy": "Descargar copia", "dup_remove": "Quitar", "act_pause": "Pausar", "act_resume": "Reanudar", "act_download": "Descargar", "act_retry": "Reintentar", "act_copy": "Copiar enlace", "act_finder": "Mostrar en Finder", "act_remove": "Quitar de la lista", "act_cancel": "Cancelar", "act_delete": "Mover a Papelera", "clip_title": "Recortar ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Quitar recorte", "clip_cancel": "Cancelar", "clip_save": "Recortar", "clip_hint": "Ingresa In y Out para calcular el recorte.", "clip_span": "Duración del recorte: {span}"}, "en": {"hdr_title": "Title", "hdr_status": "Status", "hdr_quality": "Quality", "hdr_size": "Size", "hdr_duration": "Duration", "hdr_progress": "Progress", "empty_title": "No links in the queue 🤔", "empty_sub": "Paste the URL 📺 and click Add 🔍", "url_placeholder": "Paste a link, or leave empty and click Add…", "btn_clear_title": "Clear", "btn_add": "Add", "btn_auto": "Auto", "btn_auto_title": "Auto download", "btn_folder": "📁 Folder", "save_in": "Save to: {folder}", "in_queue": "{n} in queue", "keep_off": "Keep queue: OFF", "keep_on": "Keep queue: <strong>ON</strong>", "btn_download_all": "Download all", "sel_one": "1 selected", "sel_many": "{n} selected", "st_query": "Checking…", "st_ready": "Ready", "st_waiting": "Waiting", "st_downloading": "Downloading", "st_paused": "Paused", "st_done": "Done", "st_dup": "Duplicate", "st_canceled": "Cancelled", "st_error": "Error", "done_link": "Open ↗", "dup_copy": "Download copy", "dup_remove": "Remove", "act_pause": "Pause", "act_resume": "Resume", "act_download": "Download", "act_retry": "Retry", "act_copy": "Copy link", "act_finder": "Reveal in Finder", "act_remove": "Remove from list", "act_cancel": "Cancel", "act_delete": "Move to Trash", "clip_title": "Trim ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Clear clip", "clip_cancel": "Cancel", "clip_save": "Trim", "clip_hint": "Enter In and Out to calculate the clip.", "clip_span": "Clip duration: {span}"}};
+  const FALLBACK = {"es": {"hdr_title": "Título", "hdr_status": "Estado", "hdr_quality": "Calidad", "hdr_size": "Tamaño", "hdr_duration": "Duración", "hdr_progress": "Avance", "empty_title": "No hay enlaces en la cola 🤔", "empty_sub": "Pega la URL 📺 y dale a Agregar 🔍", "url_placeholder": "Pega un enlace, o deja vacío y pulsa Agregar…", "btn_clear_title": "Limpiar", "btn_add": "Agregar", "btn_auto": "Auto", "btn_auto_title": "Descarga automática", "btn_folder": "📁 Carpeta", "save_in": "Guardar en: {folder}", "in_queue": "{n} en cola", "btn_download_all": "Descargar todo", "sel_one": "1 seleccionado", "sel_many": "{n} seleccionados", "st_query": "Consultando…", "st_ready": "Preparado", "st_waiting": "Esperando", "st_downloading": "Descargando", "st_paused": "Pausado", "st_done": "Completo", "st_dup": "Duplicado", "st_canceled": "Cancelado", "st_error": "Error", "done_link": "Abrir ↗", "dup_copy": "Descargar copia", "dup_remove": "Quitar", "act_pause": "Pausar", "act_resume": "Reanudar", "act_download": "Descargar", "act_retry": "Reintentar", "act_copy": "Copiar enlace", "act_finder": "Mostrar en Finder", "act_remove": "Quitar de la lista", "act_cancel": "Cancelar", "act_delete": "Mover a Papelera", "clip_title": "Recortar ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Quitar recorte", "clip_cancel": "Cancelar", "clip_save": "Recortar", "clip_hint": "Ingresa In y Out para calcular el recorte.", "clip_span": "Duración del recorte: {span}", "keep_label": "Conservar la cola"}, "en": {"hdr_title": "Title", "hdr_status": "Status", "hdr_quality": "Quality", "hdr_size": "Size", "hdr_duration": "Duration", "hdr_progress": "Progress", "empty_title": "No links in the queue 🤔", "empty_sub": "Paste the URL 📺 and click Add 🔍", "url_placeholder": "Paste a link, or leave empty and click Add…", "btn_clear_title": "Clear", "btn_add": "Add", "btn_auto": "Auto", "btn_auto_title": "Auto download", "btn_folder": "📁 Folder", "save_in": "Save to: {folder}", "in_queue": "{n} in queue", "btn_download_all": "Download all", "sel_one": "1 selected", "sel_many": "{n} selected", "st_query": "Checking…", "st_ready": "Ready", "st_waiting": "Waiting", "st_downloading": "Downloading", "st_paused": "Paused", "st_done": "Done", "st_dup": "Duplicate", "st_canceled": "Cancelled", "st_error": "Error", "done_link": "Open ↗", "dup_copy": "Download copy", "dup_remove": "Remove", "act_pause": "Pause", "act_resume": "Resume", "act_download": "Download", "act_retry": "Retry", "act_copy": "Copy link", "act_finder": "Reveal in Finder", "act_remove": "Remove from list", "act_cancel": "Cancel", "act_delete": "Move to Trash", "clip_title": "Trim ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Clear clip", "clip_cancel": "Cancel", "clip_save": "Trim", "clip_hint": "Enter In and Out to calculate the clip.", "clip_span": "Clip duration: {span}", "keep_label": "Keep queue"}};
   let CATALOG = FALLBACK;
 
   function normLang(lang) {
@@ -1389,11 +1395,8 @@ function openQualityPopover(itemId, anchorEl) {
       if (fl && fl.textContent && fl.textContent.startsWith("Guardar en: ")) {
         fl.textContent = t("save_in", { folder: fl.textContent.slice("Guardar en: ".length) });
       }
-      const kq = document.getElementById("btnKeepQueue");
-      if (kq && /Conservar la cola:/i.test(kq.textContent || "")) {
-        const isOn = /ON/i.test(kq.textContent || "");
-        kq.innerHTML = t(isOn ? "keep_on" : "keep_off");
-      }
+      const kl = document.getElementById("keepLabel");
+      if (kl) kl.textContent = t("keep_label");
       const qc = document.getElementById("queueCount");
       if (qc && /en cola$/i.test((qc.textContent || "").trim())) {
         const n = parseInt((qc.textContent || "").trim(), 10);
