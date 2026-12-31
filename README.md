@@ -1,10 +1,15 @@
-# YT-MEDIA-DOWNLOADER
+ # YT-MEDIA-DOWNLOADER
 
 **Español** · [English](#english)
 
 Una app para Mac que baja videos y audio de YouTube con una ventanita simple. Sin abrir la Terminal, sin comandos.
 
-La hice yo, que **no soy programador**: trabajo en audiovisual y me cansé de pelear con la terminal cada vez que necesitaba un video. Empezó como un experimento para aprender cómo se arma una app, y terminó siendo algo que me sirve en el trabajo. La comparto por si le sirve a alguien más, y porque con tus comentarios puede ir mejorando. No tiene fines comerciales.
+La pensé yo, pero la hicimos con Claude, Gemini, DeepSeek y tantos que no recuerdo 😏🍺🤖
+Turnándonos según quién tuviera el límite diario sin agotar.
+
+No programo, hago videos. Solo quería bajar videos sin usar terminal ni apps con límites diarios. Así partió; después quise dejarlos en cola para no esperar uno por uno, y de ahí se fueron sumando ideas.
+
+La comparto por si le sirve a alguien más, y porque con tus comentarios puede ir mejorando. No tiene fines comerciales.
 
 ## Qué puedes hacer
 
@@ -103,7 +108,12 @@ La única versión oficial es la publicada en este repositorio.
 
 A Mac app that downloads YouTube videos and audio through a simple little window. No Terminal, no commands.
 
-I made it, and I'm **not a programmer**: I work in audiovisual production and got tired of wrestling with the command line every time I needed a video. It started as an experiment to learn how an app gets built, and ended up being something that helps me at work. I'm sharing it in case it helps someone else, and because your feedback can make it better. It's non-commercial.
+I came up with it, but we built it together with Claude, Gemini, DeepSeek and so many others I can't remember 😏🍺🤖
+Taking turns depending on whoever still had some daily limit left.
+
+I don't code, I make videos. I just wanted to download videos without using the terminal or apps with daily limits. That's how it started; then I wanted to queue them up so I wouldn't have to wait one by one, and ideas kept piling on from there.
+
+I'm sharing it in case it helps someone else, and because your feedback can make it better. It's non-commercial.
 
 ## What you can do
 

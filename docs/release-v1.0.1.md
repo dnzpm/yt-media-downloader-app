@@ -1,6 +1,6 @@
 # YT-MEDIA-DOWNLOADER v1.0.1
 
-Primera versión pública de YT-MEDIA-DOWNLOADER: una app para Mac, sin fines comerciales, hecha por alguien que no es programador y que quiere ir mejorándola con lo que cuente la gente. Está en español y en inglés. Por ahora baja videos y audio de YouTube desde una ventana simple, con cola de descargas.
+Primera versión pública de YT-MEDIA-DOWNLOADER: una app para Mac, sin fines comerciales, pensada por alguien que no programa y hecha junto a varias IAs, que quiere ir mejorándola con lo que cuente la gente. Está en español y en inglés. Por ahora baja videos y audio de YouTube desde una ventana simple, con cola de descargas.
 
 *First public release of YT-MEDIA-DOWNLOADER: a non-commercial Mac app made by a non-programmer, hoping to grow it with community feedback. Available in English and Spanish. For now it downloads YouTube videos and audio from a simple window, with a queue.*
 
