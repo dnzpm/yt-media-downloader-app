@@ -29,7 +29,9 @@ APP_SUPPORT_DIR = Path.home() / "Library" / "Application Support" / "YT-MEDIA-DO
 BIN_DIR = APP_SUPPORT_DIR / "bin"
 DEPS_STATE_FILE = APP_SUPPORT_DIR / "deps_state.json"
 
-UA = "YT-MEDIA-DOWNLOADER/1.1"
+from version import APP_VERSION
+
+UA = f"YT-MEDIA-DOWNLOADER/{APP_VERSION}"
 
 # [FIX certifi] Contexto HTTPS con CA bundle embebido (certifi).
 # Sin esto, urllib en una Mac sin Python instalado falla con

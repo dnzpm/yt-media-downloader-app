@@ -5,13 +5,18 @@ import os
 _CODESIGN_IDENTITY = os.environ.get('YTD_CODESIGN_IDENTITY') or None
 _ENTITLEMENTS_FILE = os.environ.get('YTD_ENTITLEMENTS_FILE') or None
 
+# La versión sale de version.py (única fuente)
+_ns = {}
+exec(open(os.path.join(SPECPATH, 'version.py'), encoding='utf-8').read(), _ns)
+_APP_VERSION = _ns['APP_VERSION']
+
 
 a = Analysis(
     ['app.py'],
     pathex=['.'],
     binaries=[],
     datas=[('ui', 'ui'), ('assets', 'assets'), ('locales', 'locales')],
-    hiddenimports=['deps_manager', 'deps_hook', 'i18n', 'certifi'],
+    hiddenimports=['deps_manager', 'deps_hook', 'i18n', 'version', 'certifi'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -56,8 +61,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': 'YT-MEDIA-DOWNLOADER',
         'CFBundleDisplayName': 'YT-MEDIA-DOWNLOADER',
-        'CFBundleShortVersionString': '1.0.1',
-        'CFBundleVersion': '1.0.1',
+        'CFBundleShortVersionString': _APP_VERSION,
+        'CFBundleVersion': _APP_VERSION,
         'NSHumanReadableCopyright': '© DNZ — yt-dlp, FFmpeg, pywebview',
     },
 )
