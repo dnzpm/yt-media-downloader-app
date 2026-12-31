@@ -221,7 +221,7 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
         subprocess.run(["open", url_opcional], check=False)
 
 
-QUEUE_WARN_AT = 10
+QUEUE_WARN_AT = 11
 MAX_QUEUE_ITEMS = 20
 
 

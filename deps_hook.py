@@ -62,9 +62,9 @@ def check_and_prompt_deps(
             # [2.1] Diálogo único si falta cualquiera de las dos.
             faltantes: list[str] = []
             if status.needs_ytdlp:
-                faltantes.append("yt-dlp (~30 MB)")
+                faltantes.append("yt-dlp (~38 MB)")
             if status.needs_ffmpeg:
-                faltantes.append("FFmpeg (~100 MB)")
+                faltantes.append("FFmpeg (~29 MB)")
 
             if faltantes:
                 elegido = confirm_fn(
