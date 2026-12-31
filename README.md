@@ -1,105 +1,195 @@
 # YT-MEDIA-DOWNLOADER
 
-Interfaz gráfica de escritorio para macOS diseñada para facilitar la gestión y descarga de archivos de audio y video mediante herramientas de código abierto.
+**Español** · [English](#english)
 
-Desarrollado por **DNZ** (`github.com/dnzpm`) bajo Licencia MIT. La única versión oficial de este software es la publicada en el repositorio original del autor.
+Una app para Mac que baja videos y audio de YouTube con una ventanita simple. Sin abrir la Terminal, sin comandos.
 
-## 1. Naturaleza de la herramienta
-YT-MEDIA-DOWNLOADER es una utilidad de interfaz visual (*wrapper*) que actúa como puente hacia herramientas de línea de comandos (`yt-dlp` y `FFmpeg`) instaladas localmente o gestionadas por la aplicación. En macOS, si el sistema bloquea la primera apertura por no estar firmada ni notarizada, puedes habilitarla en Ajustes del Sistema → Privacidad y seguridad. Esta aplicación no incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
+La hice yo, que **no soy programador**: trabajo en audiovisual y me cansé de pelear con la terminal cada vez que necesitaba un video. Empezó como un experimento para aprender cómo se arma una app, y terminó siendo algo que me sirve en el trabajo. La comparto por si le sirve a alguien más, y porque con tus comentarios puede ir mejorando. No tiene fines comerciales.
 
-## 2. Cumplimiento legal según el país del usuario
-Las leyes sobre propiedad intelectual, derechos de autor, excepciones de copia privada y elusión de medidas técnicas de protección varían sustancialmente de un país a otro. **Es obligación exclusiva del usuario conocer y cumplir las leyes vigentes en su país o jurisdicción** antes de descargar, convertir o almacenar cualquier archivo, limitando el uso de esta herramienta a contenido propio, de dominio público, bajo licencias abiertas o con autorización expresa del titular.
+## Qué puedes hacer
 
-## 3. Responsabilidad del usuario (Contenido y Equipo)
-La instalación, ejecución y uso de esta aplicación corren **por cuenta y riesgo exclusivo del usuario**. El autor original queda exento de toda responsabilidad en dos ámbitos fundamentales:
+- **Pegar un link y listo.** Si dejas el cuadro vacío y aprietas *Agregar*, toma el link que tengas copiado.
+- **Armar una cola** de descargas y mirar el avance de cada una. Puedes dejarla guardada para la próxima vez.
+- **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
+- **Recortar un trozo** del video (con la tijera) en vez de bajarlo completo.
+- **Modo Auto:** si lo activas, baja los videos apenas los agregas.
+- **Sin pisar archivos:** si ya tienes un archivo con ese nombre, el nuevo se guarda con la fecha y la hora al final.
+- **Abrir en el Finder** o **mover a la Papelera** desde la misma ventana.
+- **En español y en inglés.**
 
-### A. Sobre el contenido y plataformas de terceros
-* Infracciones a derechos de autor, propiedad intelectual, marcas o derechos conexos sobre los archivos descargados o convertidos.
-* Incumplimiento de los Términos de Servicio o políticas de uso de plataformas de terceros (incluyendo, entre otras, YouTube).
-* Cualquier uso ilícito, distribución no autorizada o actividad contraria a la legislación vigente en el territorio del usuario.
+Por ahora funciona con YouTube. Quiero sumar otras plataformas más adelante.
 
-### B. Sobre la ejecución y estabilidad en el sistema del usuario
-* Fallos de funcionamiento, bloqueos ("cuelgues"), congelamientos de pantalla, reinicios o cierres inesperados de la aplicación o del sistema operativo.
-* Alto consumo de CPU, memoria RAM, batería o temperatura derivado de procesos de descarga o conversión multimedia (como el procesamiento con FFmpeg).
-* Corrupción, sobrescritura o pérdida de archivos locales, así como saturación del espacio en disco.
-* Errores provocados por cambios externos en los sitios web de origen o por versiones desactualizadas de los motores subyacentes (`yt-dlp` / `FFmpeg`).
+## Cómo instalarla
 
-## 4. Exclusión de garantías y limitación de responsabilidad
-El software se suministra **"TAL CUAL" ("AS IS")** y **"SEGÚN DISPONIBILIDAD"**, sin garantías expresas ni implícitas de comerciabilidad, idoneidad para un propósito particular, rendimiento continuo o ausencia de errores. En la máxima medida permitida por la ley aplicable, el autor no responderá en ningún caso por daños directos, indirectos, incidentales, especiales o consecuentes derivados del uso, mal uso o imposibilidad de uso del software.
+> Esta versión es para Macs con **Apple Silicon** (M1 o más nuevos). En un Mac con Intel no abre.
 
-## 5. Licencia, modificaciones y redistribución (Forks)
-El código fuente de esta interfaz gráfica se distribuye bajo la **Licencia MIT** (ver archivo `LICENSE`). Cualquier persona es libre de usar, copiar, modificar, fusionar, publicar o redistribuir el código bajo las siguientes condiciones:
+1. Baja el archivo `YT-MEDIA-DOWNLOADER-1.0.1.dmg` desde [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
+2. Ábrelo y arrastra **YT-MEDIA-DOWNLOADER** a tu carpeta *Aplicaciones*.
+3. **La primera vez que la abras**, macOS puede avisarte que viene de un desarrollador no identificado. Es normal: la app no está firmada con el certificado de pago de Apple. Puedes abrirla así:
+   - **Opción A:** haz clic derecho (o Control + clic) sobre la app en *Aplicaciones*, elige **Abrir** y confirma.
+   - **Opción B:** en la Terminal, pega: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
 
-1. **Atribución obligatoria:** Toda copia, derivado o redistribución del software debe conservar el archivo `LICENSE` original y mantener el crédito visible al autor original.
-2. **Exención sobre versiones modificadas:** Si un tercero crea un *fork*, modifica el código, empaqueta ejecutables propios o redistribuye una versión alterada de esta aplicación, el autor original no tiene vínculo, control ni responsabilidad alguna sobre dichas modificaciones, ni sobre posibles fallos, código malicioso o usos indebidos introducidos en versiones de terceros.
-3. **Uso de nombre y respaldo:** Las versiones modificadas o redistribuidas por terceros deben indicar claramente que han sido alteradas respecto al proyecto original y no cuentan con el respaldo ni afiliación del autor original.
+**Si quieres comprobar que el archivo no se dañó:** en la carpeta donde bajaste el DMG y `SHA256SUMS.txt`, pega `shasum -a 256 -c SHA256SUMS.txt`. Debe decir *OK*.
 
-## 6. Agradecimientos y componentes de terceros
-YT-MEDIA-DOWNLOADER funciona gracias al trabajo de los creadores y comunidades de las siguientes herramientas de código abierto:
+## La primera vez que la usas
 
-| Componente | Autor / Organización | Licencia | Repositorio / Sitio oficial |
+Si en tu Mac faltan **yt-dlp** o **FFmpeg** (los dos programas que hacen el trabajo de verdad), la app te avisa y te pregunta si quieres bajarlos. Se guardan en una carpeta de la app (`~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/`) y se verifican antes de instalar. Mientras bajan, ves el avance abajo a la derecha. Si los tienes instalados de antes (por ejemplo con Homebrew), la app los usa y no te pregunta nada.
+
+## ¿Algo no funciona o tienes ideas?
+
+Cuéntame en [Issues](https://github.com/dnzpm/yt-media-downloader-app/issues). Si la app falla con un video, copia el mensaje de error que aparece en la fila: ayuda mucho.
+
+## Gracias
+
+Esta app es solo la "carita" de un trabajo enorme que hicieron otras personas, y sin ellas no existiría:
+
+| Quién | Para qué sirve aquí | Licencia | Enlace |
 | :--- | :--- | :--- | :--- |
-| **yt-dlp** | Comunidad yt-dlp | Unlicense (fuente; binarios con deps. GPLv3+/MIT/BSD/MPLv2) | `github.com/yt-dlp/yt-dlp` |
-| **FFmpeg** | Proyecto FFmpeg / Fabrice Bellard | LGPLv2.1+ / GPLv3+ (según compilación) | `ffmpeg.org` / `github.com/yt-dlp/FFmpeg-Builds` |
-| **pywebview** | Roman Sirokov | BSD-3-Clause | `github.com/r0x0r/pywebview` |
-| **Python** | Python Software Foundation | PSF License | `python.org` |
-| **PyInstaller** | Equipo de PyInstaller | GPLv2+ (con excepción de bootloader) | `github.com/pyinstaller/pyinstaller` |
+| **yt-dlp** | Es el que baja los videos | Unlicense (el programa; sus piezas internas tienen otras licencias) | [github.com/yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) |
+| **FFmpeg** | Une audio y video, recorta y convierte | LGPL / GPL, según la compilación | [ffmpeg.org](https://ffmpeg.org) |
+| **Martin Riedl** | Publica las compilaciones de FFmpeg para Mac que descarga la app | Ver su sitio | [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) · [código](https://gitlab.com/martinr92/ffmpeg) |
+| **pywebview** | Hace posible la ventana de la app | BSD-3-Clause | [github.com/r0x0r/pywebview](https://github.com/r0x0r/pywebview) |
+| **PyObjC** | Conecta la app con los avisos y menús de macOS | MIT | [github.com/ronaldoussoren/pyobjc](https://github.com/ronaldoussoren/pyobjc) |
+| **certifi** | Certificados para conectarse a internet de forma segura | MPL-2.0 | [github.com/certifi/python-certifi](https://github.com/certifi/python-certifi) |
+| **Python** | El lenguaje en que está escrita | PSF | [python.org](https://www.python.org) |
+| **PyInstaller** | Empaqueta todo en una app para Mac | GPLv2+ (con excepción para el cargador) | [pyinstaller.org](https://pyinstaller.org) |
 
-*(Nota: Los ejecutables compilados como `yt-dlp_macos` integran dependencias de terceros bajo licencias GPLv3+, MIT, BSD-3-Clause y MPLv2 detalladas en `THIRD_PARTY_LICENSES.txt` del repositorio oficial de `yt-dlp`. El código fuente completo de FFmpeg está disponible en sus repositorios oficiales).*
-
-## 7. Marcas registradas
-"FFmpeg" es una marca registrada de Fabrice Bellard. "macOS" es una marca registrada de Apple Inc. "YouTube" y los nombres de otras plataformas compatibles pertenecen a sus respectivos propietarios y se mencionan únicamente con fines descriptivos de compatibilidad.
+*El programa `yt-dlp_macos` incluye piezas de terceros con licencias GPLv3+, MIT, BSD-3-Clause y MPLv2, detalladas en `THIRD_PARTY_LICENSES.txt` del repositorio oficial de yt-dlp. El código completo de FFmpeg está en sus repositorios oficiales.*
 
 ---
 
-# YT-MEDIA-DOWNLOADER
+## Aviso legal
 
-Desktop graphical user interface for macOS designed to simplify managing and downloading audio and video files using open-source tools.
+### 1. Qué es esta herramienta
+YT-MEDIA-DOWNLOADER es una interfaz visual (*wrapper*) que sirve de puente hacia programas de línea de comandos (`yt-dlp` y `FFmpeg`), instalados en tu Mac o gestionados por la app. No incluye buscadores de contenido protegido ni servidores propios, y su autor no aloja, distribuye ni controla material audiovisual de terceros.
 
-Developed by **DNZ** (`github.com/dnzpm`) under the MIT License. The only official version of this software is hosted in the original author's repository.
+### 2. Las leyes de tu país
+Las leyes de propiedad intelectual, derechos de autor, copia privada y elusión de medidas técnicas de protección cambian mucho de un país a otro. **Es responsabilidad exclusiva de cada persona conocer y cumplir las leyes de su país** antes de descargar, convertir o guardar cualquier archivo, y usar esta herramienta solo con contenido propio, de dominio público, con licencias abiertas o con autorización de quien tiene los derechos.
 
-## 1. Nature of the Tool
-YT-MEDIA-DOWNLOADER is a visual interface utility (*wrapper*) that acts as a bridge to command-line tools (`yt-dlp` and `FFmpeg`) installed locally or managed by the application. On macOS, if Gatekeeper blocks the first launch because the app is unsigned/notarized, allow it in System Settings → Privacy & Security. This application does not include search engines for copyrighted material or host any servers, and its author does not host, distribute, or control third-party audiovisual content.
+### 3. Tu responsabilidad
+La instalación y el uso de esta app son **por cuenta y riesgo exclusivo de quien la usa**. El autor queda exento de responsabilidad en dos ámbitos:
 
-## 2. Local Legal Compliance
-Laws regarding intellectual property, copyright, private copying exceptions, and circumvention of technological protection measures vary substantially from country to country. **It is the sole obligation of the user to know and comply with the laws in force in their country or jurisdiction** before downloading, converting, or storing any file, limiting usage to self-owned content, public domain works, open-licensed media, or material with explicit authorization from the rights holder.
+**A. Contenido y plataformas de terceros**
+* Infracciones a derechos de autor, propiedad intelectual, marcas o derechos conexos sobre los archivos descargados o convertidos.
+* Incumplimiento de los Términos de Servicio de plataformas de terceros (incluyendo, entre otras, YouTube).
+* Cualquier uso ilícito, distribución no autorizada o actividad contraria a la ley del territorio de quien la usa.
 
-## 3. User Responsibility (Content and System)
-The installation, execution, and use of this application are **at the user's sole risk and responsibility**. The original author is exempt from all liability in two primary areas:
+**B. Funcionamiento en tu equipo**
+* Fallos, bloqueos, congelamientos, reinicios o cierres inesperados de la app o del sistema.
+* Alto consumo de CPU, memoria, batería o temperatura durante descargas o conversiones (por ejemplo, el procesamiento con FFmpeg).
+* Corrupción, sobrescritura o pérdida de archivos, o falta de espacio en disco.
+* Errores por cambios en los sitios de origen o por versiones desactualizadas de `yt-dlp` o `FFmpeg`.
 
-### A. Content and Third-Party Platforms
-* Infringement of copyright, intellectual property, trademarks, or related rights on downloaded or converted files.
-* Violation of Terms of Service or usage policies of third-party platforms (including, without limitation, YouTube).
-* Any unlawful use, unauthorized distribution, or activity contrary to applicable laws in the user's territory.
+### 4. Sin garantías
+El software se entrega **"TAL CUAL" ("AS IS")** y **"SEGÚN DISPONIBILIDAD"**, sin garantías expresas ni implícitas de comerciabilidad, idoneidad para un propósito particular, rendimiento continuo o ausencia de errores. En la máxima medida que permita la ley, el autor no responde por daños directos, indirectos, incidentales, especiales o consecuentes derivados del uso, mal uso o imposibilidad de uso del software.
 
-### B. Execution and Stability on the User's Device
-* Malfunctions, freezes, screen hangs, reboots, or unexpected crashes of the application or the operating system.
-* High CPU, RAM, battery, or thermal usage resulting from multimedia downloading or conversion processes (such as FFmpeg processing).
-* Corruption, overwriting, or loss of local files, as well as disk space saturation.
-* Errors caused by external changes on source websites or outdated versions of the underlying engines (`yt-dlp` / `FFmpeg`).
+### 5. Licencia, copias y versiones modificadas
+El código se distribuye bajo la **Licencia MIT** (ver el archivo [`LICENSE`](LICENSE)). Puedes usarlo, copiarlo, modificarlo y redistribuirlo según esa licencia, conservando el aviso de copyright y el texto de la licencia.
 
-## 4. Disclaimer of Warranties and Limitation of Liability
-The software is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, continuous performance, or non-infringement. To the maximum extent permitted by applicable law, in no event shall the author be liable for any direct, indirect, incidental, special, or consequential damages arising out of the use, misuse, or inability to use the software.
+Si alguien hace un *fork*, modifica el código o publica su propia versión de la app:
+1. Debe indicar claramente que es una versión modificada y que **no es la oficial** ni cuenta con el respaldo del autor original.
+2. El autor original no tiene vínculo, control ni responsabilidad sobre esas versiones, ni sobre fallos, código malicioso o usos indebidos que se introduzcan en ellas.
 
-## 5. License, Modifications, and Redistribution (Forks)
-The source code of this graphical user interface is distributed under the **MIT License** (see the `LICENSE` file). Anyone is free to use, copy, modify, merge, publish, or redistribute the code under the following conditions:
+La única versión oficial es la publicada en este repositorio.
 
-1. **Mandatory Attribution:** Any copy, derivative work, or redistribution of the software must retain the original `LICENSE` file and maintain visible credit to the original author.
-2. **Disclaimer on Modified Versions:** If a third party forks, modifies the code, packages custom executables, or redistributes an altered version of this application, the original author has no affiliation, control, or liability whatsoever for such modifications, nor for any bugs, malicious code, or misuse introduced in third-party versions.
-3. **Naming and Endorsement:** Versions modified or redistributed by third parties must clearly state that they have been altered from the original project and are neither endorsed by nor affiliated with the original author.
+### 6. Marcas
+"FFmpeg" es una marca registrada de Fabrice Bellard. "macOS" es una marca registrada de Apple Inc. "YouTube" y los nombres de otras plataformas pertenecen a sus respectivos dueños y se mencionan solo para describir compatibilidad. Este proyecto no está afiliado a ninguno de ellos.
 
-## 6. Third-Party Credits and Licenses
-YT-MEDIA-DOWNLOADER is made possible by the developers and communities behind the following open-source tools:
+---
 
-| Component | Author / Organization | License | Official Repository / Website |
+# English
+
+[Español](#yt-media-downloader) · **English**
+
+A Mac app that downloads YouTube videos and audio through a simple little window. No Terminal, no commands.
+
+I made it, and I'm **not a programmer**: I work in audiovisual production and got tired of wrestling with the command line every time I needed a video. It started as an experiment to learn how an app gets built, and ended up being something that helps me at work. I'm sharing it in case it helps someone else, and because your feedback can make it better. It's non-commercial.
+
+## What you can do
+
+- **Paste a link and go.** If you leave the box empty and press *Add*, it takes the link you have copied.
+- **Build a queue** of downloads and watch each one's progress. You can keep the queue saved for next time.
+- **Pick the quality per video:** regular MP4, specific resolutions (up to 4K), or audio only (M4A / MP3).
+- **Clip a section** of the video (with the scissors) instead of downloading all of it.
+- **Auto mode:** turn it on and videos start downloading as soon as you add them.
+- **No overwriting:** if a file with that name already exists, the new one gets the date and time added at the end.
+- **Reveal in Finder** or **move to Trash** right from the window.
+- **In English and Spanish.**
+
+It works with YouTube for now. I'd like to add other platforms later.
+
+## How to install
+
+> This version is for Macs with **Apple Silicon** (M1 or newer). It won't open on an Intel Mac.
+
+1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` from [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
+2. Open it and drag **YT-MEDIA-DOWNLOADER** into your *Applications* folder.
+3. **The first time you open it**, macOS may warn you that it's from an unidentified developer. That's expected: the app isn't signed with Apple's paid certificate. You can open it like this:
+   - **Option A:** right-click (or Control + click) the app in *Applications*, choose **Open**, and confirm.
+   - **Option B:** in Terminal, paste: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
+
+**To check the file wasn't corrupted:** in the folder where you saved the DMG and `SHA256SUMS.txt`, run `shasum -a 256 -c SHA256SUMS.txt`. It should say *OK*.
+
+## The first time you use it
+
+If your Mac is missing **yt-dlp** or **FFmpeg** (the two programs that do the real work), the app tells you and asks if you want to download them. They're stored in an app folder (`~/Library/Application Support/YT-MEDIA-DOWNLOADER/bin/`) and verified before installing. While they download, you can see the progress at the bottom right. If you already have them (for example through Homebrew), the app uses those and doesn't ask.
+
+## Something broken, or got ideas?
+
+Tell me in [Issues](https://github.com/dnzpm/yt-media-downloader-app/issues). If the app fails on a video, copy the error message shown on the row. It helps a lot.
+
+## Thank you
+
+This app is just the "face" of an enormous amount of work by other people. It wouldn't exist without them:
+
+| Who | What it does here | License | Link |
 | :--- | :--- | :--- | :--- |
-| **yt-dlp** | yt-dlp Community | Unlicense (source; binaries w/ GPLv3+/MIT/BSD/MPLv2 deps) | `github.com/yt-dlp/yt-dlp` |
-| **FFmpeg** | FFmpeg Project / Fabrice Bellard | LGPLv2.1+ / GPLv3+ (depending on build) | `ffmpeg.org` / `github.com/yt-dlp/FFmpeg-Builds` |
-| **pywebview** | Roman Sirokov | BSD-3-Clause | `github.com/r0x0r/pywebview` |
-| **Python** | Python Software Foundation | PSF License | `python.org` |
-| **PyInstaller** | PyInstaller Team | GPLv2+ (with bootloader exception) | `github.com/pyinstaller/pyinstaller` |
+| **yt-dlp** | Does the actual downloading | Unlicense (the program; its internal parts have other licenses) | [github.com/yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) |
+| **FFmpeg** | Merges audio and video, clips and converts | LGPL / GPL, depending on the build | [ffmpeg.org](https://ffmpeg.org) |
+| **Martin Riedl** | Publishes the Mac FFmpeg builds the app downloads | See his site | [ffmpeg.martin-riedl.de](https://ffmpeg.martin-riedl.de) · [source](https://gitlab.com/martinr92/ffmpeg) |
+| **pywebview** | Makes the app window possible | BSD-3-Clause | [github.com/r0x0r/pywebview](https://github.com/r0x0r/pywebview) |
+| **PyObjC** | Connects the app to macOS dialogs and menus | MIT | [github.com/ronaldoussoren/pyobjc](https://github.com/ronaldoussoren/pyobjc) |
+| **certifi** | Certificates for secure internet connections | MPL-2.0 | [github.com/certifi/python-certifi](https://github.com/certifi/python-certifi) |
+| **Python** | The language it's written in | PSF | [python.org](https://www.python.org) |
+| **PyInstaller** | Packages everything into a Mac app | GPLv2+ (with bootloader exception) | [pyinstaller.org](https://pyinstaller.org) |
 
-*(Note: Compiled executables such as `yt-dlp_macos` bundle third-party dependencies under GPLv3+, MIT, BSD-3-Clause, and MPLv2 licenses detailed in `THIRD_PARTY_LICENSES.txt` in the official `yt-dlp` repository. The complete source code of FFmpeg is available in its official repositories).*
+*The `yt-dlp_macos` program bundles third-party components under GPLv3+, MIT, BSD-3-Clause and MPLv2 licenses, detailed in `THIRD_PARTY_LICENSES.txt` in the official yt-dlp repository. The complete FFmpeg source code is available in its official repositories.*
 
-## 7. Trademarks
-"FFmpeg" is a trademark of Fabrice Bellard. "macOS" is a trademark of Apple Inc. "YouTube" and the names of other supported platforms belong to their respective owners and are mentioned solely for descriptive compatibility purposes.
+---
+
+## Legal notice
+
+### 1. What this tool is
+YT-MEDIA-DOWNLOADER is a visual interface (*wrapper*) that acts as a bridge to command-line programs (`yt-dlp` and `FFmpeg`), installed on your Mac or managed by the app. It doesn't include search engines for protected content or any servers of its own, and its author doesn't host, distribute or control third-party audiovisual material.
+
+### 2. The laws of your country
+Laws on intellectual property, copyright, private copying and circumvention of technical protection measures vary a lot from country to country. **It is each person's sole responsibility to know and follow the laws of their country** before downloading, converting or storing any file, and to use this tool only with their own content, public-domain works, openly licensed media, or material the rights holder has explicitly authorized.
+
+### 3. Your responsibility
+Installing and using this app is **at the sole risk of the person using it**. The author is not liable in two areas:
+
+**A. Content and third-party platforms**
+* Infringement of copyright, intellectual property, trademarks or related rights on downloaded or converted files.
+* Violation of the Terms of Service of third-party platforms (including, without limitation, YouTube).
+* Any unlawful use, unauthorized distribution, or activity contrary to the law of the user's territory.
+
+**B. How it runs on your device**
+* Malfunctions, freezes, hangs, reboots or unexpected crashes of the app or the operating system.
+* High CPU, memory, battery or thermal usage during downloads or conversions (for example, FFmpeg processing).
+* Corruption, overwriting or loss of files, or running out of disk space.
+* Errors caused by changes on source websites or by outdated versions of `yt-dlp` or `FFmpeg`.
+
+### 4. No warranty
+The software is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, continuous performance, or freedom from errors. To the maximum extent permitted by law, the author is not liable for any direct, indirect, incidental, special or consequential damages arising from the use, misuse or inability to use the software.
+
+### 5. License, copies and modified versions
+The code is distributed under the **MIT License** (see the [`LICENSE`](LICENSE) file). You can use, copy, modify and redistribute it under that license, keeping the copyright notice and the license text.
+
+If someone makes a *fork*, modifies the code, or publishes their own version of the app:
+1. They must clearly state it is a modified version and **not the official one**, and that it has no endorsement from the original author.
+2. The original author has no affiliation, control or liability over those versions, nor over bugs, malicious code or misuse introduced in them.
+
+The only official version is the one published in this repository.
+
+### 6. Trademarks
+"FFmpeg" is a trademark of Fabrice Bellard. "macOS" is a trademark of Apple Inc. "YouTube" and the names of other platforms belong to their respective owners and are mentioned only to describe compatibility. This project is not affiliated with any of them.
