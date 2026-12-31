@@ -21,7 +21,7 @@ I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a fe
 ## How to install
 
 1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` and drag the app to *Applications*.
-2. First time only, macOS will block it. Close the warning with **Done** (don't choose "Move to Trash"), then open *System Settings → Privacy & Security*, scroll to *Security* and click **Open Anyway**. Or, in Terminal: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
+2. First time only, macOS will block it. Open the Terminal app, paste this and press Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Then open the app as usual. (Alternative: close the warning with **Done**, don't choose "Move to Trash", and look for **Open Anyway** in *System Settings → Privacy & Security*. It doesn't always appear.)
 3. If yt-dlp or FFmpeg are missing, the app asks to download them (it verifies them before installing).
 
 **Check your download** (put `SHA256SUMS.txt` next to the DMG):
@@ -61,7 +61,7 @@ Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs p
 ## Cómo instalarla
 
 1. Baja `YT-MEDIA-DOWNLOADER-1.0.1.dmg` y arrastra la app a *Aplicaciones*.
-2. Solo la primera vez, macOS la va a bloquear. Cierra el aviso con **Listo** (no elijas "Mover al basurero"), abre *Ajustes del Sistema → Privacidad y seguridad*, baja hasta *Seguridad* y pulsa **Abrir igualmente**. O en la Terminal: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
+2. Solo la primera vez, macOS la va a bloquear. Abre la app Terminal, pega esto y presiona Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Después abre la app normalmente. (Alternativa: cierra el aviso con **Listo**, no elijas "Mover al basurero", y busca **Abrir igualmente** en *Ajustes del Sistema → Privacidad y seguridad*. No siempre aparece.)
 3. Si faltan yt-dlp o FFmpeg, la app te pregunta si quieres bajarlos (los verifica antes de instalar).
 
 **Comprueba tu descarga** (deja `SHA256SUMS.txt` junto al DMG):
