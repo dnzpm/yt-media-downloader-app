@@ -417,6 +417,19 @@ def _alerta_cola_simple(titulo: str, mensaje: str, botones: list[str]) -> str:
     )
 
 
+def _confirmar_dependencia(titulo: str, mensaje: str, botones: list[str]) -> str:
+    """Confirmación de descargas (ffmpeg, yt-dlp): el botón principal (Enter) es el último,
+    por ejemplo 'Descargar' o 'Actualizar', no 'Cancelar'."""
+    return _alerta_nativa(
+        titulo=titulo or "¡ATENCIÓN!",
+        mensaje=mensaje,
+        botones=botones,
+        icono=True,
+        default_idx=max(0, len(botones) - 1),
+        cancel_idx=0,      # Esc = Cancelar
+    )
+
+
 class BridgeAPI:
     def open_about(self) -> dict[str, Any]:
         texto = (
@@ -507,13 +520,13 @@ class BridgeAPI:
 
     def check_deps_async(self, check_updates: bool = True) -> dict[str, Any]:
         from deps_hook import check_and_prompt_deps
-        check_and_prompt_deps(self, _alerta_cola_simple, self._notify_simple,
+        check_and_prompt_deps(self, _confirmar_dependencia, self._notify_simple,
                               check_updates=check_updates)
         return {"ok": True}
 
     def install_ffmpeg_async(self) -> dict[str, Any]:
         from deps_hook import install_ffmpeg_on_demand
-        install_ffmpeg_on_demand(self, _alerta_cola_simple, self._notify_simple)
+        install_ffmpeg_on_demand(self, _confirmar_dependencia, self._notify_simple)
         return {"ok": True}
 
     def rollback_ytdlp_async(self) -> dict[str, Any]:
