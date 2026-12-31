@@ -1,12 +1,30 @@
-# Empaquetado de DMG (macOS)
+# Cómo armar el DMG (macOS)
 
-1. Compilar el `.app` con PyInstaller usando `YT-MEDIA-DOWNLOADER.spec`.
-2. Preparar staging con:
-   - `dist/YT-MEDIA-DOWNLOADER.app`
-   - Symlink `Applications -> /Applications`
-   - `.background/background.png` (desde `assets/dmg/template/background.png`)
-   - `LICENSE` y `README.txt` vigentes del repo (no copiar los de respaldos antiguos)
-3. Crear imagen editable `UDRW` en `HFS+` y montarla con `diskutil image attach`.
-4. Si cambió el layout o el nombre del `.app`, ajustar en Finder; de lo contrario, copiar `assets/dmg/template/.DS_Store` antes de cerrar.
-5. Para persistir el `.DS_Store`: `sync`, `osascript -e 'tell application "Finder" to quit'`, `sleep 1`, `diskutil eject`, `open -a Finder`.
-6. Convertir a `UDZO` (`zlib-level=9`), verificar con `hdiutil verify` y generar `SHA256SUMS.txt`.
+Todo lo hace `scripts/build_dmg.sh`, con el entorno `.venv` activo e instaladas las herramientas de armado:
+
+```
+pip install -r requirements-build.txt
+```
+
+La versión sale de `version.py` (única fuente). Para publicar una nueva, cambia solo esa línea.
+
+## Armar el DMG final (lo de siempre)
+
+```
+./scripts/build_dmg.sh
+```
+
+Construye la app con PyInstaller, arma el DMG con el diseño guardado en `assets/dmg/template/.DS_Store`, lo verifica y escribe `dist/SHA256SUMS.txt`. Resultado: `dist/YT-MEDIA-DOWNLOADER-<versión>.dmg`.
+
+## Cambiar el diseño del DMG (solo si cambia el fondo, los íconos o sus posiciones)
+
+1. `./scripts/build_dmg.sh --diseno` arma un DMG de prueba, lo abre y deja el fondo puesto.
+2. Acomoda a mano en Finder: Visualización → Ocultar barra de ruta, arrastra los íconos, estira la ventana hasta que el fondo calce y ciérrala.
+3. `./scripts/build_dmg.sh --guardar` guarda ese diseño en `assets/dmg/template/.DS_Store`.
+4. Sube ese archivo al repo (`git add -f assets/dmg/template/.DS_Store` si hace falta).
+
+El fondo es `assets/dmg/background.png` (600 x 466 px). El nombre del disco es fijo (`YT-MEDIA-DOWNLOADER`), así el diseño guardado sirve para todas las versiones.
+
+## Firma y notarización (opcional)
+
+El `.spec` lee `YTD_CODESIGN_IDENTITY` y `YTD_ENTITLEMENTS_FILE` del entorno. Sin ellos, la app queda sin firmar con certificado de pago y macOS pedirá abrirla con clic derecho → Abrir (ver README).
