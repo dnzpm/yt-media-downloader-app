@@ -14,7 +14,7 @@ I'm sharing it in case it helps someone else, and because your feedback can make
 ## What you can do
 
 - **Paste a link and go.** If you leave the box empty and press *Add*, it takes the link you have copied.
-- **Download just the part you need ✂️:** set the start and end with the scissors and get only that clip, without downloading the whole video. Great for very long videos (hours long).
+- **Download just the part you need ✂️:** set the start and end and get only that clip, without downloading the whole video. Great for very long videos (hours long).
 - **Build a queue** of downloads and watch each one's progress. You can keep the queue saved for next time.
 - **Pick the quality per video:** regular MP4, specific resolutions (up to 4K), or audio only (M4A / MP3).
 - **Auto mode:** turn it on and videos start downloading as soon as you add them.
@@ -118,7 +118,7 @@ La comparto por si le sirve a alguien más, y porque con tus comentarios puede i
 ## Qué puedes hacer
 
 - **Pegar un link y listo.** Si dejas el cuadro vacío y aprietas *Agregar*, toma el link que tengas copiado.
-- **Bajar solo el trozo que necesitas ✂️:** marca inicio y fin con la tijera y descarga solo ese tramo, sin bajar el video completo. Ideal para videos larguísimos (de horas).
+- **Bajar solo el trozo que necesitas ✂️:** marca inicio y fin y descarga solo ese tramo, sin bajar el video completo. Ideal para videos larguísimos (de horas).
 - **Armar una cola** de descargas y mirar el avance de cada una. Puedes dejarla guardada para la próxima vez.
 - **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
 - **Modo Auto:** si lo activas, baja los videos apenas los agregas.
