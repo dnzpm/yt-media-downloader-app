@@ -22,3 +22,6 @@ dist/*-rw.dmg
 dist/*.dmg
 dist/dmg-*
 venv/
+
+# Hoja de traducción generada (se crea con scripts/textos.py exportar)
+textos_para_traducir.csv
