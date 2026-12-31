@@ -514,8 +514,16 @@ def registrar_sintoma_fallo(error: Optional[str], url: Optional[str] = None) -> 
     if not err:
         return leer_estado_deps()
     estado = leer_estado_deps()
+    # Solo cuentan los errores que apuntan al motor (yt-dlp). Un corte de internet
+    # o una carpeta sin permisos no significan que yt-dlp esté desactualizado.
+    if err not in SINTOMAS_CORE_YT_DLP:
+        return estado
+    # El mismo link fallando otra vez es un solo problema, no un patrón.
+    url_corta = (url or "")[:200]
+    if url_corta and url_corta == (estado.get("last_error_url") or "") and err == (estado.get("last_error") or ""):
+        return estado
     cuenta = int(estado.get("failure_streak") or 0) + 1
-    es_sintoma_core = err in SINTOMAS_CORE_YT_DLP
+    es_sintoma_core = True
     actualizacion = {
         "last_error": err[:120],
         "last_error_url": (url or "")[:200],
