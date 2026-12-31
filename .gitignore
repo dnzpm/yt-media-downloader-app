@@ -25,3 +25,6 @@ venv/
 
 # Hoja de traducción generada (se crea con scripts/textos.py exportar)
 textos_para_traducir.csv
+
+# El diseño del DMG (posiciones de íconos y ventana) sí se guarda en el repo
+!assets/dmg/template/.DS_Store
