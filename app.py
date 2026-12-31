@@ -564,13 +564,14 @@ class BridgeAPI:
             al_limite = len(self._items) >= MAX_QUEUE_ITEMS
 
         if al_limite:
+            _lg = _idioma_efectivo()
             elegido = _alerta_cola_simple(
-                "¡ATENCIÓN!",
-                f"🔴 Tienes {MAX_QUEUE_ITEMS} elementos en cola 👀\nBorra algunos para continuar ✂️",
-                ["Aceptar", "Limpiar fila"],
+                _tr("queue_full_title", lang=_lg),
+                _tr("queue_full_msg", lang=_lg, max_items=MAX_QUEUE_ITEMS),
+                [_tr("btn_accept", lang=_lg), _tr("btn_clear_queue", lang=_lg)],
             )
             with self._lock:
-                if elegido == "Limpiar fila":
+                if elegido == _tr("btn_clear_queue", lang=_lg):
                     self._items = [
                         x for x in self._items
                         if x.get("status") not in ("descargado", "completo", "completado")
@@ -593,10 +594,11 @@ class BridgeAPI:
                 conteo_aviso = actual_len + 1
 
         if mostrar_aviso:
+            _lg = _idioma_efectivo()
             _alerta_cola_simple(
-                "¡ATENCIÓN!",
-                f"🤔 Llevas {conteo_aviso} elementos en la cola 👀\n¿Continuamos?",
-                ["Aceptar"],
+                _tr("queue_warn_title", lang=_lg),
+                _tr("queue_warn_msg", lang=_lg, count=conteo_aviso),
+                [_tr("btn_accept", lang=_lg)],
             )
 
         with self._lock:
