@@ -1,6 +1,6 @@
 # YT-MEDIA-DOWNLOADER v1.0.1 — first public release 🎉
 
-A simple, minimalist Mac app to download YouTube videos and audio. Paste a link, pick the quality, done. No Terminal needed.
+A simple Mac app to download YouTube videos and audio. Paste a link, pick the quality, done. ✂️ Only need a piece? Set the start and end and download just that, without the whole video. No Terminal. And it has a queue.
 
 I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a few more AIs because I wanted it for my own work, and now I'd love for it to be useful to you too. It's free, non-commercial, and open to feedback and translations.
 
@@ -40,7 +40,7 @@ Found a bug or have an idea? Open an [issue](https://github.com/dnzpm/yt-media-d
 
 # YT-MEDIA-DOWNLOADER v1.0.1 — primera versión pública 🎉
 
-Una app simple y minimalista para Mac para bajar videos y audio de YouTube. Pegas el link, eliges la calidad y listo. Sin Terminal.
+Una app simple para bajar videos y audio de YouTube. Pegas el link, eliges la calidad y listo. ✂️ ¿Solo necesitas un pedazo? Marca inicio y fin. Descarga únicamente eso, sin bajar el video completo. Sin Terminal. Y con cola de espera.
 
 Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs porque la quería para mi trabajo, y ahora espero te ayude también. Es gratis, sin fines comerciales, y abierta a comentarios y traducciones.
 
