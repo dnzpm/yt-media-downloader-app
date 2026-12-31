@@ -32,9 +32,9 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ## Thanks
 
-This isn't just a pretty face 💅🏼. It runs on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) and the Mac builds by [Martin Riedl](https://ffmpeg.martin-riedl.de), plus pywebview, PyObjC, certifi, Python and PyInstaller. Full details in the [README](README.md).
+This isn't just a pretty face 💅🏼. It runs on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) and the Mac builds by [Martin Riedl](https://ffmpeg.martin-riedl.de), plus pywebview, PyObjC, certifi, Python and PyInstaller. Full details in the [README](https://github.com/dnzpm/yt-media-downloader-app/blob/main/README.md).
 
-Found a bug or have an idea? Open an [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Use at your own risk and according to your local laws and each platform's Terms of Service. See [LICENSE](LICENSE).
+Found a bug or have an idea? Open an [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Use at your own risk and according to your local laws and each platform's Terms of Service. See [LICENSE](https://github.com/dnzpm/yt-media-downloader-app/blob/main/LICENSE).
 
 ---
 
@@ -72,6 +72,6 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ## Gracias
 
-**Esto no es solo una cara bonita 💅🏼.** Funciona gracias a [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) y las compilaciones para Mac de [Martin Riedl](https://ffmpeg.martin-riedl.de), más pywebview, PyObjC, certifi, Python y PyInstaller. Detalle completo en el [README](README.md).
+**Esto no es solo una cara bonita 💅🏼.** Funciona gracias a [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) y las compilaciones para Mac de [Martin Riedl](https://ffmpeg.martin-riedl.de), más pywebview, PyObjC, certifi, Python y PyInstaller. Detalle completo en el [README](https://github.com/dnzpm/yt-media-downloader-app/blob/main/README.md).
 
-¿Encontraste un error o tienes una idea? Abre un [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Úsala bajo tu propio riesgo y según las leyes de tu país y los Términos de Servicio de cada plataforma. Ver [LICENSE](LICENSE).
+¿Encontraste un error o tienes una idea? Abre un [issue](https://github.com/dnzpm/yt-media-downloader-app/issues). Úsala bajo tu propio riesgo y según las leyes de tu país y los Términos de Servicio de cada plataforma. Ver [LICENSE](https://github.com/dnzpm/yt-media-downloader-app/blob/main/LICENSE).
