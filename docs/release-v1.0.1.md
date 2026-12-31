@@ -4,7 +4,7 @@ A simple Mac app to download YouTube videos and audio. Paste a link, pick the qu
 
 I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a few more AIs because I wanted it for my own work, and now I'd love for it to be useful to you too. It's free, non-commercial, and open to feedback and translations.
 
-## What it does
+## What it does 🧐
 
 - **Paste and go:** paste a link, or leave the box empty and it takes the one you have copied.
 - **Download just the part you need:** pick a start and an end and get only that clip, without downloading the whole video. Handy for very long videos (hours long).
@@ -13,12 +13,12 @@ I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a fe
 - **Made for Mac:** open in Finder or send to Trash right from the window.
 - **English and Spanish.** More languages can be added by the community.
 
-## Heads up
+## Heads up 👀
 
 - This build is for **Apple Silicon** Macs (M1 or newer). It won't open on Intel Macs.
 - The app isn't signed with Apple's paid certificate, so on first launch macOS may say it's from an unidentified developer.
 
-## How to install
+## How to install 🤓
 
 1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` and drag the app to *Applications*.
 2. First time only, macOS will block it. Open the Terminal app, paste this and press Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Then open the app as usual. (Alternative: close the warning with **Done**, don't choose "Move to Trash", and look for **Open Anyway** in *System Settings → Privacy & Security*. It doesn't always appear.)
@@ -44,7 +44,7 @@ Una app simple para bajar videos y audio de YouTube. Pegas el link, eliges la ca
 
 Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs porque la quería para mi trabajo, y ahora espero te ayude también. Es gratis, sin fines comerciales, y abierta a comentarios y traducciones.
 
-## Qué hace
+## Qué hace 🧐
 
 - **Pega y listo:** pega un link, o deja el cuadro vacío y toma el que tengas copiado.
 - **Baja solo el trozo que necesitas:** elige inicio y fin y descarga únicamente ese clip, sin bajar el video completo. Ideal para videos largos (de horas).
@@ -53,12 +53,12 @@ Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs p
 - **Hecha para Mac:** abre en el Finder o manda a la Papelera desde la ventana.
 - **Español e inglés.** La comunidad puede sumar más idiomas.
 
-## Ojo con esto
+## Ojo con esto 👀
 
 - Esta versión es para Macs con **Apple Silicon** (M1 o más nuevos). No abre en Macs con Intel.
 - La app no está firmada con el certificado de pago de Apple, así que la primera vez macOS puede avisar que viene de un desarrollador no identificado.
 
-## Cómo instalarla
+## Cómo instalarla 🤓
 
 1. Baja `YT-MEDIA-DOWNLOADER-1.0.1.dmg` y arrastra la app a *Aplicaciones*.
 2. Solo la primera vez, macOS la va a bloquear. Abre la app Terminal, pega esto y presiona Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Después abre la app normalmente. (Alternativa: cierra el aviso con **Listo**, no elijas "Mover al basurero", y busca **Abrir igualmente** en *Ajustes del Sistema → Privacidad y seguridad*. No siempre aparece.)
