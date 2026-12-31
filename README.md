@@ -31,7 +31,7 @@ It works with YouTube for now. I'd like to add other platforms later.
 1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` from [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
 2. Open it and drag **YT-MEDIA-DOWNLOADER** into your *Applications* folder.
 3. **The first time you open it**, macOS may warn you that it's from an unidentified developer. That's expected: the app isn't signed with Apple's paid certificate. You can open it like this:
-   - **Option A:** right-click (or Control + click) the app in *Applications*, choose **Open**, and confirm.
+   - **Option A:** try to open the app once and close the warning with **Done** (don't choose "Move to Trash"). Then go to *System Settings → Privacy & Security*, scroll down to the *Security* section and click **Open Anyway**. Confirm with your password. On macOS 14 or older, right-click the app and choose **Open** works too.
    - **Option B:** in Terminal, paste: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
 
 **To check the file wasn't corrupted:** in the folder where you saved the DMG and `SHA256SUMS.txt`, run `shasum -a 256 -c SHA256SUMS.txt`. It should say *OK*.
@@ -135,7 +135,7 @@ Por ahora funciona con YouTube. Quiero sumar otras plataformas más adelante.
 1. Baja el archivo `YT-MEDIA-DOWNLOADER-1.0.1.dmg` desde [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
 2. Ábrelo y arrastra **YT-MEDIA-DOWNLOADER** a tu carpeta *Aplicaciones*.
 3. **La primera vez que la abras**, macOS puede avisarte que viene de un desarrollador no identificado. Es normal: la app no está firmada con el certificado de pago de Apple. Puedes abrirla así:
-   - **Opción A:** haz clic derecho (o Control + clic) sobre la app en *Aplicaciones*, elige **Abrir** y confirma.
+   - **Opción A:** intenta abrir la app una vez y cierra el aviso con **Listo** (no elijas "Mover al basurero"). Luego ve a *Ajustes del Sistema → Privacidad y seguridad*, baja hasta la sección *Seguridad* y pulsa **Abrir igualmente** (en algunas versiones dice «Abrir de todos modos»). Confirma con tu contraseña. En macOS 14 o anterior también sirve clic derecho sobre la app y **Abrir**.
    - **Opción B:** en la Terminal, pega: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`
 
 **Si quieres comprobar que el archivo no se dañó:** en la carpeta donde bajaste el DMG y `SHA256SUMS.txt`, pega `shasum -a 256 -c SHA256SUMS.txt`. Debe decir *OK*.
