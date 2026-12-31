@@ -7,7 +7,8 @@ I don't code. I make videos. I built this with Claude, Gemini, DeepSeek and a fe
 ## What it does
 
 - **Paste and go:** paste a link, or leave the box empty and it takes the one you have copied.
-- **Your quality:** MP4, specific resolutions (up to 4K) or audio only (M4A / MP3). Cut a clip with the scissors.
+- **Download just the part you need:** pick a start and an end with the scissors and get only that clip, without downloading the whole video. Handy for very long videos (hours long).
+- **Your quality:** MP4, specific resolutions (up to 4K) or audio only (M4A / MP3).
 - **Smart queue:** add several links, keep the queue for next time, and if a file already exists the new one gets a date and time so nothing is overwritten.
 - **Made for Mac:** open in Finder or send to Trash right from the window.
 - **English and Spanish.** More languages can be added by the community.
@@ -41,12 +42,13 @@ Found a bug or have an idea? Open an [issue](https://github.com/dnzpm/yt-media-d
 
 Una app simple y minimalista para Mac para bajar videos y audio de YouTube. Pegas el link, eliges la calidad y listo. Sin Terminal.
 
-Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs porque la quería para mi trabajo, y ahora me encantaría que te sirva a ti también. Es gratis, sin fines comerciales, y abierta a comentarios y traducciones.
+Yo no programo, hago videos. La armé con Claude, Gemini, DeepSeek y otras IAs porque la quería para mi trabajo, y ahora espero te ayude también. Es gratis, sin fines comerciales, y abierta a comentarios y traducciones.
 
 ## Qué hace
 
 - **Pega y listo:** pega un link, o deja el cuadro vacío y toma el que tengas copiado.
-- **Tu calidad:** MP4, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3). Recorta un clip con la tijera.
+- **Baja solo el trozo que necesitas:** elige inicio y fin con la tijera y descarga únicamente ese clip, sin bajar el video completo. Ideal para videos larguísimos (de horas).
+- **Tu calidad:** MP4, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
 - **Cola inteligente:** agrega varios links, deja la cola guardada para la próxima, y si el archivo ya existe el nuevo se guarda con fecha y hora para no pisarlo.
 - **Hecha para Mac:** abre en el Finder o manda a la Papelera desde la ventana.
 - **Español e inglés.** La comunidad puede sumar más idiomas.

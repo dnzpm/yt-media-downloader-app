@@ -16,7 +16,7 @@ I'm sharing it in case it helps someone else, and because your feedback can make
 - **Paste a link and go.** If you leave the box empty and press *Add*, it takes the link you have copied.
 - **Build a queue** of downloads and watch each one's progress. You can keep the queue saved for next time.
 - **Pick the quality per video:** regular MP4, specific resolutions (up to 4K), or audio only (M4A / MP3).
-- **Clip a section** of the video (with the scissors) instead of downloading all of it.
+- **Download just the part you need:** clip a section with the scissors and get only that, without downloading the whole video. Great for very long videos (hours long).
 - **Auto mode:** turn it on and videos start downloading as soon as you add them.
 - **No overwriting:** if a file with that name already exists, the new one gets the date and time added at the end.
 - **Reveal in Finder** or **move to Trash** right from the window.
@@ -120,7 +120,7 @@ La comparto por si le sirve a alguien más, y porque con tus comentarios puede i
 - **Pegar un link y listo.** Si dejas el cuadro vacío y aprietas *Agregar*, toma el link que tengas copiado.
 - **Armar una cola** de descargas y mirar el avance de cada una. Puedes dejarla guardada para la próxima vez.
 - **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
-- **Recortar un trozo** del video (con la tijera) en vez de bajarlo completo.
+- **Bajar solo el trozo que necesitas:** recorta con la tijera y descarga solo eso, sin bajar el video completo. Ideal para videos larguísimos (de horas).
 - **Modo Auto:** si lo activas, baja los videos apenas los agregas.
 - **Sin pisar archivos:** si ya tienes un archivo con ese nombre, el nuevo se guarda con la fecha y la hora al final.
 - **Abrir en el Finder** o **mover a la Papelera** desde la misma ventana.
