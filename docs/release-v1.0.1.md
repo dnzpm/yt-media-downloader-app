@@ -7,7 +7,7 @@ Primera versión pública de YT-MEDIA-DOWNLOADER: una app para Mac, sin fines co
 ## Qué trae / What's included
 
 - **Sin Terminal:** pega el link (o deja el cuadro vacío y se toma el que tengas copiado).
-- **Calidad a tu ppinta:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3). Recorte de clips con la tijera.
+- **Calidad a tu gusto:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3). Recorte de clips con la tijera.
 - **Cola inteligente:** puedes dejarla guardada, y si el archivo ya existe, el nuevo se guarda con fecha y hora para no pisarlo.
 - **Hecha para Mac:** abre en el Finder y manda a la Papelera desde la ventana.
 
