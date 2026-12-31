@@ -46,7 +46,7 @@ Cuéntame en [Issues](https://github.com/dnzpm/yt-media-downloader-app/issues). 
 
 ## Gracias
 
-Esto no es solo una cara bonita: por debajo hay un trabajo enorme que hicieron otras personas, y sin ellas esta app no existiría:
+**Esto no es solo una cara bonita 💅🏼**. Por debajo hay un trabajo enorme que hicieron otras personas, y sin ellas esta app no existiría:
 
 | Quién | Para qué sirve aquí | Licencia | Enlace |
 | :--- | :--- | :--- | :--- |
@@ -150,7 +150,7 @@ Tell me in [Issues](https://github.com/dnzpm/yt-media-downloader-app/issues). If
 
 ## Thank you
 
-This isn't just a pretty face: underneath there's an enormous amount of work by other people, and without them this app wouldn't exist:
+**This isn't just a pretty face 💅🏼**. Underneath there's an enormous amount of work by other people, and without them this app wouldn't exist:
 
 | Who | What it does here | License | Link |
 | :--- | :--- | :--- | :--- |
