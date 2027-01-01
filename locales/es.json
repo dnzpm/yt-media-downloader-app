@@ -94,7 +94,7 @@
   "btn_folder": "📁 Carpeta",
   "save_in": "Guardar en: {folder}",
   "in_queue": "{n} en cola",
-  "keep_label": "Conservar la cola",
+  "keep_label": "Recordar al cerrar",
   "btn_download_all": "Descargar todo",
   "sel_one": "1 seleccionado",
   "sel_many": "{n} seleccionados",
@@ -126,5 +126,9 @@
   "clip_cancel": "Cancelar",
   "clip_save": "Recortar",
   "clip_hint": "Ingresa In y Out para calcular el recorte.",
-  "clip_span": "Duración del recorte: {span}"
+  "clip_span": "Duración del recorte: {span}",
+  "clip_bad_field": "Formato inválido en {field} (usa {fmt} o segundos).",
+  "clip_exceeds": "Out excede la duración ({dur}).",
+  "clip_tip": "Recorte",
+  "col_resize_tip": "Arrastra para ensanchar (doble clic para restablecer)"
 }

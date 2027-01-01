@@ -94,7 +94,7 @@
   "btn_folder": "📁 Folder",
   "save_in": "Save to: {folder}",
   "in_queue": "{n} in queue",
-  "keep_label": "Keep queue",
+  "keep_label": "Remember on quit",
   "btn_download_all": "Download all",
   "sel_one": "1 selected",
   "sel_many": "{n} selected",
@@ -126,5 +126,9 @@
   "clip_cancel": "Cancel",
   "clip_save": "Trim",
   "clip_hint": "Enter In and Out to calculate the clip.",
-  "clip_span": "Clip duration: {span}"
+  "clip_span": "Clip duration: {span}",
+  "clip_bad_field": "Invalid format in {field} (use {fmt} or seconds).",
+  "clip_exceeds": "Out is past the end of the video ({dur}).",
+  "clip_tip": "Clip",
+  "col_resize_tip": "Drag to resize (double-click to reset)"
 }

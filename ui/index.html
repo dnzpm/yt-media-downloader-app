@@ -333,6 +333,55 @@
     flex: 0 0 auto !important;
   }
 </style>
+<style id="tema-oscuro">
+/* MODO OSCURO: solo cambia colores. Entorno según el ajuste de Alfred; botones, barras y estados con su color vivo. */
+html[data-theme="dark"]{color-scheme:dark;--bg:#15181e;--card:#22252b;--border:rgba(148,163,184,.22);--text:#e6eaf2;--muted:#a3a9b4;--accent:#3b82f6;--green:#22c55e;--blue:#3b82f6;--red:#f87171;--amber:#f59e0b;--line:rgba(148,163,184,.28)}
+html[data-theme="dark"],html[data-theme="dark"] body{background:radial-gradient(60% 70% at 10% 0%,#36334a,transparent 60%),radial-gradient(50% 60% at 100% 10%,#123f45,transparent 60%),#15181e}
+html[data-theme="dark"] .input,html[data-theme="dark"] .input-wrap .input{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .input::placeholder{color:#8f95a1}
+html[data-theme="dark"] .btn{background:rgba(255,255,255,.05);color:#dbe5f8;border-color:rgba(125,160,220,.6)}
+html[data-theme="dark"] .btn.primary{background:#2563eb;color:#fff;border-color:#3b82f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 14px rgba(0,0,0,.35)}
+html[data-theme="dark"] .pill-auto,html[data-theme="dark"] .pill-auto.on{background:transparent}
+html[data-theme="dark"] .pill-auto i,html[data-theme="dark"] .pill-keep i{background:#55637a}
+html[data-theme="dark"] .pill-auto.on i,html[data-theme="dark"] .pill-keep.on i{background:#16a34a}
+html[data-theme="dark"] .row{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .row.selected{background:rgba(116,154,225,.2);border-color:#6f9bea}
+html[data-theme="dark"] .bar{background:rgba(140,178,233,.14);border-color:rgba(140,178,233,.34)}
+html[data-theme="dark"] .bar>i{box-shadow:inset 0 2px 0 rgba(255,255,255,.22)}
+html[data-theme="dark"] .bar.ok{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.4)}
+html[data-theme="dark"] .bar.err{background:transparent;border-color:rgba(248,113,113,.55)}
+html[data-theme="dark"] .link-done{color:#4ade80}
+html[data-theme="dark"] .quality-btn{background:rgba(255,255,255,.07)}
+html[data-theme="dark"] .quality-btn.dur-btn.clipped{border-color:rgba(125,165,235,.75)!important;background:rgba(109,151,222,.2)!important;box-shadow:none!important}
+html[data-theme="dark"] .mini{background:rgba(255,255,255,.05);color:#dbe5f8;border-color:rgba(125,160,220,.6)}
+html[data-theme="dark"] .mini.ghost{color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .popover,html[data-theme="dark"] .context-menu{background:rgba(34,39,48,.97);border-color:rgba(148,163,184,.25);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+html[data-theme="dark"] .popover input{background:rgba(255,255,255,.07);color:var(--text)}
+html[data-theme="dark"] .popover button:hover,html[data-theme="dark"] .context-menu button:hover{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .popover button.active{background:rgba(109,151,222,.24);color:#b9d2ff}
+html[data-theme="dark"] #clipSave{background:#2563eb!important}
+html[data-theme="dark"] .actionbar{background:#383e4c;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(148,163,184,.22)}
+html[data-theme="dark"] .btn-clear{background:rgba(255,255,255,.1)}
+html[data-theme="dark"] .btn-clear:hover{background:rgba(255,255,255,.18)}
+</style>
+<script id="tema">
+/* Apariencia: auto (sigue al Mac) | light | dark. Python manda la elegida en setState. */
+(() => {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  let tema = "auto";
+  try { tema = localStorage.getItem("ytd_theme") || "auto"; } catch (_) {}
+  const pintar = () => {
+    document.documentElement.dataset.theme = tema === "dark" || (tema !== "light" && mq.matches) ? "dark" : "light";
+  };
+  window.__aplicarTema = (t) => {
+    tema = ["auto", "light", "dark"].includes(t) ? t : "auto";
+    try { localStorage.setItem("ytd_theme", tema); } catch (_) {}
+    pintar();
+  };
+  mq.addEventListener("change", pintar);
+  pintar();
+})();
+</script>
 </head>
 <body>
   <div class="app" id="appRoot">
@@ -367,7 +416,7 @@
       <div class="footer-right">
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-right:6px;">
           <span id="queueCount" style="color:var(--muted);font-size:12px;">0 en cola</span>
-          <button id="btnKeepQueue" class="pill-keep" type="button" role="switch" aria-pressed="false"><i></i><span id="keepLabel">Conservar la cola</span></button>
+          <button id="btnKeepQueue" class="pill-keep" type="button" role="switch" aria-pressed="false"><i></i><span id="keepLabel">Recordar al cerrar</span></button>
         </div>
         <button class="btn primary" id="btnDownload" style="height:40px">Descargar todo</button>
       </div>
@@ -476,7 +525,7 @@
         btnKeepQueue.classList.toggle("on", !!state.keep_queue);
         btnKeepQueue.setAttribute("aria-pressed", state.keep_queue ? "true" : "false");
         const kl = document.getElementById("keepLabel");
-        if (kl) kl.textContent = __t("keep_label", {}, "Conservar la cola", "Keep queue");
+        if (kl) kl.textContent = __t("keep_label", {}, "Recordar al cerrar", "Remember on quit");
       }
 
       btnAuto.classList.toggle("on", state.auto);
@@ -549,7 +598,7 @@
             <div class="status" title="${escapeHtml(sm.label)}"><span class="dot ${sm.dot}"></span><span>${escapeHtml(sm.label)}</span></div>
             <div class="center">${qBtn}</div>
             <div class="center">${escapeHtml(it.size || "…")}</div>
-            <div class="center"><button class="quality-btn dur-btn ${(it.clip_start || it.clip_end) ? "clipped" : ""}" data-did="${it.id}" title="${escapeHtml((it.clip_start || it.clip_end) ? `Recorte ${it.clip_start || "0:00"}–${it.clip_end || "fin"}` : `Duración ${it.duration || ""}`)}"><span class="dur-label">${escapeHtml((it.clip_start || it.clip_end) ? `✂ ${it.clip_start || "0:00"}–${it.clip_end || "fin"}` : (it.duration || "…"))}</span><span class="dur-arrow">▾</span></button></div>
+            <div class="center"><button class="quality-btn dur-btn ${(it.clip_start || it.clip_end) ? "clipped" : ""}" data-did="${it.id}" title="${escapeHtml((it.clip_start || it.clip_end) ? `${__t("clip_tip", {}, "Recorte", "Clip")} ${it.clip_start || "0:00"}–${it.clip_end || "…"}` : `${__t("hdr_duration", {}, "Duración", "Duration")} ${it.duration || ""}`)}"><span class="dur-label">${escapeHtml((it.clip_start || it.clip_end) ? `✂ ${it.clip_start || "0:00"}–${it.clip_end || "fin"}` : (it.duration || "…"))}</span><span class="dur-arrow">▾</span></button></div>
             ${progressHtml}
           </div>
         `;
@@ -672,14 +721,15 @@
           </div>
           <div id="clipErr" style="font-size:11px;color:var(--red);min-height:14px;"></div>
           <div style="display:flex;gap:6px;justify-content:flex-end;">
-            ${(it.clip_start || it.clip_end) ? '<button type="button" id="clipClear" style="width:auto;padding:6px 8px;font-size:12px;color:var(--muted);">Quitar</button>' : ''}
-            <button type="button" id="clipCancel" style="width:auto;padding:6px 8px;font-size:12px;">Cancelar</button>
-            <button type="button" id="clipSave" style="width:auto;padding:6px 10px;font-size:12px;background:var(--accent);color:#fff;font-weight:600;">Recortar</button>
+            ${(it.clip_start || it.clip_end) ? '<button type="button" id="clipClear" style="width:auto;padding:6px 8px;font-size:12px;color:var(--muted);">' + escapeHtml(window.__YTD_I18N__.t("clip_clear")) + '</button>' : ''}
+            <button type="button" id="clipCancel" style="width:auto;padding:6px 8px;font-size:12px;">${escapeHtml(window.__YTD_I18N__.t("clip_cancel"))}</button>
+            <button type="button" id="clipSave" style="width:auto;padding:6px 10px;font-size:12px;background:var(--accent);color:#fff;font-weight:600;">${escapeHtml(window.__YTD_I18N__.t("clip_save"))}</button>
           </div>
         </div>
       `;
       const r = anchorEl.getBoundingClientRect();
-      popover.style.left = Math.max(8, Math.min(window.innerWidth - 270, r.left - 135)) + "px";
+      popover.style.left = Math.max(8, Math.min(window.innerWidth - 288, r.left - 135)) + "px";
+      popover.style.width = "280px";
       popover.style.top = Math.min(window.innerHeight - 195, r.bottom + 6) + "px";
       popover.classList.add("open");
       state.activePopoverId = "clip:" + itemId;
@@ -714,7 +764,7 @@
         const rawOut = outEl.value.trim();
         if (!rawIn && !rawOut) {
           errEl.style.color = "var(--muted)";
-          errEl.textContent = "Ingresa In y Out para calcular el recorte.";
+          errEl.textContent = window.__YTD_I18N__.t("clip_hint");
           saveBtn.disabled = true;
           return null;
         }
@@ -728,30 +778,30 @@
         const sOut = rawOut ? parseTimeToSec(valOut || rawOut) : null;
         if (rawIn && sIn === null) {
           errEl.style.color = "var(--red)";
-          errEl.textContent = `Formato inválido en In (usa ${fmtLabel} o segundos).`;
+          errEl.textContent = window.__YTD_I18N__.t("clip_bad_field", { field: "In", fmt: fmtLabel });
           saveBtn.disabled = true;
           return null;
         }
         if (!rawOut || sOut === null) {
           errEl.style.color = "var(--red)";
-          errEl.textContent = `Formato inválido en Out (usa ${fmtLabel} o segundos).`;
+          errEl.textContent = window.__YTD_I18N__.t("clip_bad_field", { field: "Out", fmt: fmtLabel });
           saveBtn.disabled = true;
           return null;
         }
         if (sIn >= sOut) {
           errEl.style.color = "var(--red)";
-          errEl.textContent = "In debe ser menor que Out.";
+          errEl.textContent = window.__YTD_I18N__.t("clip_start_ge_end");
           saveBtn.disabled = true;
           return null;
         }
         if (maxSec !== null && sOut > maxSec) {
           errEl.style.color = "var(--red)";
-          errEl.textContent = `Out excede la duración (${it.duration}).`;
+          errEl.textContent = window.__YTD_I18N__.t("clip_exceeds", { dur: it.duration });
           saveBtn.disabled = true;
           return null;
         }
         errEl.style.color = "var(--muted)";
-        errEl.textContent = `Duración del recorte: ${formatClipSpan(sOut - sIn)}`;
+        errEl.textContent = window.__YTD_I18N__.t("clip_span", { span: formatClipSpan(sOut - sIn) });
         saveBtn.disabled = false;
         return { valIn: formatClipSpan(sIn), valOut: formatClipSpan(sOut) };
       }
@@ -781,7 +831,8 @@ function openQualityPopover(itemId, anchorEl) {
         return `<button class="${cls}" data-idx="${idx}"><span>${op.label === activeLabel ? "✓ " : ""}${escapeHtml(op.label)}</span><span style="color:var(--muted);font-weight:400">${fmtBytes(op.bytes)}</span></button>`;
       }).join("");
       const r = anchorEl.getBoundingClientRect();
-      popover.style.left = Math.max(8, Math.min(window.innerWidth - 242, r.left - 120)) + "px";
+      popover.style.width = "";
+      popover.style.left = Math.max(8, Math.min(window.innerWidth - 258, r.left - 120)) + "px";
       popover.style.top = Math.min(window.innerHeight - 220, r.bottom + 6) + "px";
       popover.classList.add("open");
       state.activePopoverId = itemId;
@@ -996,6 +1047,7 @@ function openQualityPopover(itemId, anchorEl) {
         if (typeof payload.keep_queue === "boolean") state.keep_queue = payload.keep_queue;
         if (typeof payload.busy === "boolean") state.busy = payload.busy;
         if (typeof payload.folder === "string") state.folder = payload.folder;
+        if (typeof payload.theme === "string") window.__aplicarTema(payload.theme);
         if (typeof payload.lang === "string" && payload.lang) {
           window.__YTD_LANG__ = payload.lang;
           document.documentElement.lang = payload.lang;
@@ -1189,7 +1241,7 @@ function openQualityPopover(itemId, anchorEl) {
       if (col.querySelector(".grid-resizer")) return;
       const handle = document.createElement("span");
       handle.className = "grid-resizer";
-      handle.title = "Arrastra para ensanchar (doble clic para restablecer)";
+      handle.title = window.__YTD_I18N__ ? window.__YTD_I18N__.t("col_resize_tip") : "";
       handle.addEventListener("dblclick", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1298,7 +1350,7 @@ function openQualityPopover(itemId, anchorEl) {
 
 <script id="ytd-i18n-runtime">
 (() => {
-  const FALLBACK = {"es": {"hdr_title": "Título", "hdr_status": "Estado", "hdr_quality": "Calidad", "hdr_size": "Tamaño", "hdr_duration": "Duración", "hdr_progress": "Avance", "empty_title": "No hay enlaces en la cola 🤔", "empty_sub": "Pega la URL 📺 y dale a Agregar 🔍", "url_placeholder": "Pega un enlace, o deja vacío y pulsa Agregar…", "btn_clear_title": "Limpiar", "btn_add": "Agregar", "btn_auto": "Auto", "btn_auto_title": "Descarga automática", "btn_folder": "📁 Carpeta", "save_in": "Guardar en: {folder}", "in_queue": "{n} en cola", "btn_download_all": "Descargar todo", "sel_one": "1 seleccionado", "sel_many": "{n} seleccionados", "st_query": "Consultando…", "st_ready": "Preparado", "st_waiting": "Esperando", "st_downloading": "Descargando", "st_paused": "Pausado", "st_done": "Completo", "st_dup": "Duplicado", "st_canceled": "Cancelado", "st_error": "Error", "done_link": "Abrir ↗", "dup_copy": "Descargar copia", "dup_remove": "Quitar", "act_pause": "Pausar", "act_resume": "Reanudar", "act_download": "Descargar", "act_retry": "Reintentar", "act_copy": "Copiar enlace", "act_finder": "Mostrar en Finder", "act_remove": "Quitar de la lista", "act_cancel": "Cancelar", "act_delete": "Mover a Papelera", "clip_title": "Recortar ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Quitar recorte", "clip_cancel": "Cancelar", "clip_save": "Recortar", "clip_hint": "Ingresa In y Out para calcular el recorte.", "clip_span": "Duración del recorte: {span}", "keep_label": "Conservar la cola"}, "en": {"hdr_title": "Title", "hdr_status": "Status", "hdr_quality": "Quality", "hdr_size": "Size", "hdr_duration": "Duration", "hdr_progress": "Progress", "empty_title": "No links in the queue 🤔", "empty_sub": "Paste the URL 📺 and click Add 🔍", "url_placeholder": "Paste a link, or leave empty and click Add…", "btn_clear_title": "Clear", "btn_add": "Add", "btn_auto": "Auto", "btn_auto_title": "Auto download", "btn_folder": "📁 Folder", "save_in": "Save to: {folder}", "in_queue": "{n} in queue", "btn_download_all": "Download all", "sel_one": "1 selected", "sel_many": "{n} selected", "st_query": "Checking…", "st_ready": "Ready", "st_waiting": "Waiting", "st_downloading": "Downloading", "st_paused": "Paused", "st_done": "Done", "st_dup": "Duplicate", "st_canceled": "Cancelled", "st_error": "Error", "done_link": "Open ↗", "dup_copy": "Download copy", "dup_remove": "Remove", "act_pause": "Pause", "act_resume": "Resume", "act_download": "Download", "act_retry": "Retry", "act_copy": "Copy link", "act_finder": "Reveal in Finder", "act_remove": "Remove from list", "act_cancel": "Cancel", "act_delete": "Move to Trash", "clip_title": "Trim ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Clear clip", "clip_cancel": "Cancel", "clip_save": "Trim", "clip_hint": "Enter In and Out to calculate the clip.", "clip_span": "Clip duration: {span}", "keep_label": "Keep queue"}};
+  const FALLBACK = {"es": {"hdr_title": "Título", "hdr_status": "Estado", "hdr_quality": "Calidad", "hdr_size": "Tamaño", "hdr_duration": "Duración", "hdr_progress": "Avance", "empty_title": "No hay enlaces en la cola 🤔", "empty_sub": "Pega la URL 📺 y dale a Agregar 🔍", "url_placeholder": "Pega un enlace, o deja vacío y pulsa Agregar…", "btn_clear_title": "Limpiar", "btn_add": "Agregar", "btn_auto": "Auto", "btn_auto_title": "Descarga automática", "btn_folder": "📁 Carpeta", "save_in": "Guardar en: {folder}", "in_queue": "{n} en cola", "btn_download_all": "Descargar todo", "sel_one": "1 seleccionado", "sel_many": "{n} seleccionados", "st_query": "Consultando…", "st_ready": "Preparado", "st_waiting": "Esperando", "st_downloading": "Descargando", "st_paused": "Pausado", "st_done": "Completo", "st_dup": "Duplicado", "st_canceled": "Cancelado", "st_error": "Error", "done_link": "Abrir ↗", "dup_copy": "Descargar copia", "dup_remove": "Quitar", "act_pause": "Pausar", "act_resume": "Reanudar", "act_download": "Descargar", "act_retry": "Reintentar", "act_copy": "Copiar enlace", "act_finder": "Mostrar en Finder", "act_remove": "Quitar de la lista", "act_cancel": "Cancelar", "act_delete": "Mover a Papelera", "clip_title": "Recortar ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Quitar recorte", "clip_cancel": "Cancelar", "clip_save": "Recortar", "clip_hint": "Ingresa In y Out para calcular el recorte.", "clip_span": "Duración del recorte: {span}", "keep_label": "Recordar al cerrar", "clip_start_ge_end": "El inicio debe ser menor que el fin.", "clip_bad_field": "Formato inválido en {field} (usa {fmt} o segundos).", "clip_exceeds": "Out excede la duración ({dur}).", "clip_tip": "Recorte", "col_resize_tip": "Arrastra para ensanchar (doble clic para restablecer)"}, "en": {"hdr_title": "Title", "hdr_status": "Status", "hdr_quality": "Quality", "hdr_size": "Size", "hdr_duration": "Duration", "hdr_progress": "Progress", "empty_title": "No links in the queue 🤔", "empty_sub": "Paste the URL 📺 and click Add 🔍", "url_placeholder": "Paste a link, or leave empty and click Add…", "btn_clear_title": "Clear", "btn_add": "Add", "btn_auto": "Auto", "btn_auto_title": "Auto download", "btn_folder": "📁 Folder", "save_in": "Save to: {folder}", "in_queue": "{n} in queue", "btn_download_all": "Download all", "sel_one": "1 selected", "sel_many": "{n} selected", "st_query": "Checking…", "st_ready": "Ready", "st_waiting": "Waiting", "st_downloading": "Downloading", "st_paused": "Paused", "st_done": "Done", "st_dup": "Duplicate", "st_canceled": "Cancelled", "st_error": "Error", "done_link": "Open ↗", "dup_copy": "Download copy", "dup_remove": "Remove", "act_pause": "Pause", "act_resume": "Resume", "act_download": "Download", "act_retry": "Retry", "act_copy": "Copy link", "act_finder": "Reveal in Finder", "act_remove": "Remove from list", "act_cancel": "Cancel", "act_delete": "Move to Trash", "clip_title": "Trim ({dur})", "clip_in": "In ({fmt})", "clip_out": "Out ({fmt})", "clip_clear": "Clear clip", "clip_cancel": "Cancel", "clip_save": "Trim", "clip_hint": "Enter In and Out to calculate the clip.", "clip_span": "Clip duration: {span}", "keep_label": "Remember on quit", "clip_start_ge_end": "Start time must be earlier than end time.", "clip_bad_field": "Invalid format in {field} (use {fmt} or seconds).", "clip_exceeds": "Out is past the end of the video ({dur}).", "clip_tip": "Clip", "col_resize_tip": "Drag to resize (double-click to reset)"}};
   let CATALOG = FALLBACK;
 
   function normLang(lang) {

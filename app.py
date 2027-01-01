@@ -112,6 +112,34 @@ def _cargar_auto_config() -> bool:
     return True
 
 
+TEMAS = ("auto", "light", "dark")
+
+
+def _cargar_tema_config() -> str:
+    """Apariencia elegida: auto (sigue al Mac), light o dark."""
+    t = str(_leer_config().get("theme") or "auto")
+    return t if t in TEMAS else "auto"
+
+
+def _mac_en_oscuro() -> bool:
+    try:
+        r = subprocess.run(["defaults", "read", "-g", "AppleInterfaceStyle"],
+                           capture_output=True, text=True, timeout=2)
+        return r.returncode == 0 and "dark" in (r.stdout or "").lower()
+    except Exception:
+        return False
+
+
+def _aplicar_apariencia_macos(tema: str) -> None:
+    """Barra de título, menús y alertas acompañan al tema. Llamar desde el hilo principal."""
+    try:
+        from AppKit import NSApp, NSAppearance
+        nombre = {"light": "NSAppearanceNameAqua", "dark": "NSAppearanceNameDarkAqua"}.get(tema)
+        NSApp().setAppearance_(NSAppearance.appearanceNamed_(nombre) if nombre else None)
+    except Exception as exc:
+        print(f"[apariencia] {exc}", file=sys.stderr)
+
+
 def _cargar_keep_queue_config() -> bool:
     data = _leer_config()
     if "keep_queue" in data:
@@ -223,6 +251,71 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
 
 QUEUE_WARN_AT = 11
 MAX_QUEUE_ITEMS = 20
+
+
+def _centrar_alerta(alert) -> None:
+    """Centra ícono, título y mensaje de un NSAlert (macOS reciente los alinea a la izquierda).
+    AppKit no ofrece una opción para esto: si algo falla, la alerta queda como la dibuja el sistema."""
+    try:
+        from AppKit import NSImageView, NSStackView, NSTextField
+
+        CENTRO = 9                          # NSLayoutAttributeCenterX
+        LATERALES = (1, 2, 5, 6, CENTRO)    # izquierda, derecha, inicio, fin, centro
+        contenido = alert.window().contentView()
+        accesorio = alert.accessoryView()
+        textos, iconos = [], []
+
+        def recorrer(vista) -> None:
+            for v in vista.subviews():
+                if accesorio is not None and v.isEqual_(accesorio):
+                    continue
+                if v.isKindOfClass_(NSTextField):
+                    textos.append(v)
+                elif v.isKindOfClass_(NSImageView):
+                    if v.frame().size.width >= 32 and not v.isHidden():
+                        iconos.append(v)
+                else:
+                    recorrer(v)
+
+        def soltar_lados(v) -> None:
+            padre = v.superview()
+            while padre is not None:
+                for c in list(padre.constraints()):
+                    a, b = c.firstItem(), c.secondItem()
+                    if (a is not None and a.isEqual_(v) and c.firstAttribute() in LATERALES) or (
+                        b is not None and b.isEqual_(v) and c.secondAttribute() in LATERALES
+                    ):
+                        c.setActive_(False)
+                if padre.isEqual_(contenido):
+                    break
+                padre = padre.superview()
+
+        recorrer(contenido)
+        ancho = contenido.frame().size.width
+        for v in textos + iconos:
+            es_texto = v in textos
+            if es_texto:
+                v.setAlignment_(1)          # NSTextAlignmentCenter
+            padre = v.superview()
+            marco = v.frame()
+            if padre.isKindOfClass_(NSStackView):
+                if padre.orientation() == 1:
+                    padre.setAlignment_(CENTRO)
+            elif v.translatesAutoresizingMaskIntoConstraints():
+                if es_texto:
+                    margen = max(16.0, marco.origin.x)
+                    marco.size.width = max(marco.size.width, padre.frame().size.width - 2 * margen)
+                marco.origin.x = (padre.frame().size.width - marco.size.width) / 2
+                v.setFrame_(marco)
+            else:
+                izquierda = contenido.convertRect_fromView_(v.bounds(), v).origin.x
+                soltar_lados(v)
+                v.centerXAnchor().constraintEqualToAnchor_(contenido.centerXAnchor()).setActive_(True)
+                if es_texto:
+                    w = max(marco.size.width, ancho - 2 * max(16.0, izquierda))
+                    v.widthAnchor().constraintEqualToConstant_(w).setActive_(True)
+    except Exception as exc:
+        print(f"[centrar_alerta] {exc}", file=sys.stderr)
 
 
 def _alerta_nativa(
@@ -337,6 +430,7 @@ def _alerta_nativa(
                         scroll_view.reflectScrolledClipView_(clip)
                 except Exception:
                     pass
+                _centrar_alerta(alert)
                 NSApp().activateIgnoringOtherApps_(True)
                                 # _YTD_LEGAL_TOP_AFTER_MODAL
                 try:
@@ -480,7 +574,7 @@ class BridgeAPI:
         self._eval(f"window.__YT_APP__ && window.__YT_APP__.setNote({json.dumps(texto or '', ensure_ascii=False)});")
 
     def _notify_simple(self, titulo: str, msg: str) -> None:
-        _alerta_cola_simple(titulo, msg, ["Aceptar"])
+        _alerta_cola_simple(titulo, msg, [_tr("btn_accept", lang=_idioma_efectivo())])
 
     def _persist_queue_if_enabled(self) -> None:
         if not self._keep_queue:
@@ -504,6 +598,7 @@ class BridgeAPI:
             "busy": self._busy,
             "folder": str(self._folder),
             "lang": _idioma_efectivo(),
+            "theme": _cargar_tema_config(),
         }
 
     def _sync_state(self, persist: bool = True) -> None:
@@ -683,23 +778,23 @@ class BridgeAPI:
             ini_norm = fin_norm = None
         else:
             if not ini_s or not fin_s:
-                return {"ok": False, "message": "Completa Inicio (In) y Fin (Out) o déjalos ambos vacíos."}
+                return {"ok": False, "message": _tr("clip_missing_bounds", lang=_idioma_efectivo())}
             s_ini = parsear_tiempo_seg(ini_s)
             s_fin = parsear_tiempo_seg(fin_s)
             if s_ini is None or s_fin is None:
-                return {"ok": False, "message": "Formato inválido. Usa MM:SS o HH:MM:SS (ej. 01:15 o 1:05:30)."}
+                return {"ok": False, "message": _tr("clip_invalid_format", lang=_idioma_efectivo())}
             if s_ini >= s_fin:
-                return {"ok": False, "message": "El inicio debe ser menor que el fin."}
+                return {"ok": False, "message": _tr("clip_start_ge_end", lang=_idioma_efectivo())}
             ini_norm = normalizar_tiempo_str(ini_s)
             fin_norm = normalizar_tiempo_str(fin_s)
             if not ini_norm or not fin_norm:
-                return {"ok": False, "message": "No se pudo normalizar el rango In/Out."}
+                return {"ok": False, "message": _tr("clip_normalize_err", lang=_idioma_efectivo())}
 
         detener = None
         with self._lock:
             it = self._find(item_id)
             if not it:
-                return {"ok": False, "message": "Elemento no encontrado."}
+                return {"ok": False, "message": _tr("item_not_found", lang=_idioma_efectivo())}
             it["clip_start"] = ini_norm
             it["clip_end"] = fin_norm
             it["route"] = None
@@ -841,7 +936,7 @@ class BridgeAPI:
             if self._dl_active:
                 return {"ok": True}
             if not tiene_ytdlp():
-                return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
+                return {"ok": False, "message": _tr("missing_ytdlp", lang=_idioma_efectivo())}
             self._force_queue = False
         threading.Thread(target=self._run_next, daemon=True).start()
         return {"ok": True}
@@ -951,7 +1046,7 @@ class BridgeAPI:
                 if it["id"] in target and it.get("route") and Path(it["route"]).exists()
             ]
         if not candidates:
-            return {"ok": False, "message": "Ninguno de los elementos seleccionados tiene un archivo en disco."}
+            return {"ok": False, "message": _tr("no_files_on_disk", lang=_idioma_efectivo())}
         if not self._confirm_delete(len(candidates)):
             return {"ok": False}
 
@@ -990,7 +1085,7 @@ class BridgeAPI:
             if not tiene_ytdlp():
                 return {
                     "ok": False,
-                    "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte.",
+                    "message": _tr("missing_ytdlp", lang=_idioma_efectivo()),
                 }
             requeued = False
             for it in self._items:
@@ -1018,7 +1113,7 @@ class BridgeAPI:
             if self._dl_active:
                 return {"ok": True}
             if not tiene_ytdlp():
-                return {"ok": False, "message": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte."}
+                return {"ok": False, "message": _tr("missing_ytdlp", lang=_idioma_efectivo())}
             if force:
                 requeued = False
                 for it in self._items:
@@ -1340,7 +1435,7 @@ def _configurar_menu_bar_macos(api, window) -> None:
             return
 
         REPO_BASE = "https://github.com/dnzpm/yt-media-downloader-app"
-        README_URL = f"{REPO_BASE}/blob/main/README.txt"
+        README_URL = f"{REPO_BASE}/blob/main/README.md" + ("" if _idioma_efectivo() == "en" else "#espa%C3%B1ol")
         ISSUES_URL = f"{REPO_BASE}/issues"
 
         def _lang_actual() -> str:
@@ -1395,6 +1490,8 @@ def _configurar_menu_bar_macos(api, window) -> None:
                 alert.setInformativeText_("¿Reiniciar la app ahora para aplicar el idioma?")
                 alert.addButtonWithTitle_("Aceptar")
                 alert.addButtonWithTitle_("Cancelar")
+            alert.layout()
+            _centrar_alerta(alert)
             resp = alert.runModal()
             if resp == 1000:  # NSAlertFirstButtonReturn
                 _reiniciar_app()
@@ -1498,6 +1595,19 @@ def _configurar_menu_bar_macos(api, window) -> None:
                 _alerta_reinicio("en")
 
             @objc.IBAction
+            def setTema_(self, sender) -> None:
+                tema = TEMAS[sender.tag()]
+                _guardar_config({"theme": tema})
+                _aplicar_apariencia_macos(tema)
+                for it in globals().get("_YTD_TEMA_ITEMS", []):
+                    it.setState_(1 if it.tag() == sender.tag() else 0)
+                threading.Thread(
+                    target=api._eval,
+                    args=(f"window.__aplicarTema && window.__aplicarTema({json.dumps(tema)});",),
+                    daemon=True,
+                ).start()
+
+            @objc.IBAction
             def openReadme_(self, sender) -> None:
                 _abrir_url_externa(README_URL)
 
@@ -1570,6 +1680,25 @@ def _configurar_menu_bar_macos(api, window) -> None:
         es_item.setState_(1 if lang == "es" else 0)
         en_item.setState_(1 if lang == "en" else 0)
         edicion_menu.addItem_(lang_root)
+
+        ver_root = NSMenuItem.alloc().init()
+        ver_menu = NSMenu.alloc().initWithTitle_(_lbl("Visualización", "View"))
+        ver_root.setSubmenu_(ver_menu)
+        main_menu.addItem_(ver_root)
+
+        tema_root = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
+            _lbl("Apariencia", "Appearance"), None, ""
+        )
+        tema_menu = NSMenu.alloc().initWithTitle_(_lbl("Apariencia", "Appearance"))
+        tema_root.setSubmenu_(tema_menu)
+        tema_items = []
+        for i, titulo in enumerate((_lbl("Automática", "Automatic"), _lbl("Clara", "Light"), _lbl("Oscura", "Dark"))):
+            it = _add_item(tema_menu, titulo, "setTema:", "")
+            it.setTag_(i)
+            it.setState_(1 if TEMAS[i] == _cargar_tema_config() else 0)
+            tema_items.append(it)
+        globals()["_YTD_TEMA_ITEMS"] = tema_items
+        ver_menu.addItem_(tema_root)
 
         ayuda_root = NSMenuItem.alloc().init()
         ayuda_menu = NSMenu.alloc().initWithTitle_(_lbl("Ayuda", "Help"))
@@ -1824,6 +1953,7 @@ def _abrir_ventana_about_macos() -> None:
 
 def main() -> None:
     api = BridgeAPI()
+    tema = _cargar_tema_config()
     window = webview.create_window(
         title="YT-MEDIA-DOWNLOADER",
         url=UI_FILE.as_uri(),
@@ -1831,6 +1961,7 @@ def main() -> None:
         width=1060, height=540,
         min_size=(760, 420),
         resizable=True,
+        background_color="#15181E" if (tema == "dark" or (tema == "auto" and _mac_en_oscuro())) else "#EEF1F8",
     )
     api._window = window
 
@@ -1856,6 +1987,7 @@ def main() -> None:
             pass
         try:
             from PyObjCTools import AppHelper
+            AppHelper.callAfter(lambda: _aplicar_apariencia_macos(_cargar_tema_config()))
             AppHelper.callAfter(_conectar_menu_about_macos)   # el menú se toca desde el hilo principal
             AppHelper.callAfter(lambda: _instalar_reopen_dock_macos(window))
             AppHelper.callAfter(lambda: _configurar_menu_bar_macos(api, window))
