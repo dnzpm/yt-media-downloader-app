@@ -552,7 +552,9 @@ html[data-theme="dark"] .btn-clear:hover{background:rgba(255,255,255,.18)}
       const hayDescargando = selItems.some(x => x.status === "descargando");
       const hayPausado = selItems.some(x => x.status === "pausado");
       const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
-      const puedePausarOReanudar = hayDescargando || hayPausado;
+      // Uno en espera también se puede pausar si la cola va a llegar a él (Auto o descarga en curso)
+      const hayEnEspera = (state.auto || state.busy) && selItems.some(x => x.status === "listo" || x.status === "consultando");
+      const puedePausarOReanudar = hayDescargando || hayPausado || hayEnEspera;
       const labelPausa = __t(todosPausados ? "act_resume" : "act_pause", {}, todosPausados ? "Reanudar" : "Pausar", todosPausados ? "Resume" : "Pause");
       const actPausa = todosPausados ? "resume" : "pause";
       // Actionbar

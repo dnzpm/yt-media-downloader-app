@@ -1108,7 +1108,6 @@ class BridgeAPI:
         target = set(item_ids or [])
         procs_a_terminar = []
         with self._lock:
-            self._force_queue = False   # [FIX A.8] Pausar detiene la cola automática
             for iid in target:
                 proc = self._processes.pop(iid, None)
                 it = self._find(iid)
@@ -1118,8 +1117,10 @@ class BridgeAPI:
                 if estaba_activo:
                     self._paused_ids.add(iid)
                     self._clip_canceling.add(iid)
+                    self._force_queue = False   # [FIX A.8] Pausar lo que descarga detiene "Descargar todo"
+            self._forced_ids -= target   # uno en espera que se pausa, la cola se lo salta
             for it in self._items:
-                if it["id"] in target and it["status"] in ("listo", "descargando"):
+                if it["id"] in target and it["status"] in ("consultando", "listo", "descargando"):
                     it.update(status="pausado", eta=None)
             self._sync_state()
         for proc in procs_a_terminar:
