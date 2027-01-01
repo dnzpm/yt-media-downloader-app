@@ -160,5 +160,8 @@
   "restart_msg": "Restart the app now to apply the new language?",
   "btn_restart": "Restart",
   "btn_agree": "I Agree",
-  "clip_end_word": "end"
+  "clip_end_word": "end",
+  "batch_title": "Paste all {count} links 🤔?",
+  "batch_msg": "They will all be added to the queue.",
+  "batch_over_msg": "You copied {total}, but the limit is {count} at a time. The first {count} will be added."
 }

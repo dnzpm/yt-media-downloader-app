@@ -160,5 +160,8 @@
   "restart_msg": "¿Reiniciar la app ahora para aplicar el idioma?",
   "btn_restart": "Aceptar",
   "btn_agree": "De acuerdo",
-  "clip_end_word": "fin"
+  "clip_end_word": "fin",
+  "batch_title": "¿Quieres pegar los {count} links 🤔?",
+  "batch_msg": "Quedarán todos en la cola.",
+  "batch_over_msg": "Copiaste {total}, pero el máximo de una vez es {count}. Entran los primeros {count}."
 }

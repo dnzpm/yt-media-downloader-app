@@ -880,6 +880,15 @@ function openQualityPopover(itemId, anchorEl) {
       }
     }
 
+    // Pegar varios links a la vez: van directo a la cola (la casilla es de una sola línea)
+    urlInput.addEventListener("paste", async e => {
+      const texto = (e.clipboardData && e.clipboardData.getData("text")) || "";
+      if ((texto.match(/https?:\/\//g) || []).length < 2) return;
+      e.preventDefault();
+      const res = await callApi("add_url", texto);
+      if (res && !res.ok && res.message) alert(res.message);
+    });
+
     document.getElementById("btnAdd").addEventListener("click", handleAdd);
     urlInput.addEventListener("keydown", e => { if (e.key === "Enter") handleAdd(); });
 

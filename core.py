@@ -142,6 +142,12 @@ def normalizar_url(url: str) -> str:
         return url.strip()
 
 
+def extraer_urls(texto: str) -> list[str]:
+    """Todos los links http(s) del texto, aunque vengan pegados uno con otro."""
+    hallados = re.findall(r"https?://(?:(?!(?<![=/])https?://)\S)+", texto or "")
+    return [u.strip("'\"()<>[],;.") for u in hallados]
+
+
 def extraer_url(texto: str) -> Optional[str]:
     limpio = texto.strip()
     if not limpio:

@@ -24,6 +24,7 @@ from core import (
     consultar_info_completa,
     ejecutar_descarga,
     extraer_url,
+    extraer_urls,
     normalizar_url,
     peso_legible,
     ruta_temporal_descarga,
@@ -251,6 +252,7 @@ def _mostrar_dialogo_macos(titulo: str, texto: str, url_opcional: str | None = N
 
 QUEUE_WARN_AT = 11
 MAX_QUEUE_ITEMS = 20
+MAX_BATCH = 11   # links que se pueden pegar de una vez
 
 
 def _centrar_alerta(alert) -> None:
@@ -562,6 +564,7 @@ class BridgeAPI:
         self._clip_requeue: set[str] = set()
         self._paused_ids: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
+        self._consultas = threading.Semaphore(3)
         self._lock = threading.RLock()
         self._queue_warned: bool = False
         self._dl_active: bool = False
@@ -652,6 +655,9 @@ class BridgeAPI:
 
     def add_url(self, raw_text: str) -> dict[str, Any]:
         texto = (raw_text or "").strip() or _leer_portapapeles_macos()
+        varios = extraer_urls(texto)
+        if len(varios) > 1:
+            return self._add_varios(varios)
         url = extraer_url(texto)
         if not url:
             return {"ok": False, "message": _tr("invalid_url", lang=_idioma_efectivo())}
@@ -704,6 +710,72 @@ class BridgeAPI:
         with self._lock:
             if len(self._items) >= MAX_QUEUE_ITEMS:
                 return {"ok": False, "silent": True}
+        return self._encolar(url, norm)
+
+    def _add_varios(self, urls: list[str]) -> dict[str, Any]:
+        """Varios links de una vez: hasta MAX_BATCH, con confirmación desde ese número."""
+        lg = _idioma_efectivo()
+        total = len(urls)
+        confirmado = total >= MAX_BATCH
+        if confirmado:
+            clave = "batch_over_msg" if total > MAX_BATCH else "batch_msg"
+            elegido = _alerta_nativa(
+                titulo=_tr("batch_title", lang=lg, count=MAX_BATCH),
+                mensaje=_tr(clave, lang=lg, count=MAX_BATCH, total=total),
+                botones=[_tr("btn_cancel", lang=lg), _tr("btn_accept", lang=lg)],
+                icono=True,
+                default_idx=1,
+                cancel_idx=0,
+            )
+            if elegido != _tr("btn_accept", lang=lg):
+                return {"ok": True, "cancelled": True, "message": ""}
+            urls = urls[:MAX_BATCH]
+        urls = [u for u in urls if _es_url_youtube(u) or _confirmar_enlace_no_youtube(u)]
+        if not urls:
+            return {"ok": True, "cancelled": True, "message": ""}
+
+        with self._lock:
+            no_caben = len(self._items) + len(urls) > MAX_QUEUE_ITEMS
+        if no_caben:
+            elegido = _alerta_cola_simple(
+                _tr("queue_full_title", lang=lg),
+                _tr("queue_full_msg", lang=lg, max_items=MAX_QUEUE_ITEMS),
+                [_tr("btn_accept", lang=lg), _tr("btn_clear_queue", lang=lg)],
+            )
+            if elegido == _tr("btn_clear_queue", lang=lg):
+                with self._lock:
+                    self._items = [
+                        x for x in self._items
+                        if x.get("status") not in ("descargado", "completo", "completado")
+                    ]
+                    self._sync_state()
+
+        # Mismo aviso de cola larga, una sola vez (si no se confirmó ya la tanda)
+        avisar = False
+        with self._lock:
+            antes = len(self._items)
+            quedan = min(antes + len(urls), MAX_QUEUE_ITEMS)
+            if antes < QUEUE_WARN_AT:
+                self._queue_warned = False
+            if quedan >= QUEUE_WARN_AT and not self._queue_warned:
+                self._queue_warned = True
+                avisar = not (confirmado or no_caben)
+        if avisar:
+            _alerta_cola_simple(
+                _tr("queue_warn_title", lang=lg),
+                _tr("queue_warn_msg", lang=lg, count=quedan),
+                [_tr("btn_accept", lang=lg)],
+            )
+
+        for url in urls:
+            with self._lock:
+                if len(self._items) >= MAX_QUEUE_ITEMS:
+                    break
+            self._encolar(url, normalizar_url(url))
+        return {"ok": True}
+
+    def _encolar(self, url: str, norm: str) -> dict[str, Any]:
+        with self._lock:
             # Regla 1: si el enlace ya está en la cola, queda como "duplicado" y el usuario decide.
             # Regla 2: si el archivo ya existe en la carpeta de destino, se descarga igual y el nuevo
             #          lleva fecha y hora (eso lo resuelve core.ruta_sin_colision al terminar).
@@ -745,7 +817,8 @@ class BridgeAPI:
         return {"ok": True}
 
     def _query_worker(self, item_id: str, url: str, norm: str) -> None:
-        info, err = consultar_info_completa(url)   # reintenta solo si el error es pasajero
+        with self._consultas:
+            info, err = consultar_info_completa(url)   # reintenta solo si el error es pasajero
         arrancar = False
         with self._lock:
             it = self._find(item_id)
