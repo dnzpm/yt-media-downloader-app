@@ -1471,7 +1471,14 @@ def _configurar_menu_bar_macos(api, window) -> None:
                         idx = parts.index("Contents")
                         app_bundle = Path(*parts[:idx])
                         if app_bundle.suffix == ".app":
-                            subprocess.Popen(["open", "-n", str(app_bundle)])
+                            # Espera a que esta copia se cierre y recién ahí abre la app:
+                            # si se abren a la vez, aparece un segundo ícono en el Dock.
+                            subprocess.Popen(
+                                ["/bin/sh", "-c",
+                                 'while kill -0 "$1" 2>/dev/null; do sleep 0.1; done; sleep 0.3; open "$2"',
+                                 "sh", str(os.getpid()), str(app_bundle)],
+                                start_new_session=True,
+                            )
                             os._exit(0)
                 subprocess.Popen([sys.executable, *sys.argv])
                 os._exit(0)

@@ -22,7 +22,7 @@
   "queue_warn_title": "Cola larga",
   "queue_warn_msg": "Tu cola va por {count} 🤔 elementos",
   "delete_title": "¿Mover a la Papelera?",
-  "delete_msg": "👀 Se quitarán {count} archivo(s) de la cola\ny se moverán a la Papelera 🗑️",
+  "delete_msg": "👀 Se quitarán {count} archivo(s) de la cola y se moverán a la Papelera 🗑️",
   "invalid_url": "Eso no parece un enlace válido.",
   "missing_ytdlp": "No se encontró yt-dlp. Usa la comprobación de dependencias para instalarlo en tu carpeta de soporte.",
   "clip_missing_bounds": "Completa Inicio (In) y Fin (Out) o déjalos ambos vacíos.",

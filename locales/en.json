@@ -22,7 +22,7 @@
   "queue_warn_title": "Long queue",
   "queue_warn_msg": "Your queue is at {count} 🤔 items",
   "delete_title": "Move to Trash?",
-  "delete_msg": "👀 {count} file(s) will be removed from the queue\nand moved to the Trash 🗑️",
+  "delete_msg": "👀 {count} file(s) will be removed from the queue and moved to the Trash 🗑️",
   "invalid_url": "That doesn't look like a valid link.",
   "missing_ytdlp": "yt-dlp was not found. Use the dependency check to install it in your Support folder.",
   "clip_missing_bounds": "Fill in both Start (In) and End (Out), or leave both empty.",
