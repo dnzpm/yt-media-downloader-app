@@ -19,10 +19,14 @@ I'm sharing it in case it helps someone else, and because your feedback can make
 - **Download just the part you need ✂️:** set the start and end and get only that clip, without downloading the whole video. Great for very long videos (hours long).
 - **Build a queue** of downloads and watch each one's progress. You can keep the queue saved for next time.
 - **Pick the quality per video:** regular MP4, specific resolutions (up to 4K), or audio only (M4A / MP3).
+- **Paste several links at once:** up to 11 in one go (it asks first when you hit 11). The queue holds 20.
+- **Drag to reorder** the queue: the list order is the download order.
+- **Auto-clear:** when the queue is full, it can clear the finished ones for you (your files stay).
+- **Light or dark:** it follows your Mac, or you pick one in *View → Appearance*.
 - **Auto mode:** turn it on and videos start downloading as soon as you add them.
 - **No overwriting:** if a file with that name already exists, the new one gets the date and time added at the end.
 - **Reveal in Finder** or **move to Trash** right from the window.
-- **In English and Spanish.**
+- **In English and Spanish**, and [you can add your language](locales/README.md).
 
 It works with YouTube for now. I'd like to add other platforms later.
 
@@ -140,10 +144,14 @@ La comparto por si le sirve a alguien más, y porque con tus comentarios puede i
 - **Bajar solo el trozo que necesitas ✂️:** marca inicio y fin y descarga solo ese tramo, sin bajar el video completo. Ideal para videos largos (de horas).
 - **Armar una cola** de descargas y mirar el avance de cada una. Puedes dejarla guardada para la próxima vez.
 - **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
+- **Pegar varios links de una:** hasta 11 por vez (al llegar a 11 te pregunta). La cola aguanta 20.
+- **Arrastrar para ordenar** la cola: el orden de la lista es el orden de descarga.
+- **Auto-limpiar:** si la cola se llena, puede sacar sola los ya descargados (tus archivos se quedan).
+- **Clara u oscura:** sigue a tu Mac, o la eliges en *Visualización → Apariencia*.
 - **Modo Auto:** si lo activas, baja los videos apenas los agregas.
 - **Sin pisar archivos:** si ya tienes un archivo con ese nombre, el nuevo se guarda con la fecha y la hora al final.
 - **Abrir en el Finder** o **mover a la Papelera** desde la misma ventana.
-- **En español y en inglés.**
+- **En español y en inglés**, y [puedes sumar tu idioma](locales/README.md).
 
 Por ahora funciona con YouTube. Quiero sumar otras plataformas más adelante.
 
