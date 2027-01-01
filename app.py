@@ -908,7 +908,7 @@ class BridgeAPI:
                     self._clip_canceling.discard(item_id)
                     it["status"] = "listo"
                     it["error"] = ""
-                    arrancar = self._auto
+                    arrancar = self._auto or item_id in self._forced_ids
             else:
                 etiqueta_err = (err or "Error")[:60]
                 it.update(status="error", error=etiqueta_err, size="—", duration="—")
@@ -1163,7 +1163,8 @@ class BridgeAPI:
         to_query: list[tuple[str, str, str]] = []
         with self._lock:
             for it in self._items:
-                if it["id"] in target:
+                if it["id"] in target and it["status"] != "descargando":
+                    self._forced_ids.add(it["id"])   # reintentar también descarga, aunque Auto esté apagado
                     it["status"] = "consultando"
                     it["error"] = ""
                     self._paused_ids.discard(it["id"])
@@ -1306,7 +1307,7 @@ class BridgeAPI:
                 self._dl_active = False
                 self._busy = False
                 self._force_queue = False   # [FIX A.7] reset al terminar la cola
-                self._forced_ids.clear()
+                self._forced_ids &= {x["id"] for x in self._items if x["status"] == "consultando"}
                 self._sync_state()
 
     def _run_next_loop(self) -> None:
@@ -1320,7 +1321,7 @@ class BridgeAPI:
                         cand = by_id.get(pid)
                         if cand and cand.get("status") == "listo" and nxt is None:
                             nxt = cand
-                        elif cand and cand.get("status") in ("listo", "pausado", "descargando", "procesando"):
+                        elif cand and cand.get("status") in ("consultando", "listo", "pausado", "descargando", "procesando"):
                             remaining_prio.append(pid)
                     self._priority_ids = remaining_prio
                 solo_forzados = (not self._auto) and (not self._force_queue)
