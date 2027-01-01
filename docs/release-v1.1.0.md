@@ -7,7 +7,7 @@ A simple Mac app to download YouTube videos and audio. Paste a link, pick the qu
 - 🌙 **Dark mode:** follows your Mac, or pick it in *View → Appearance*.
 - 📋 **Paste several links at once:** up to 11 in one go.
 - ↕️ **Drag to reorder** the queue. The list order is the download order.
-- 🧹 **Auto-clear:** when the queue is full (20), it can remove the finished ones for you. Your files stay.
+- 🧹 **Auto-clear:** finished videos leave the list when you add new links. Your files stay.
 - 🌍 **Add your language:** one file is enough. See [how](https://github.com/dnzpm/yt-media-downloader-app/blob/main/locales/README.md).
 - 🔧 **Fixes:** alerts are now centered, no more double icon in the Dock after changing language, and the trim panel and messages are fully in English.
 
@@ -45,7 +45,7 @@ Una app simple para bajar videos y audio de YouTube. Pegas el link, eliges la ca
 - 🌙 **Modo oscuro:** sigue a tu Mac, o lo eliges en *Visualización → Apariencia*.
 - 📋 **Pega varios links de una:** hasta 11 por vez.
 - ↕️ **Arrastra para ordenar** la cola. El orden de la lista es el orden de descarga.
-- 🧹 **Auto-limpiar:** si la cola se llena (20), puede sacar sola los ya descargados. Tus archivos se quedan.
+- 🧹 **Auto-limpiar:** los ya descargados salen de la lista cuando agregas links nuevos. Tus archivos se quedan.
 - 🌍 **Suma tu idioma:** basta un archivo. Mira [cómo](https://github.com/dnzpm/yt-media-downloader-app/blob/main/locales/README.md).
 - 🔧 **Arreglos:** las alertas salen centradas, ya no aparece un segundo ícono en el Dock al cambiar de idioma, y el recorte y los avisos están completos en inglés.
 

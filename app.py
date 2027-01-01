@@ -699,6 +699,17 @@ class BridgeAPI:
             self._sync_state()
         return {"auto_clean": self._auto_clean}
 
+    def _limpiar_terminados(self) -> None:
+        """Con Auto-limpiar, los ya descargados salen de la lista al agregar links nuevos."""
+        if not self._auto_clean:
+            return
+        with self._lock:
+            quedan = [x for x in self._items if x.get("status") not in ("descargado", "completo", "completado")]
+            if len(quedan) != len(self._items):
+                self._items = quedan
+                self._queue_warned = len(quedan) >= QUEUE_WARN_AT
+                self._sync_state()
+
     def _hacer_espacio(self, nuevos: int, lg: str) -> str:
         """Si no caben, limpia los descargados (preguntando, salvo que el botón esté activo).
         Devuelve "" (no hubo aviso), "aviso" o "cancelado"."""
@@ -766,6 +777,8 @@ class BridgeAPI:
             return {"ok": True, "cancelled": True, "message": ""}
 
         norm = normalizar_url(url)
+        self._limpiar_terminados()
+
         # 1) Límite máximo (fuera del lock, porque puede abrir un aviso).
         if self._hacer_espacio(1, _idioma_efectivo()) == "cancelado":
             return {"ok": False, "silent": True}
@@ -820,6 +833,7 @@ class BridgeAPI:
         if not urls:
             return {"ok": True, "cancelled": True, "message": ""}
 
+        self._limpiar_terminados()
         espacio = self._hacer_espacio(len(urls), lg)
         if espacio == "cancelado":
             return {"ok": True, "cancelled": True, "message": ""}

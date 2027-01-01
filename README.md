@@ -21,7 +21,7 @@ I'm sharing it in case it helps someone else, and because your feedback can make
 - **Pick the quality per video:** regular MP4, specific resolutions (up to 4K), or audio only (M4A / MP3).
 - **Paste several links at once:** up to 11 in one go (it asks first when you hit 11). The queue holds 20.
 - **Drag to reorder** the queue: the list order is the download order.
-- **Auto-clear:** when the queue is full, it can clear the finished ones for you (your files stay).
+- **Auto-clear:** turn it on and finished videos leave the list when you add new links (your files stay).
 - **Light or dark:** it follows your Mac, or you pick one in *View → Appearance*.
 - **Auto mode:** turn it on and videos start downloading as soon as you add them.
 - **No overwriting:** if a file with that name already exists, the new one gets the date and time added at the end.
@@ -146,7 +146,7 @@ La comparto por si le sirve a alguien más, y porque con tus comentarios puede i
 - **Elegir calidad en cada video:** MP4 normal, resoluciones específicas (hasta 4K) o solo audio (M4A / MP3).
 - **Pegar varios links de una:** hasta 11 por vez (al llegar a 11 te pregunta). La cola aguanta 20.
 - **Arrastrar para ordenar** la cola: el orden de la lista es el orden de descarga.
-- **Auto-limpiar:** si la cola se llena, puede sacar sola los ya descargados (tus archivos se quedan).
+- **Auto-limpiar:** si lo activas, los ya descargados salen de la lista cuando agregas links nuevos (tus archivos se quedan).
 - **Clara u oscura:** sigue a tu Mac, o la eliges en *Visualización → Apariencia*.
 - **Modo Auto:** si lo activas, baja los videos apenas los agregas.
 - **Sin pisar archivos:** si ya tienes un archivo con ese nombre, el nuevo se guarda con la fecha y la hora al final.
