@@ -18,7 +18,7 @@
   "non_yt_title": "Enlace no reconocido",
   "non_yt_msg": "El enlace no parece de YouTube:\n{url}\n\n¿Quieres agregarlo de todos modos?",
   "queue_full_title": "Cola llena 🥵",
-  "queue_full_msg": "🔴 Tienes {max_items} elementos en cola 👀\nBorra algunos para continuar ✂️",
+  "queue_full_msg": "Son máximo {max_items} en cola 👀\n¿Limpio los descargados y sigo? 🧹",
   "queue_warn_title": "Cola larga",
   "queue_warn_msg": "Tu cola va por {count} 🤔 elementos",
   "delete_title": "¿Mover a la Papelera?",
@@ -163,5 +163,8 @@
   "clip_end_word": "fin",
   "batch_title": "¿Quieres pegar los {count} links 🤔?",
   "batch_msg": "Quedarán todos en la cola.",
-  "batch_over_msg": "Copiaste {total}, pero el máximo de una vez es {count}. Entran los primeros {count}."
+  "batch_over_msg": "Copiaste {total}, pero el máximo de una vez es {count}. Entran los primeros {count}.",
+  "queue_full_none_msg": "Son máximo {max_items} en cola 👀\nNo hay descargados para limpiar: quita alguno para seguir ✂️",
+  "btn_clean_go": "Limpiar y seguir",
+  "autoclean_label": "Auto-limpiar"
 }

@@ -141,6 +141,10 @@ def _aplicar_apariencia_macos(tema: str) -> None:
         print(f"[apariencia] {exc}", file=sys.stderr)
 
 
+def _cargar_auto_clean_config() -> bool:
+    return bool(_leer_config().get("auto_clean", False))
+
+
 def _cargar_keep_queue_config() -> bool:
     data = _leer_config()
     if "keep_queue" in data:
@@ -555,6 +559,7 @@ class BridgeAPI:
         self._folder: Path = _cargar_carpeta_config()
         self._auto: bool = _cargar_auto_config()
         self._keep_queue: bool = _cargar_keep_queue_config()
+        self._auto_clean: bool = _cargar_auto_clean_config()
         self._busy: bool = False
         self._items: list[dict[str, Any]] = _cargar_cola_config()
         self._priority_ids: list[str] = []
@@ -564,7 +569,7 @@ class BridgeAPI:
         self._clip_requeue: set[str] = set()
         self._paused_ids: set[str] = set()
         self._meta_cache: dict[str, dict[str, Any]] = {}
-        self._consultas = threading.Semaphore(3)
+        self._consultas = threading.Semaphore(1)   # de a una, más seguro con YouTube
         self._lock = threading.RLock()
         self._queue_warned: bool = False
         self._dl_active: bool = False
@@ -603,6 +608,7 @@ class BridgeAPI:
             "items": self._items,
             "auto": self._auto,
             "keep_queue": self._keep_queue,
+            "auto_clean": self._auto_clean,
             "busy": self._busy,
             "folder": str(self._folder),
             "lang": _idioma_efectivo(),
@@ -641,6 +647,56 @@ class BridgeAPI:
         with self._lock:
             return self._state_payload()
 
+    def toggle_auto_clean(self) -> dict[str, Any]:
+        with self._lock:
+            self._auto_clean = not self._auto_clean
+            _guardar_config({"auto_clean": self._auto_clean})
+            self._sync_state()
+        return {"auto_clean": self._auto_clean}
+
+    def _hacer_espacio(self, nuevos: int, lg: str) -> str:
+        """Si no caben, limpia los descargados (preguntando, salvo que el botón esté activo).
+        Devuelve "" (no hubo aviso), "aviso" o "cancelado"."""
+        descargados = ("descargado", "completo", "completado")
+
+        def falta() -> bool:
+            with self._lock:
+                return len(self._items) + nuevos > MAX_QUEUE_ITEMS
+
+        def limpiar() -> None:
+            with self._lock:
+                self._items = [x for x in self._items if x.get("status") not in descargados]
+                self._queue_warned = len(self._items) >= QUEUE_WARN_AT
+                self._sync_state()
+
+        if not falta():
+            return ""
+        with self._lock:
+            hay = any(x.get("status") in descargados for x in self._items)
+        if hay and not self._auto_clean:
+            elegido = _alerta_nativa(
+                titulo=_tr("queue_full_title", lang=lg),
+                mensaje=_tr("queue_full_msg", lang=lg, max_items=MAX_QUEUE_ITEMS),
+                botones=[_tr("btn_cancel", lang=lg), _tr("btn_clean_go", lang=lg)],
+                icono=True,
+                default_idx=1,
+                cancel_idx=0,
+            )
+            if elegido != _tr("btn_clean_go", lang=lg):
+                return "cancelado"
+            limpiar()
+            return "aviso"
+        if hay:
+            limpiar()
+        if not falta():
+            return ""
+        _alerta_cola_simple(
+            _tr("queue_full_title", lang=lg),
+            _tr("queue_full_none_msg", lang=lg, max_items=MAX_QUEUE_ITEMS),
+            [_tr("btn_accept", lang=lg)],
+        )
+        return "aviso"
+
     def toggle_keep_queue(self) -> dict[str, Any]:
         with self._lock:
             self._keep_queue = not self._keep_queue
@@ -665,27 +721,12 @@ class BridgeAPI:
             return {"ok": True, "cancelled": True, "message": ""}
 
         norm = normalizar_url(url)
-        # 1) Evaluar límite máximo sin retener el lock durante el diálogo modal.
+        # 1) Límite máximo (fuera del lock, porque puede abrir un aviso).
+        if self._hacer_espacio(1, _idioma_efectivo()) == "cancelado":
+            return {"ok": False, "silent": True}
         with self._lock:
-            al_limite = len(self._items) >= MAX_QUEUE_ITEMS
-
-        if al_limite:
-            _lg = _idioma_efectivo()
-            elegido = _alerta_cola_simple(
-                _tr("queue_full_title", lang=_lg),
-                _tr("queue_full_msg", lang=_lg, max_items=MAX_QUEUE_ITEMS),
-                [_tr("btn_accept", lang=_lg), _tr("btn_clear_queue", lang=_lg)],
-            )
-            with self._lock:
-                if elegido == _tr("btn_clear_queue", lang=_lg):
-                    self._items = [
-                        x for x in self._items
-                        if x.get("status") not in ("descargado", "completo", "completado")
-                    ]
-                    self._queue_warned = len(self._items) >= QUEUE_WARN_AT
-                    self._sync_state()
-                if len(self._items) >= MAX_QUEUE_ITEMS:
-                    return {"ok": False, "silent": True}
+            if len(self._items) >= MAX_QUEUE_ITEMS:
+                return {"ok": False, "silent": True}
 
         # 2) Evaluar advertencia de cola fuera del lock y revalidar al reentrar.
         mostrar_aviso = False
@@ -734,21 +775,9 @@ class BridgeAPI:
         if not urls:
             return {"ok": True, "cancelled": True, "message": ""}
 
-        with self._lock:
-            no_caben = len(self._items) + len(urls) > MAX_QUEUE_ITEMS
-        if no_caben:
-            elegido = _alerta_cola_simple(
-                _tr("queue_full_title", lang=lg),
-                _tr("queue_full_msg", lang=lg, max_items=MAX_QUEUE_ITEMS),
-                [_tr("btn_accept", lang=lg), _tr("btn_clear_queue", lang=lg)],
-            )
-            if elegido == _tr("btn_clear_queue", lang=lg):
-                with self._lock:
-                    self._items = [
-                        x for x in self._items
-                        if x.get("status") not in ("descargado", "completo", "completado")
-                    ]
-                    self._sync_state()
+        espacio = self._hacer_espacio(len(urls), lg)
+        if espacio == "cancelado":
+            return {"ok": True, "cancelled": True, "message": ""}
 
         # Mismo aviso de cola larga, una sola vez (si no se confirmó ya la tanda)
         avisar = False
@@ -759,7 +788,7 @@ class BridgeAPI:
                 self._queue_warned = False
             if quedan >= QUEUE_WARN_AT and not self._queue_warned:
                 self._queue_warned = True
-                avisar = not (confirmado or no_caben)
+                avisar = not (confirmado or espacio == "aviso")
         if avisar:
             _alerta_cola_simple(
                 _tr("queue_warn_title", lang=lg),

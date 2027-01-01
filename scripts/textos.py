@@ -34,7 +34,7 @@ SECCIONES = [
     ("opt_", "Opciones de calidad"), ("deps_", "Instalación de ffmpeg / yt-dlp"),
     ("ffmpeg_", "Instalación de ffmpeg"), ("upd_", "Actualización de yt-dlp"), ("rollback_", "Respaldo de yt-dlp"),
     ("queue_", "Avisos de cola"), ("about_", "Ventana Acerca de"), ("legal_", "Aviso legal"),
-    ("empty_", "Pantalla vacía"), ("keep_", "Recordar la cola al cerrar"), ("menu_", "Menú superior"), ("batch_", "Pegar varios links"), ("restart_", "Aviso de reinicio"), ("sel_", "Selección"),
+    ("empty_", "Pantalla vacía"), ("keep_", "Recordar la cola al cerrar"), ("menu_", "Menú superior"), ("batch_", "Pegar varios links"), ("autoclean_", "Limpiar al llenar"), ("restart_", "Aviso de reinicio"), ("sel_", "Selección"),
 ]
 
 

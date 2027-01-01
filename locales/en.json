@@ -18,7 +18,7 @@
   "non_yt_title": "Unrecognized link",
   "non_yt_msg": "This link doesn't look like YouTube:\n{url}\n\nAdd it anyway?",
   "queue_full_title": "Queue full 🥵",
-  "queue_full_msg": "🔴 You have {max_items} items in queue 👀\nRemove some to continue ✂️",
+  "queue_full_msg": "The queue holds {max_items} at most 👀\nClear the downloaded ones and continue? 🧹",
   "queue_warn_title": "Long queue",
   "queue_warn_msg": "Your queue is at {count} 🤔 items",
   "delete_title": "Move to Trash?",
@@ -163,5 +163,8 @@
   "clip_end_word": "end",
   "batch_title": "Paste all {count} links 🤔?",
   "batch_msg": "They will all be added to the queue.",
-  "batch_over_msg": "You copied {total}, but the limit is {count} at a time. The first {count} will be added."
+  "batch_over_msg": "You copied {total}, but the limit is {count} at a time. The first {count} will be added.",
+  "queue_full_none_msg": "The queue holds {max_items} at most 👀\nThere is nothing downloaded to clear: remove some to continue ✂️",
+  "btn_clean_go": "Clear and continue",
+  "autoclean_label": "Auto-clear"
 }
