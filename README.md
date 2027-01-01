@@ -45,7 +45,7 @@ Select an item to see its actions: download, pause, retry, copy the link, reveal
 
 > This version is for Macs with **Apple Silicon** (M1 or newer). It won't open on an Intel Mac.
 
-1. Download `YT-MEDIA-DOWNLOADER-1.0.1.dmg` from [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
+1. Download `YT-MEDIA-DOWNLOADER-1.1.0.dmg` from [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
 2. Open it and drag **YT-MEDIA-DOWNLOADER** into your *Applications* folder.
 3. **The first time you open it**, macOS may warn you that it's from an unidentified developer. That's expected: the app isn't signed with Apple's paid certificate. You can open it like this:
    - **Option A (the one that works every time):** open the Terminal app, paste this and press Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Then open the app as usual.
@@ -166,7 +166,7 @@ Selecciona un elemento para ver sus acciones: descargar, pausar, reintentar, cop
 
 > Esta versión es para Macs con **Apple Silicon** (M1 o más nuevos). En un Mac con Intel no abre.
 
-1. Baja el archivo `YT-MEDIA-DOWNLOADER-1.0.1.dmg` desde [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
+1. Baja el archivo `YT-MEDIA-DOWNLOADER-1.1.0.dmg` desde [Releases](https://github.com/dnzpm/yt-media-downloader-app/releases).
 2. Ábrelo y arrastra **YT-MEDIA-DOWNLOADER** a tu carpeta *Aplicaciones*.
 3. **La primera vez que la abras**, macOS puede avisarte que viene de un desarrollador no identificado. Es normal: la app no está firmada con el certificado de pago de Apple. Puedes abrirla así:
    - **Opción A (la que funciona siempre):** abre la app Terminal, pega esto y presiona Enter: `xattr -cr /Applications/YT-MEDIA-DOWNLOADER.app`. Después abre la app normalmente.
