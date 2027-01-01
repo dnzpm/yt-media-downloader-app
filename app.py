@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 import webview
 
-from i18n import t as _tr
+from i18n import t as _tr, catalogo_idioma, idiomas_disponibles
 from version import APP_VERSION
 from core import (
     FORMATO_DEFECTO,
@@ -47,7 +47,7 @@ def detectar_idioma_sistema() -> str:
     try:
         loc = locale.getdefaultlocale()[0] or "es"
         lang = loc.split("_")[0].lower()
-        return lang if lang in ("es", "en") else "es"
+        return lang if lang in idiomas_disponibles() else "es"
     except Exception:
         return "es"
 
@@ -57,7 +57,7 @@ def _idioma_efectivo() -> str:
     try:
         cfg = _leer_config()
         lang = str(cfg.get("lang") or "").strip().lower()
-        if lang in ("es", "en"):
+        if lang in idiomas_disponibles():
             return lang
     except Exception:
         pass
@@ -408,7 +408,7 @@ def _alerta_nativa(
                 for b in botones:
                     _lbl = b
                     if _es_legal and str(b).strip().lower() == "cerrar":
-                        _lbl = "I Agree" if _lang.startswith("en") else "De acuerdo"
+                        _lbl = _tr("btn_agree", lang=_lang)
                     alert.addButtonWithTitle_(_lbl)
 
                 buttons = alert.buttons()
@@ -539,6 +539,11 @@ class BridgeAPI:
         lang = _idioma_efectivo()
         threading.Thread(target=_mostrar_dialogo_macos, args=(_tr("legal_title", lang=lang), LEGAL_TEXT, None), daemon=True).start()
         return {"ok": True}
+
+    def get_catalog(self) -> dict[str, Any]:
+        """Textos del idioma activo para la interfaz (incluye idiomas de la comunidad)."""
+        lang = _idioma_efectivo()
+        return {"lang": lang, "strings": catalogo_idioma(lang)}
 
     def read_clipboard(self) -> str:
         return _leer_portapapeles_macos()
@@ -1445,7 +1450,7 @@ def _configurar_menu_bar_macos(api, window) -> None:
             return
 
         REPO_BASE = "https://github.com/dnzpm/yt-media-downloader-app"
-        README_URL = f"{REPO_BASE}/blob/main/README.md" + ("" if _idioma_efectivo() == "en" else "#espa%C3%B1ol")
+        README_URL = f"{REPO_BASE}/blob/main/README.md" + ("#espa%C3%B1ol" if _idioma_efectivo() == "es" else "")
         ISSUES_URL = f"{REPO_BASE}/issues"
 
         def _lang_actual() -> str:
@@ -1497,16 +1502,10 @@ def _configurar_menu_bar_macos(api, window) -> None:
 
         def _alerta_reinicio(lang: str) -> None:
             alert = NSAlert.alloc().init()
-            if lang == "en":
-                alert.setMessageText_("Language changed")
-                alert.setInformativeText_("Restart the app now to apply the new language?")
-                alert.addButtonWithTitle_("Restart")
-                alert.addButtonWithTitle_("Cancel")
-            else:
-                alert.setMessageText_("Idioma cambiado")
-                alert.setInformativeText_("¿Reiniciar la app ahora para aplicar el idioma?")
-                alert.addButtonWithTitle_("Aceptar")
-                alert.addButtonWithTitle_("Cancelar")
+            alert.setMessageText_(_tr("restart_title", lang=lang))
+            alert.setInformativeText_(_tr("restart_msg", lang=lang))
+            alert.addButtonWithTitle_(_tr("btn_restart", lang=lang))
+            alert.addButtonWithTitle_(_tr("btn_cancel", lang=lang))
             alert.layout()
             _centrar_alerta(alert)
             resp = alert.runModal()
@@ -1514,10 +1513,8 @@ def _configurar_menu_bar_macos(api, window) -> None:
                 _reiniciar_app()
 
         lang = _lang_actual()
-        is_en = lang == "en"
-
-        def _lbl(es: str, en: str) -> str:
-            return en if is_en else es
+        def _lbl(clave: str) -> str:
+            return _tr(clave, lang=lang)
 
         class _MenuController(objc.lookUpClass("NSObject")):
             @objc.IBAction
@@ -1602,14 +1599,10 @@ def _configurar_menu_bar_macos(api, window) -> None:
                     pass
 
             @objc.IBAction
-            def setLangEs_(self, sender) -> None:
-                _guardar_lang("es")
-                _alerta_reinicio("es")
-
-            @objc.IBAction
-            def setLangEn_(self, sender) -> None:
-                _guardar_lang("en")
-                _alerta_reinicio("en")
+            def setLang_(self, sender) -> None:
+                codigo = str(sender.representedObject())
+                _guardar_lang(codigo)
+                _alerta_reinicio(codigo)
 
             @objc.IBAction
             def setTema_(self, sender) -> None:
@@ -1661,55 +1654,55 @@ def _configurar_menu_bar_macos(api, window) -> None:
             main_menu.removeItemAtIndex_(main_menu.numberOfItems() - 1)
 
         archivo_root = NSMenuItem.alloc().init()
-        archivo_menu = NSMenu.alloc().initWithTitle_(_lbl("Archivo", "File"))
+        archivo_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_file"))
         archivo_root.setSubmenu_(archivo_menu)
         main_menu.addItem_(archivo_root)
 
-        _add_item(archivo_menu, _lbl("Pegar enlace", "Paste link"), "pasteAndAdd:", "V")
-        _add_item(archivo_menu, _lbl("Elegir carpeta de destino…", "Choose destination folder…"), "chooseFolder:", "D")
+        _add_item(archivo_menu, _lbl("menu_paste_link"), "pasteAndAdd:", "V")
+        _add_item(archivo_menu, _lbl("menu_choose_folder"), "chooseFolder:", "D")
         archivo_menu.addItem_(NSMenuItem.separatorItem())
-        _add_item(archivo_menu, _lbl("Descargar todo", "Download all"), "downloadAll:", "d")
+        _add_item(archivo_menu, _lbl("menu_download_all"), "downloadAll:", "d")
         archivo_menu.addItem_(NSMenuItem.separatorItem())
-        _add_item(archivo_menu, _lbl("Cerrar ventana", "Close window"), "closeWindow:", "w")
+        _add_item(archivo_menu, _lbl("menu_close_window"), "closeWindow:", "w")
 
         edicion_root = NSMenuItem.alloc().init()
-        edicion_menu = NSMenu.alloc().initWithTitle_(_lbl("Edición", "Edit"))
+        edicion_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_edit"))
         edicion_root.setSubmenu_(edicion_menu)
         main_menu.addItem_(edicion_root)
 
-        _add_item(edicion_menu, _lbl("Deshacer", "Undo"), "undo:", "z", target=None)
-        _add_item(edicion_menu, _lbl("Rehacer", "Redo"), "redo:", "Z", target=None)
+        _add_item(edicion_menu, _lbl("menu_undo"), "undo:", "z", target=None)
+        _add_item(edicion_menu, _lbl("menu_redo"), "redo:", "Z", target=None)
         edicion_menu.addItem_(NSMenuItem.separatorItem())
-        _add_item(edicion_menu, _lbl("Cortar", "Cut"), "cut:", "x", target=None)
-        _add_item(edicion_menu, _lbl("Copiar", "Copy"), "copy:", "c", target=None)
-        _add_item(edicion_menu, _lbl("Pegar", "Paste"), "paste:", "v", target=None)
+        _add_item(edicion_menu, _lbl("menu_cut"), "cut:", "x", target=None)
+        _add_item(edicion_menu, _lbl("menu_copy"), "copy:", "c", target=None)
+        _add_item(edicion_menu, _lbl("menu_paste"), "paste:", "v", target=None)
         edicion_menu.addItem_(NSMenuItem.separatorItem())
-        _add_item(edicion_menu, _lbl("Seleccionar todo", "Select All"), "selectAll:", "a", target=None)
+        _add_item(edicion_menu, _lbl("menu_select_all"), "selectAll:", "a", target=None)
         edicion_menu.addItem_(NSMenuItem.separatorItem())
 
         lang_root = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
-            _lbl("Idioma", "Language"), None, ""
+            _lbl("menu_language"), None, ""
         )
-        lang_menu = NSMenu.alloc().initWithTitle_(_lbl("Idioma", "Language"))
+        lang_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_language"))
         lang_root.setSubmenu_(lang_menu)
-        es_item = _add_item(lang_menu, "Español", "setLangEs:", "")
-        en_item = _add_item(lang_menu, "English", "setLangEn:", "")
-        es_item.setState_(1 if lang == "es" else 0)
-        en_item.setState_(1 if lang == "en" else 0)
+        for codigo, nombre in idiomas_disponibles().items():
+            item = _add_item(lang_menu, nombre, "setLang:", "")
+            item.setRepresentedObject_(codigo)
+            item.setState_(1 if codigo == lang else 0)
         edicion_menu.addItem_(lang_root)
 
         ver_root = NSMenuItem.alloc().init()
-        ver_menu = NSMenu.alloc().initWithTitle_(_lbl("Visualización", "View"))
+        ver_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_view"))
         ver_root.setSubmenu_(ver_menu)
         main_menu.addItem_(ver_root)
 
         tema_root = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(
-            _lbl("Apariencia", "Appearance"), None, ""
+            _lbl("menu_appearance"), None, ""
         )
-        tema_menu = NSMenu.alloc().initWithTitle_(_lbl("Apariencia", "Appearance"))
+        tema_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_appearance"))
         tema_root.setSubmenu_(tema_menu)
         tema_items = []
-        for i, titulo in enumerate((_lbl("Automática", "Automatic"), _lbl("Clara", "Light"), _lbl("Oscura", "Dark"))):
+        for i, titulo in enumerate((_lbl("menu_theme_auto"), _lbl("menu_theme_light"), _lbl("menu_theme_dark"))):
             it = _add_item(tema_menu, titulo, "setTema:", "")
             it.setTag_(i)
             it.setState_(1 if TEMAS[i] == _cargar_tema_config() else 0)
@@ -1718,18 +1711,18 @@ def _configurar_menu_bar_macos(api, window) -> None:
         ver_menu.addItem_(tema_root)
 
         ayuda_root = NSMenuItem.alloc().init()
-        ayuda_menu = NSMenu.alloc().initWithTitle_(_lbl("Ayuda", "Help"))
+        ayuda_menu = NSMenu.alloc().initWithTitle_(_lbl("menu_help"))
         ayuda_root.setSubmenu_(ayuda_menu)
         main_menu.addItem_(ayuda_root)
 
-        _add_item(ayuda_menu, _lbl("Documentación (README)", "Documentation (README)"), "openReadme:", "")
-        _add_item(ayuda_menu, _lbl("Reportar un problema", "Report an issue"), "openIssues:", "")
-        _add_item(ayuda_menu, _lbl("Repositorio en GitHub", "GitHub repository"), "openRepo:", "")
+        _add_item(ayuda_menu, _lbl("menu_readme"), "openReadme:", "")
+        _add_item(ayuda_menu, _lbl("menu_report"), "openIssues:", "")
+        _add_item(ayuda_menu, _lbl("menu_repo"), "openRepo:", "")
         ayuda_menu.addItem_(NSMenuItem.separatorItem())
-        _add_item(ayuda_menu, _lbl("Aviso legal y licencias", "Legal & licenses"), "openLegal:", "")
+        _add_item(ayuda_menu, _lbl("menu_legal"), "openLegal:", "")
         _add_item(
             ayuda_menu,
-            _lbl("Acerca de YT-MEDIA-DOWNLOADER", "About YT-MEDIA-DOWNLOADER"),
+            _lbl("menu_about"),
             "openAbout:",
             "",
         )

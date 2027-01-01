@@ -96,6 +96,36 @@ STRINGS: dict[str, dict[str, str]] = {
         "ffmpeg_err_body": "No se pudo instalar FFmpeg: {err}",
         "rollback_title": "Respaldo yt-dlp",
         "rollback_err": "No se pudo restaurar el respaldo: {err}",
+        "lang_name": "Español",
+        "menu_file": "Archivo",
+        "menu_paste_link": "Pegar enlace",
+        "menu_choose_folder": "Elegir carpeta de destino…",
+        "menu_download_all": "Descargar todo",
+        "menu_close_window": "Cerrar ventana",
+        "menu_edit": "Edición",
+        "menu_undo": "Deshacer",
+        "menu_redo": "Rehacer",
+        "menu_cut": "Cortar",
+        "menu_copy": "Copiar",
+        "menu_paste": "Pegar",
+        "menu_select_all": "Seleccionar todo",
+        "menu_language": "Idioma",
+        "menu_view": "Visualización",
+        "menu_appearance": "Apariencia",
+        "menu_theme_auto": "Automática",
+        "menu_theme_light": "Clara",
+        "menu_theme_dark": "Oscura",
+        "menu_help": "Ayuda",
+        "menu_readme": "Documentación (README)",
+        "menu_report": "Reportar un problema",
+        "menu_repo": "Repositorio en GitHub",
+        "menu_legal": "Aviso legal y licencias",
+        "menu_about": "Acerca de YT-MEDIA-DOWNLOADER",
+        "restart_title": "Idioma cambiado",
+        "restart_msg": "¿Reiniciar la app ahora para aplicar el idioma?",
+        "btn_restart": "Aceptar",
+        "btn_agree": "De acuerdo",
+        "clip_end_word": "fin",
     },
     "en": {
         "about_title": "About YT-MEDIA-DOWNLOADER",
@@ -188,6 +218,36 @@ STRINGS: dict[str, dict[str, str]] = {
         "ffmpeg_err_body": "Could not install FFmpeg: {err}",
         "rollback_title": "yt-dlp backup",
         "rollback_err": "Could not restore backup: {err}",
+        "lang_name": "English",
+        "menu_file": "File",
+        "menu_paste_link": "Paste link",
+        "menu_choose_folder": "Choose destination folder…",
+        "menu_download_all": "Download all",
+        "menu_close_window": "Close window",
+        "menu_edit": "Edit",
+        "menu_undo": "Undo",
+        "menu_redo": "Redo",
+        "menu_cut": "Cut",
+        "menu_copy": "Copy",
+        "menu_paste": "Paste",
+        "menu_select_all": "Select All",
+        "menu_language": "Language",
+        "menu_view": "View",
+        "menu_appearance": "Appearance",
+        "menu_theme_auto": "Automatic",
+        "menu_theme_light": "Light",
+        "menu_theme_dark": "Dark",
+        "menu_help": "Help",
+        "menu_readme": "Documentation (README)",
+        "menu_report": "Report an issue",
+        "menu_repo": "GitHub repository",
+        "menu_legal": "Legal & licenses",
+        "menu_about": "About YT-MEDIA-DOWNLOADER",
+        "restart_title": "Language changed",
+        "restart_msg": "Restart the app now to apply the new language?",
+        "btn_restart": "Restart",
+        "btn_agree": "I Agree",
+        "clip_end_word": "end",
     },
 }
 
@@ -211,6 +271,7 @@ def detectar_idioma_sistema() -> str:
 
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -251,16 +312,31 @@ def _cargar_locale_json(lang: str) -> dict[str, str]:
 
 
 def catalogo_idioma(lang: str) -> dict[str, str]:
-    code = "en" if str(lang or "").lower().startswith("en") else (str(lang or "").strip().lower() or "es")
-    base = dict(STRINGS.get("es") or {})
-    if code in STRINGS:
-        base.update(STRINGS[code])
-    base.update(_cargar_locale_json("en" if code == "en" else "es"))
-    if code not in ("es", "en"):
-        base.update(_cargar_locale_json(code))
-    else:
+    """es y en vienen con la app. Otros idiomas (locales/xx.json) se apoyan en inglés."""
+    code = str(lang or "").strip().lower() or "es"
+    if code.startswith("en"):
+        code = "en"
+    base = dict(STRINGS["es"])
+    if code != "es":
+        base.update(STRINGS["en"])
+        base.update(_cargar_locale_json("en"))
+    if code != "en":
         base.update(_cargar_locale_json(code))
     return base
+
+
+def idiomas_disponibles() -> dict[str, str]:
+    """{código: nombre}. Un idioma aparece si su .json es válido y trae "lang_name"."""
+    otros: dict[str, str] = {}
+    for base in _locales_dirs():
+        for fp in base.glob("*.json"):
+            code = fp.stem.lower()
+            if code in ("es", "en") or code in otros or not re.fullmatch(r"[a-z]{2,3}(-[a-z0-9]{2,4})?", code):
+                continue
+            nombre = _cargar_locale_json(code).get("lang_name", "").strip()
+            if nombre:
+                otros[code] = nombre
+    return {"es": "Español", "en": "English", **dict(sorted(otros.items(), key=lambda x: x[1].lower()))}
 
 
 def t(key: str, lang: str = "es", **kwargs: Any) -> str:
