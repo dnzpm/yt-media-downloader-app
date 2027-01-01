@@ -11,7 +11,7 @@ I don't code, I make videos. I just wanted to download videos without using the 
 
 I'm sharing it in case it helps someone else, and because your feedback can make it better. It's non-commercial.
 
-![YT-MEDIA-DOWNLOADER with a download queue, one video clipped from 4:00:00 to 4:00:10](assets/screenshots/YT-MEDIA-DOWNLOADER-02.jpg)
+![YT-MEDIA-DOWNLOADER in dark mode with a download queue and one clipped video](assets/screenshots/YT-MEDIA-DOWNLOADER-02.jpg)
 
 ## What you can do
 
@@ -32,16 +32,16 @@ It works with YouTube for now. I'd like to add other platforms later.
 
 Select an item to see its actions: download, pause, retry, copy the link, reveal in Finder or move to the Trash.
 
-![A selected item and the actions bar](assets/screenshots/YT-MEDIA-DOWNLOADER-04.jpg)
+![The actions bar and the confirmation before moving a file to the Trash](assets/screenshots/YT-MEDIA-DOWNLOADER-03.jpg)
 
 <details>
 <summary>More screenshots</summary>
 
 ![Empty queue](assets/screenshots/YT-MEDIA-DOWNLOADER-01.jpg)
 
-![Auto off: items wait until you press Download](assets/screenshots/YT-MEDIA-DOWNLOADER-03.jpg)
+![Light mode: paused, done and duplicate items](assets/screenshots/YT-MEDIA-DOWNLOADER-04.jpg)
 
-![Confirmation before moving a file to the Trash](assets/screenshots/YT-MEDIA-DOWNLOADER-05.jpg)
+![A selected clip and the actions bar](assets/screenshots/YT-MEDIA-DOWNLOADER-05.jpg)
 
 </details>
 
@@ -136,7 +136,7 @@ No programo, hago videos. Solo quería bajar videos sin usar terminal ni apps co
 
 La comparto por si le sirve a alguien más, y porque con tus comentarios puede ir mejorando. No tiene fines comerciales.
 
-![YT-MEDIA-DOWNLOADER con una cola de descargas y un video recortado de 4:00:00 a 4:00:10](assets/screenshots/YT-MEDIA-DOWNLOADER-02.jpg)
+![YT-MEDIA-DOWNLOADER en modo oscuro con una cola de descargas y un video recortado](assets/screenshots/YT-MEDIA-DOWNLOADER-02.jpg)
 
 ## Qué puedes hacer
 
@@ -157,16 +157,16 @@ Por ahora funciona con YouTube. Quiero sumar otras plataformas más adelante.
 
 Selecciona un elemento para ver sus acciones: descargar, pausar, reintentar, copiar el link, mostrar en el Finder o mover a la Papelera.
 
-![Un elemento seleccionado y la barra de acciones](assets/screenshots/YT-MEDIA-DOWNLOADER-04.jpg)
+![Un elemento seleccionado y la barra de acciones](assets/screenshots/YT-MEDIA-DOWNLOADER-05.jpg)
 
 <details>
 <summary>Más capturas (en inglés)</summary>
 
 ![Cola vacía](assets/screenshots/YT-MEDIA-DOWNLOADER-01.jpg)
 
-![Auto apagado: los elementos esperan hasta que presiones Descargar](assets/screenshots/YT-MEDIA-DOWNLOADER-03.jpg)
+![Modo claro: elementos pausados, completos y duplicados](assets/screenshots/YT-MEDIA-DOWNLOADER-04.jpg)
 
-![Confirmación antes de mandar un archivo a la Papelera](assets/screenshots/YT-MEDIA-DOWNLOADER-05.jpg)
+![Confirmación antes de mandar un archivo a la Papelera](assets/screenshots/YT-MEDIA-DOWNLOADER-03.jpg)
 
 </details>
 
