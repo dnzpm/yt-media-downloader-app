@@ -887,6 +887,16 @@ class BridgeAPI:
             self._sync_state()
         return {"ok": True}
 
+    def reorder_items(self, item_ids: list[str]) -> dict[str, Any]:
+        """Nuevo orden de la cola (arrastrar filas). El orden de la lista manda,
+        así que se olvidan las prioridades anteriores; lo forzado sigue forzado."""
+        with self._lock:
+            pos = {iid: n for n, iid in enumerate(item_ids or [])}
+            self._items.sort(key=lambda x: pos.get(x["id"], len(pos)))
+            self._priority_ids = []
+            self._sync_state()
+        return {"ok": True}
+
     def open_in_finder(self, item_ids) -> dict[str, Any]:
         """Abre en Finder. Acepta str (1 id) o list (varios ids).
         - 1 archivo: open -R en el archivo (seleccionado).

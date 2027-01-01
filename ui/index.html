@@ -262,7 +262,11 @@
       flex: 0 0 auto !important;
       min-height: 54px !important;
       align-items: center;
+      -webkit-user-select: none;
+      user-select: none;
     }
+    .rows > .row.dragging { opacity: .6; border-color: var(--accent) !important; }
+    body.reordering, body.reordering * { cursor: grabbing !important; }
 </style>
   <style id="skin">
     :root{--text:#0f172a;--muted:#475569;--accent:#2563eb;--green:#16a34a;--blue:#2563eb;--red:#dc2626;--amber:#d97706;--line:rgba(15,23,42,.18)}
@@ -467,6 +471,7 @@ html[data-theme="dark"] .btn-clear:hover{background:rgba(255,255,255,.18)}
     const btnKeepQueue = document.getElementById("btnKeepQueue");
     const actionBar = document.getElementById("actionBar"), actionCount = document.getElementById("actionCount");
     let lastIds = "";
+    let reordenando = false;
 
     function escapeHtml(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -564,6 +569,8 @@ html[data-theme="dark"] .btn-clear:hover{background:rgba(255,255,255,.18)}
         const todosPausados = selItems.length > 0 && selItems.every(x => x.status === "pausado");
         btnActDl.textContent = __t(todosPausados ? "act_resume" : "act_download", {}, todosPausados ? "Reanudar" : "Descargar", todosPausados ? "Resume" : "Download");
       }
+
+      if (reordenando) return;   // mientras se arrastra no se tocan las filas
 
       if (!state.items.length) {
         rowsEl.innerHTML = `<div class="empty"><div>${__t("empty_title", {}, "No hay enlaces en la cola 🤔", "No links in the queue 🤔")}</div><div style="margin-top:4px;font-size:12px;">${__t("empty_sub", {}, "Pega la URL 📺 y dale a Agregar 🔍", "Paste the URL 📺 and click Add 🔍")}</div></div>`;
@@ -920,6 +927,84 @@ function openQualityPopover(itemId, anchorEl) {
         render();
       }
     });
+
+    // Arrastrar filas para cambiar el orden de la cola
+    let arrastre = null;       // mouse apretado sobre una fila
+    let comerClick = false;    // el clic que viene al soltar no cuenta
+
+    function moverFilas(y) {
+      const filas = [...rowsEl.querySelectorAll(".row")];
+      const movidas = filas.filter(f => arrastre.ids.includes(f.dataset.id));
+      const resto = filas.filter(f => !arrastre.ids.includes(f.dataset.id));
+      const destino = resto.find(f => { const r = f.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      const ahora = filas.map(f => f.dataset.id).join();
+      const n = destino ? resto.indexOf(destino) : resto.length;
+      const nuevo = [...resto.slice(0, n), ...movidas, ...resto.slice(n)];
+      if (nuevo.map(f => f.dataset.id).join() !== ahora) nuevo.forEach(f => rowsEl.appendChild(f));
+    }
+
+    function autoScroll() {
+      let caja = rowsEl;
+      while (caja && !(caja.scrollHeight > caja.clientHeight && /auto|scroll/.test(getComputedStyle(caja).overflowY))) caja = caja.parentElement;
+      if (!caja) return;
+      const r = caja.getBoundingClientRect();
+      const paso = arrastre.y < r.top + 36 ? -8 : (arrastre.y > r.bottom - 36 ? 8 : 0);
+      if (paso) { caja.scrollTop += paso; moverFilas(arrastre.y); }
+    }
+
+    async function soltar(guardar, sigueApretado) {
+      const a = arrastre;
+      arrastre = null;
+      if (!a || !a.activo) return;
+      clearInterval(a.timer);
+      const orden = [...rowsEl.querySelectorAll(".row")].map(f => f.dataset.id);
+      reordenando = false;
+      document.body.classList.remove("reordering");
+      comerClick = true;
+      const listo = () => setTimeout(() => { comerClick = false; }, 0);
+      if (sigueApretado) window.addEventListener("mouseup", listo, { once: true });
+      else listo();
+      lastIds = "";   // obliga a redibujar la lista completa
+      const antes = state.items.map(x => x.id).join();
+      if (guardar) {
+        const pos = new Map(orden.map((id, n) => [id, n]));
+        state.items.sort((x, y) => (pos.has(x.id) ? pos.get(x.id) : orden.length) - (pos.has(y.id) ? pos.get(y.id) : orden.length));
+      }
+      render();
+      const despues = state.items.map(x => x.id);
+      if (guardar && despues.join() !== antes) await callApi("reorder_items", despues);
+    }
+
+    rowsEl.addEventListener("mousedown", e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target.closest("button, input, [data-open]")) return;
+      const row = e.target.closest(".row");
+      if (!row || state.items.length < 2) return;
+      arrastre = { id: row.dataset.id, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, activo: false };
+    });
+    window.addEventListener("mousemove", e => {
+      if (!arrastre) return;
+      if (!(e.buttons & 1)) { soltar(true); return; }
+      arrastre.x = e.clientX; arrastre.y = e.clientY;
+      if (!arrastre.activo) {
+        if (Math.hypot(e.clientX - arrastre.x0, e.clientY - arrastre.y0) < 6) return;
+        // Si la fila es parte de una selección, se mueve toda la selección junta
+        arrastre.ids = state.selected.has(arrastre.id) ? state.items.map(x => x.id).filter(id => state.selected.has(id)) : [arrastre.id];
+        arrastre.activo = true;
+        reordenando = true;
+        closePopover();
+        document.body.classList.add("reordering");
+        rowsEl.querySelectorAll(".row").forEach(f => f.classList.toggle("dragging", arrastre.ids.includes(f.dataset.id)));
+        arrastre.timer = setInterval(autoScroll, 30);
+      }
+      moverFilas(e.clientY);
+    });
+    window.addEventListener("mouseup", () => soltar(true));
+    window.addEventListener("blur", () => soltar(false));
+    window.addEventListener("keydown", e => { if (e.key === "Escape") soltar(false, true); });
+    rowsEl.addEventListener("click", e => {
+      if (comerClick) { comerClick = false; e.stopImmediatePropagation(); e.preventDefault(); }
+    }, true);
 
     rowsEl.addEventListener("click", async e => {
       const openEl = e.target.closest("[data-open]");
