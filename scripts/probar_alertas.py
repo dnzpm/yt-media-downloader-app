@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Muestra dos alertas de la app (una corta y el aviso legal) y anota cómo quedaron armadas.
+"""Muestra cuatro alertas de la app, una tras otra, y anota cómo quedaron armadas.
 
 Sirve para revisar que el ícono y los textos salgan centrados sin abrir la app:
     python scripts/probar_alertas.py
@@ -38,7 +38,12 @@ app._centrar_alerta = centrar_y_describir
 
 
 def main():
+    lg = app._idioma_efectivo()
     app._confirmar_enlace_no_youtube("https://github.com/dnzpm/yt-media-downloader-app")
+    app._alerta_nativa(app._tr("batch_title", lang=lg, count=11), app._tr("batch_msg", lang=lg),
+                       [app._tr("btn_cancel", lang=lg), app._tr("btn_accept", lang=lg)], default_idx=1)
+    app._alerta_nativa(app._tr("delete_title", lang=lg), app._tr("delete_msg", lang=lg, count=1),
+                       [app._tr("btn_cancel", lang=lg), app._tr("btn_delete", lang=lg)])
     app._mostrar_dialogo_macos(app._tr("legal_title", lang=app._idioma_efectivo()), app.LEGAL_TEXT)
     AppHelper.callAfter(AppHelper.stopEventLoop)
 

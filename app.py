@@ -259,6 +259,50 @@ MAX_QUEUE_ITEMS = 20
 MAX_BATCH = 11   # links que se pueden pegar de una vez
 
 
+def _textos_centrados(alert, titulo: str, mensaje: str, contenido=None, ancho: int = 260) -> None:
+    """Pone título y mensaje como textos propios, centrados. Los de NSAlert los alinea macOS
+    según el largo (unos al centro, otros a la izquierda) y no deja elegir.
+    `contenido` es una vista extra que va debajo del título (el texto largo con scroll)."""
+    try:
+        from AppKit import NSFont, NSMakeRect, NSMakeSize, NSTextField, NSView
+
+        def etiqueta(texto, fuente):
+            campo = NSTextField.wrappingLabelWithString_(texto)
+            campo.setFont_(fuente)
+            campo.setAlignment_(1)          # NSTextAlignmentCenter
+            campo.setSelectable_(False)
+            campo.setPreferredMaxLayoutWidth_(ancho)
+            alto = campo.sizeThatFits_(NSMakeSize(ancho, 10000)).height
+            return campo, alto
+
+        partes = []                         # de abajo hacia arriba
+        if contenido is not None:
+            partes.append((contenido, contenido.frame().size.height))
+        elif mensaje:
+            partes.append(etiqueta(mensaje, NSFont.systemFontOfSize_(13.0)))
+        if titulo:
+            partes.append(etiqueta(titulo, NSFont.boldSystemFontOfSize_(13.0)))
+
+        caja = NSView.alloc().initWithFrame_(NSMakeRect(0, 0, ancho, 10))
+        y = 0.0
+        for vista, alto in partes:
+            w = vista.frame().size.width if vista is contenido else ancho
+            vista.setFrame_(NSMakeRect((ancho - w) / 2, y, w, alto))
+            caja.addSubview_(vista)
+            y += alto + 10
+        caja.setFrameSize_(NSMakeSize(ancho, max(0.0, y - 10)))
+        alert.setAccessoryView_(caja)
+        alert.setMessageText_("")
+        alert.setInformativeText_("")
+    except Exception as exc:
+        # Si algo falla, quedan los textos normales del sistema
+        print(f"[textos_centrados] {exc}", file=sys.stderr)
+        alert.setMessageText_(titulo or "")
+        alert.setInformativeText_(mensaje or "")
+        if contenido is not None:
+            alert.setAccessoryView_(contenido)
+
+
 def _centrar_alerta(alert) -> None:
     """Centra ícono, título y mensaje de un NSAlert (macOS reciente los alinea a la izquierda).
     AppKit no ofrece una opción para esto: si algo falla, la alerta queda como la dibuja el sistema."""
@@ -276,7 +320,10 @@ def _centrar_alerta(alert) -> None:
                 if accesorio is not None and v.isEqual_(accesorio):
                     continue
                 if v.isKindOfClass_(NSTextField):
-                    textos.append(v)
+                    if not str(v.stringValue()):
+                        v.setHidden_(True)
+                    else:
+                        textos.append(v)
                 elif v.isKindOfClass_(NSImageView):
                     if v.frame().size.width >= 32 and not v.isHidden():
                         iconos.append(v)
@@ -358,11 +405,10 @@ def _alerta_nativa(
         def _show() -> None:
             try:
                 alert = NSAlert.alloc().init()
-                alert.setMessageText_(titulo or "")
+                largo = None
 
                 if scroll or len(mensaje or "") > 400:
-                    # Texto largo: scroll en accessoryView
-                    alert.setInformativeText_("")
+                    # Texto largo: va con scroll, debajo del título
                     scroll_view = NSScrollView.alloc().initWithFrame_(
                         NSMakeRect(0, 0, ancho - 20, alto_scroll)
                     )
@@ -384,7 +430,7 @@ def _alerta_nativa(
                     tc.setWidthTracksTextView_(True)
                     text_view.setString_(mensaje or "")
                     scroll_view.setDocumentView_(text_view)
-                    alert.setAccessoryView_(scroll_view)
+                    largo = scroll_view
                     try:
                         from AppKit import NSPoint, NSRange
                         lm = text_view.layoutManager()
@@ -402,8 +448,7 @@ def _alerta_nativa(
                         scroll_view.reflectScrolledClipView_(clip)
                     except Exception:
                         pass
-                else:
-                    alert.setInformativeText_(mensaje or "")
+                _textos_centrados(alert, titulo, mensaje, largo, ancho - 20 if largo is not None else 260)
 
                 if not icono:
                     alert.setIcon_(NSImage.alloc().initWithSize_(NSMakeSize(1, 1)))
@@ -1604,8 +1649,7 @@ def _configurar_menu_bar_macos(api, window) -> None:
 
         def _alerta_reinicio(lang: str) -> None:
             alert = NSAlert.alloc().init()
-            alert.setMessageText_(_tr("restart_title", lang=lang))
-            alert.setInformativeText_(_tr("restart_msg", lang=lang))
+            _textos_centrados(alert, _tr("restart_title", lang=lang), _tr("restart_msg", lang=lang))
             alert.addButtonWithTitle_(_tr("btn_restart", lang=lang))
             alert.addButtonWithTitle_(_tr("btn_cancel", lang=lang))
             alert.layout()
